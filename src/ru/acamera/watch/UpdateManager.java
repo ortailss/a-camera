@@ -414,7 +414,9 @@ public final class UpdateManager {
         // Run entire install + trap cleanup + permission re-grant + relaunch inside a detached adbd shell
         // so that when pm install replaces and kills our own process, packageinstaller is ALWAYS re-enabled
         // and overlay/background permissions are restored cleanly!
-        String detachedScript = "nohup sh -c '"
+        // setsid detaches the installer shell into a new session so adbd closing the PTY/socket
+        // and pm install killing ru.acamera.watch CANNOT terminate the script before cleanup & relaunch.
+        String detachedScript = "setsid sh -c '"
                 + "trap \"pm enable com.android.packageinstaller >/dev/null 2>&1; rm -f /data/local/tmp/acamera_upd_*.apk\" EXIT HUP PIPE TERM; "
                 + "sleep 1; "
                 + "OUT=$(pm install -r " + remotePath + " 2>&1); "
@@ -431,7 +433,7 @@ public final class UpdateManager {
                 + "cmd appops set " + pkg + " WAKE_LOCK allow >/dev/null 2>&1; "
                 + "cmd appops set " + pkg + " REQUEST_INSTALL_PACKAGES allow >/dev/null 2>&1; "
                 + "am start -n " + pkg + "/.MainActivity >/dev/null 2>&1;; esac"
-                + "' >/dev/null 2>&1 &";
+                + "' </dev/null >/dev/null 2>&1 &";
 
         try (LocalAdbClient adb = LocalAdbClient.connectLocal(ctx, cb::onStatus)) {
             cb.onStatus(L10n.t("upd_pushing", 0));

@@ -719,7 +719,8 @@ public final class MainActivity extends Activity {
                         pendingUpdateTag = res.latestTag;
                         updateStatusText = null;
                     } else {
-                        updateStatusText = L10n.t("upd_latest", res.currentVersion);
+                        updateStatusText = null;
+                        Toast.makeText(MainActivity.this, L10n.t("upd_latest", res.currentVersion), Toast.LENGTH_SHORT).show();
                     }
                     refreshUi();
                 });
