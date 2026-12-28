@@ -38,7 +38,7 @@
       "name": "A-Camera",
       "applicationCategory": "PhotographyApplication",
       "operatingSystem": "HarmonyOS 2, HarmonyOS 3, HarmonyOS 4",
-      "softwareVersion": "0.5.1",
+      "softwareVersion": "0.5.2",
       "inLanguage": ["en", "ru", "zh", "es", "de"],
       "url": "https://ortailss.github.io/a-camera/",
       "downloadUrl": "https://github.com/ortailss/a-camera/releases/latest",
@@ -383,7 +383,7 @@
       </div>
       <div class="cta-row">
         <a class="btn primary" href="#install" data-i="cta_install">1-Line Install</a>
-        <a class="btn secondary" href="https://github.com/ortailss/a-camera/releases/latest" target="_blank" rel="noopener" data-i="cta_apk">Download APK (v0.5.1)</a>
+        <a class="btn secondary" href="https://github.com/ortailss/a-camera/releases/latest" target="_blank" rel="noopener" data-i="cta_apk">Download APK (v0.5.2)</a>
       </div>
       <div class="trust">
         <span data-ih="trust1"><b>✓</b>Open-source (GPLv3)</span>
@@ -568,19 +568,19 @@
 
       <div class="os-panel active" id="panel-iphone">
         <p style="margin:0 0 8px;color:var(--muted);font-size:14px" data-ih="inst_iphone">Install free <a href="https://apps.apple.com/app/a-shell-mini/id1543537943" target="_blank" rel="noopener"><strong>a-Shell mini</strong></a> from the App Store, disable VPN (and allow <strong>Local Network</strong> in iPhone Settings → a-Shell mini), paste this line, and hit Enter:</p>
-        <div class="code-wrap" id="cmd-iphone">python3 -c "import hashlib,urllib.request;d=urllib.request.urlopen('https://github.com/ortailss/a-camera/releases/download/v0.5.1/iphone-install.py').read();assert hashlib.sha256(d).hexdigest()=='4b793464446500169ad22d4bcabdf06a4811b6912be0143438e8b8b7f204624d','SHA-256 mismatch';exec(d.decode())"</div>
+        <div class="code-wrap" id="cmd-iphone">python3 -c "import hashlib,urllib.request;d=urllib.request.urlopen('https://github.com/ortailss/a-camera/releases/download/v0.5.2/iphone-install.py').read();assert hashlib.sha256(d).hexdigest()=='4b793464446500169ad22d4bcabdf06a4811b6912be0143438e8b8b7f204624d','SHA-256 mismatch';exec(d.decode())"</div>
         <button class="copy-btn" data-copy="cmd-iphone" data-i="copy_btn">📋 Copy command</button>
       </div>
 
       <div class="os-panel" id="panel-win">
         <p style="margin:0 0 8px;color:var(--muted);font-size:14px" data-ih="inst_win">Open <strong>PowerShell</strong> (Win + X → Terminal / PowerShell) and paste 1 line (zero pre-installed tools required):</p>
-        <div class="code-wrap" id="cmd-win">[Net.ServicePointManager]::SecurityProtocol=3072;$b=(New-Object Net.WebClient).DownloadData('https://github.com/ortailss/a-camera/releases/download/v0.5.1/install.ps1');if(([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))-replace'-').ToLower()-ne'ab1c9ad98093a23ec8976dd409f6849cd991418d78b3b127c61bcbfb0bdd5ca9'){throw 'SHA-256 mismatch'};iex([Text.Encoding]::UTF8.GetString($b))</div>
+        <div class="code-wrap" id="cmd-win">[Net.ServicePointManager]::SecurityProtocol=3072;$b=(New-Object Net.WebClient).DownloadData('https://github.com/ortailss/a-camera/releases/download/v0.5.2/install.ps1');if(([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))-replace'-').ToLower()-ne'9a1891831295749161fd8821d55d7d60222e9a437fe947d8543120372ed31bed'){throw 'SHA-256 mismatch'};iex([Text.Encoding]::UTF8.GetString($b))</div>
         <button class="copy-btn" data-copy="cmd-win" data-i="copy_btn">📋 Copy command</button>
       </div>
 
       <div class="os-panel" id="panel-mac">
         <p style="margin:0 0 8px;color:var(--muted);font-size:14px" data-ih="inst_mac">Open <strong>Terminal</strong> on macOS or Linux and paste 1 line:</p>
-        <div class="code-wrap" id="cmd-mac">f=$(mktemp) &amp;&amp; curl -fsSL https://github.com/ortailss/a-camera/releases/download/v0.5.1/install.sh -o "$f" &amp;&amp; [ "$( (sha256sum "$f" 2&gt;/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "ce64b9771233289a7c0fd4d5dd8e9f84523df1f37e540353d1f858e09a8d8dd1" ] &amp;&amp; sh "$f" &lt; /dev/tty; rm -f "$f"</div>
+        <div class="code-wrap" id="cmd-mac">f=$(mktemp) &amp;&amp; curl -fsSL https://github.com/ortailss/a-camera/releases/download/v0.5.2/install.sh -o "$f" &amp;&amp; [ "$( (sha256sum "$f" 2&gt;/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "59d2dc4f0d6b9175d30a6874ae639d870df97b6f2c77a2266de1e41a0da9b281" ] &amp;&amp; sh "$f" &lt; /dev/tty; rm -f "$f"</div>
         <button class="copy-btn" data-copy="cmd-mac" data-i="copy_btn">📋 Copy command</button>
       </div>
     </div>
@@ -698,7 +698,7 @@
       hero_h1: "Control the <em>native iPhone Camera</em> right from your watch",
       hero_lead: "Live AirPlay viewfinder, instant Bluetooth photo &amp; video shutter, timer, intervalometer, and a <strong>floating button over any watch screen</strong>.",
       hero_note: "<strong>0 apps on iPhone:</strong> works with Apple's built-in Camera (0.5x / 1x / 3x, 4K60, HDR, ProRAW) and Screen Mirroring — over home Wi-Fi or <strong>outdoors via Personal Hotspot</strong>.",
-      cta_install: "1-Line Install", cta_apk: "Download APK (v0.5.1)",
+      cta_install: "1-Line Install", cta_apk: "Download APK (v0.5.2)",
       trust1: "<b>✓</b>Open-source (GPLv3)", trust2: "<b>✓</b>SHA-256 &amp; APK cert verified", trust3: "<b>✓</b>Zero cloud, zero ads",
       wo_tag: "Outdoor Run", wo_hr: "Heart Rate (bpm)", wo_pace: "5'12\"  |  4.20 km",
       tab_vf: "📷 Viewfinder", tab_wo: "🏃 Floating Overlay", crown_lbl: "Crown:",
@@ -764,7 +764,7 @@
       hero_h1: "Управляйте <em>родной камерой</em> iPhone прямо с часов",
       hero_lead: "Живой видоискатель AirPlay, мгновенный Bluetooth-спуск фото и видео, таймер, интервалометр и <strong>плавающая кнопка поверх любых экранов часов</strong>.",
       hero_note: "<strong>0 приложений на iPhone:</strong> работает со штатной «Камерой» Apple (0.5x / 1x / 3x, 4K60, HDR, ProRAW) и встроенным «Повтором экрана» — дома по Wi-Fi и <strong>на улице через Режим модема</strong>.",
-      cta_install: "Установить в 1 команду", cta_apk: "Скачать APK (v0.5.1)",
+      cta_install: "Установить в 1 команду", cta_apk: "Скачать APK (v0.5.2)",
       trust1: "<b>✓</b>Открытый код (GPLv3)", trust2: "<b>✓</b>Проверка SHA-256 и подписи", trust3: "<b>✓</b>Без облаков и рекламы",
       wo_tag: "Бег на улице", wo_hr: "Пульс (уд./мин)", wo_pace: "5'12\"  |  4,20 км",
       tab_vf: "📷 Видоискатель", tab_wo: "🏃 Поверх экрана", crown_lbl: "Коронка:",
@@ -830,7 +830,7 @@
       hero_h1: "在手表上直接控制 <em>iPhone 原生相机</em>",
       hero_lead: "AirPlay 实时取景、蓝牙零延迟拍照录像、倒计时、间隔连拍，以及<strong>任意界面悬浮拍照按钮</strong>。",
       hero_note: "<strong>iPhone 零安装：</strong>直接搭配苹果原生「相机」(0.5x / 1x / 3x、4K60、HDR、ProRAW) 和「屏幕镜像」使用，支持家庭 Wi-Fi 与<strong>户外个人热点</strong>。",
-      cta_install: "一行命令安装", cta_apk: "下载 APK (v0.5.1)",
+      cta_install: "一行命令安装", cta_apk: "下载 APK (v0.5.2)",
       trust1: "<b>✓</b>完全开源 (GPLv3)", trust2: "<b>✓</b>SHA-256 与签名校验", trust3: "<b>✓</b>无云端无广告",
       wo_tag: "户外跑步", wo_hr: "心率 (次/分)", wo_pace: "5'12\"  |  4.20 公里",
       tab_vf: "📷 实时取景", tab_wo: "🏃 悬浮模式", crown_lbl: "表冠缩放:",
@@ -896,7 +896,7 @@
       hero_h1: "Controla la <em>Cámara nativa del iPhone</em> desde tu reloj",
       hero_lead: "Visor AirPlay en vivo, disparador Bluetooth instantáneo para foto y vídeo, temporizador, intervalómetro y <strong>botón flotante sobre cualquier pantalla</strong>.",
       hero_note: "<strong>0 apps en iPhone:</strong> funciona con la Cámara nativa de Apple (0.5x / 1x / 3x, 4K60, HDR, ProRAW) y Duplicar pantalla — en casa por Wi-Fi o <strong>en exteriores con Punto de acceso</strong>.",
-      cta_install: "Instalar en 1 línea", cta_apk: "Descargar APK (v0.5.1)",
+      cta_install: "Instalar en 1 línea", cta_apk: "Descargar APK (v0.5.2)",
       trust1: "<b>✓</b>Código abierto (GPLv3)", trust2: "<b>✓</b>SHA-256 y firma APK", trust3: "<b>✓</b>Sin nube ni anuncios",
       wo_tag: "Carrera exterior", wo_hr: "Pulso (lpm)", wo_pace: "5'12\"  |  4,20 km",
       tab_vf: "📷 Visor", tab_wo: "🏃 Botón flotante", crown_lbl: "Corona:",
@@ -962,7 +962,7 @@
       hero_h1: "Steuere die <em>native iPhone-Kamera</em> direkt von deiner Uhr",
       hero_lead: "Live-AirPlay-Sucher, sofortiger Bluetooth-Auslöser für Foto &amp; Video, Timer, Intervall und <strong>schwebender Button über jedem Bildschirm</strong>.",
       hero_note: "<strong>0 Apps auf dem iPhone:</strong> läuft mit Apples nativer Kamera (0.5x / 1x / 3x, 4K60, HDR, ProRAW) und Bildschirmsynchronisierung — im Heim-WLAN oder <strong>unterwegs per Persönlichem Hotspot</strong>.",
-      cta_install: "1-Zeilen-Installation", cta_apk: "APK laden (v0.5.1)",
+      cta_install: "1-Zeilen-Installation", cta_apk: "APK laden (v0.5.2)",
       trust1: "<b>✓</b>Open-Source (GPLv3)", trust2: "<b>✓</b>SHA-256 &amp; APK-Signatur", trust3: "<b>✓</b>Keine Cloud, keine Werbung",
       wo_tag: "Laufen draußen", wo_hr: "Puls (S/min)", wo_pace: "5'12\"  |  4,20 km",
       tab_vf: "📷 Sucher", tab_wo: "🏃 Overlay-Button", crown_lbl: "Krone:",

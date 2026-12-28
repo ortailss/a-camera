@@ -84,6 +84,7 @@ public final class MainActivity extends Activity {
     // Process-scoped executor so an in-progress self-update survives Activity recreation/destroy
     private static final ExecutorService UPDATE_EXEC = Executors.newSingleThreadExecutor();
     private static volatile boolean updateBusy = false;
+    private static volatile boolean updateFailed = false;
     private static volatile String pendingUpdateUrl = null;
     private static volatile String pendingUpdateTag = null;
     private static volatile String updateStatusText = null;
@@ -347,6 +348,10 @@ public final class MainActivity extends Activity {
 
         menuBtn = makeCircleButton("☰", 76, Color.argb(185, 22, 30, 42));
         menuBtn.setOnClickListener(v -> {
+            if (!updateBusy && updateFailed) {
+                updateFailed = false;
+                updateStatusText = null;
+            }
             settingsDrawer.setVisibility(View.VISIBLE);
             refreshUi();
         });
@@ -595,7 +600,8 @@ public final class MainActivity extends Activity {
             String updText = updateStatusText != null ? updateStatusText
                     : (pendingUpdateTag != null ? L10n.t("upd_avail", pendingUpdateTag) : L10n.t("upd_check"));
             rowUpdate.setText(updText);
-            rowUpdate.setBackgroundColor(Color.parseColor(pendingUpdateUrl != null ? "#14422C" : "#1B2634"));
+            String bg = updateFailed ? "#3D2428" : (pendingUpdateUrl != null ? "#14422C" : "#1B2634");
+            rowUpdate.setBackgroundColor(Color.parseColor(bg));
         }
         rowInfo.setText("A-Camera " + appVersionLabel + " • " + (service.getBleDeviceName().isEmpty() ? "BLE" : service.getBleDeviceName())
                 + (mirroring ? (" • " + service.getVideoWidth() + "×" + service.getVideoHeight()
@@ -677,6 +683,7 @@ public final class MainActivity extends Activity {
     private void onUpdateRowClicked() {
         if (updateBusy) return;
         updateBusy = true;
+        updateFailed = false;
         final String urlToInstall = pendingUpdateUrl;
         if (urlToInstall != null) {
             updateStatusText = L10n.t("upd_prep");
@@ -689,9 +696,10 @@ public final class MainActivity extends Activity {
                                 refreshUi();
                             }));
                 } catch (Throwable t) {
-                    String err = t.getMessage() != null ? t.getMessage() : t.getClass().getSimpleName();
+                    android.util.Log.e("ACam.Update", "Self-update failed", t);
                     main.post(() -> {
-                        updateStatusText = L10n.t("upd_err_prefix", err);
+                        updateFailed = true;
+                        updateStatusText = L10n.t("upd_retry_err");
                         refreshUi();
                     });
                 } finally {
@@ -716,7 +724,9 @@ public final class MainActivity extends Activity {
                     refreshUi();
                 });
             } catch (Throwable t) {
+                android.util.Log.e("ACam.Update", "Check failed", t);
                 main.post(() -> {
+                    updateFailed = true;
                     updateStatusText = L10n.t("upd_net_err");
                     refreshUi();
                 });

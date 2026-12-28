@@ -74,9 +74,11 @@ public final class L10n {
         add("upd_verifying", "Verifying signature...", "Проверка подписи...", "校验签名...", "Verificando firma...", "Prüfe Signatur...");
         add("upd_adb_connect", "Connecting local ADB...", "Подключение к ADB...", "连接本地 ADB...", "Conectando ADB...", "Verbinde ADB...");
         add("upd_adb_allow", "Tap «Allow» on watch", "Нажмите «Разрешить»", "请点击「允许」", "Pulsa «Permitir»", "«Zulassen» tippen");
+        add("upd_pushing", "Sending APK (%d%%)...", "Передача APK (%d%%)...", "传输安装包 (%d%%)...", "Enviando APK (%d%%)...", "Sende APK (%d%%)...");
         add("upd_installing", "Installing (~5s)...", "Установка (~5 сек)...", "正在安装 (~5秒)...", "Instalando (~5s)...", "Installiere (~5s)...");
         add("upd_confirm", "Confirm install", "Подтвердите установку", "请确认安装", "Confirma instalación", "Installation bestätigen");
-        add("upd_net_err", "No network / check failed", "Нет сети / ошибка проверки", "无网络 / 检查失败", "Sin red / error", "Kein Netz / Fehler");
+        add("upd_net_err", "No network / retry", "Нет сети — повторить", "无网络，点击重试", "Sin red — reintentar", "Kein Netz — nochmal");
+        add("upd_retry_err", "Failed — tap to retry", "Ошибка — повторить", "失败，点击重试", "Error — reintentar", "Fehler — nochmal");
         add("upd_err_prefix", "Error: %s", "Ошибка: %s", "错误: %s", "Error: %s", "Fehler: %s");
         add("upd_done_toast", "A-Camera updated!", "A-Camera обновлён!", "A-Camera 已更新!", "¡A-Camera actualizada!", "A-Camera aktualisiert!");
         add("upd_cancel_toast", "Update cancelled", "Обновление отменено", "已取消更新", "Actualización cancelada", "Update abgebrochen");

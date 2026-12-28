@@ -415,13 +415,14 @@ public final class UpdateManager {
         // so that when pm install replaces and kills our own process, packageinstaller is ALWAYS re-enabled
         // and overlay/background permissions are restored cleanly!
         String detachedScript = "nohup sh -c '"
-                + "trap \"pm enable com.android.packageinstaller >/dev/null 2>&1; rm -f " + remotePath + "\" EXIT HUP PIPE TERM; "
+                + "trap \"pm enable com.android.packageinstaller >/dev/null 2>&1; rm -f /data/local/tmp/acamera_upd_*.apk\" EXIT HUP PIPE TERM; "
                 + "sleep 1; "
                 + "OUT=$(pm install -r " + remotePath + " 2>&1); "
                 + "case \"$OUT\" in *Success*) ;; *) "
                 + "pm disable-user --user 0 com.android.packageinstaller >/dev/null 2>&1; "
                 + "OUT=$(pm install -r " + remotePath + " 2>&1); "
                 + "pm enable com.android.packageinstaller >/dev/null 2>&1;; esac; "
+                + "rm -f /data/local/tmp/acamera_upd_*.apk >/dev/null 2>&1; "
                 + "case \"$OUT\" in *Success*) "
                 + "cmd appops set " + pkg + " SYSTEM_ALERT_WINDOW allow >/dev/null 2>&1; "
                 + "dumpsys deviceidle whitelist +" + pkg + " >/dev/null 2>&1; "
@@ -433,8 +434,12 @@ public final class UpdateManager {
                 + "' >/dev/null 2>&1 &";
 
         try (LocalAdbClient adb = LocalAdbClient.connectLocal(ctx, cb::onStatus)) {
+            cb.onStatus(L10n.t("upd_pushing", 0));
             try (InputStream in = new FileInputStream(apkFile)) {
-                adb.pushStream(remotePath, in, apkFile.length(), MAX_APK_BYTES, (loaded, tot) -> {});
+                adb.pushStream(remotePath, in, apkFile.length(), MAX_APK_BYTES, (loaded, tot) -> {
+                    int pct = tot > 0 ? (int) Math.min(100L, (loaded * 100L) / tot) : 0;
+                    cb.onStatus(L10n.t("upd_pushing", pct));
+                });
             }
             // Delete local cache file BEFORE triggering process-replacing pm install
             try { apkFile.delete(); } catch (Throwable ignored) {}

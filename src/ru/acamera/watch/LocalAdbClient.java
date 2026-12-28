@@ -106,28 +106,85 @@ public final class LocalAdbClient implements Closeable {
         sock.connect(new InetSocketAddress("127.0.0.1", 5555), 4000);
         LocalAdbClient client = new LocalAdbClient(sock, kp);
         try {
-            client.handshake(sink);
-            return client;
+            LocalAdbClient ready = client.handshake(kp, sink);
+            if (ready != client) {
+                client.close();
+            }
+            return ready;
         } catch (Throwable t) {
             client.close();
             throw t;
         }
     }
 
-    private void handshake(StatusSink sink) throws Exception {
+    /** Fast probe using only AUTH_SIGNATURE (never pops a second dialog). Returns connected client or null. */
+    private static LocalAdbClient tryConnectSignedOnly(KeyPair kp) {
+        LocalAdbClient probe = null;
+        try {
+            Socket s = new Socket();
+            s.connect(new InetSocketAddress("127.0.0.1", 5555), 2000);
+            probe = new LocalAdbClient(s, kp);
+            probe.writePacket(CMD_CNXN, ADB_VERSION, ADB_MAX_DATA, "host::\0".getBytes(StandardCharsets.UTF_8));
+            boolean sentSig = false;
+            for (int i = 0; i < 6; i++) {
+                s.setSoTimeout(2500);
+                Packet p = probe.readPacket();
+                if (p.cmd == CMD_CNXN) {
+                    if (p.arg1 > 0 && p.arg1 < probe.maxData) probe.maxData = p.arg1;
+                    s.setSoTimeout(180000);
+                    return probe;
+                }
+                if (p.cmd == CMD_AUTH && p.arg0 == AUTH_TOKEN && !sentSig) {
+                    sentSig = true;
+                    byte[] sig = signAdbToken((RSAPrivateKey) kp.getPrivate(), p.data);
+                    probe.writePacket(CMD_AUTH, AUTH_SIGNATURE, 0, sig);
+                } else {
+                    break;
+                }
+            }
+        } catch (Throwable ignored) {}
+        if (probe != null) probe.close();
+        return null;
+    }
+
+    private LocalAdbClient handshake(KeyPair kp, StatusSink sink) throws Exception {
         writePacket(CMD_CNXN, ADB_VERSION, ADB_MAX_DATA, "host::\0".getBytes(StandardCharsets.UTF_8));
         boolean sentSig = false;
         boolean sentPub = false;
+        long pubDeadline = 0L;
         for (int iter = 0; iter < MAX_HANDSHAKE_PACKETS; iter++) {
-            socket.setSoTimeout(sentPub ? 60000 : 12000);
-            Packet p = readPacket();
+            Packet p;
+            if (!sentPub) {
+                socket.setSoTimeout(12000);
+                p = readPacket();
+            } else {
+                // On HarmonyOS 3, adbd saves the newly approved key ("adb client authorized")
+                // but sometimes does not send CMD_CNXN back on the original socket.
+                // Poll in 3s slices and probe a signed-only reconnect so approval succeeds immediately!
+                p = null;
+                while (System.currentTimeMillis() < pubDeadline) {
+                    socket.setSoTimeout(3000);
+                    try {
+                        p = readPacket();
+                        break;
+                    } catch (java.net.SocketTimeoutException ste) {
+                        LocalAdbClient reconnected = tryConnectSignedOnly(kp);
+                        if (reconnected != null) {
+                            return reconnected;
+                        }
+                    }
+                }
+                if (p == null) {
+                    throw new java.net.SocketTimeoutException("ADB auth timed out");
+                }
+            }
             if (p.cmd == CMD_CNXN) {
                 if (p.arg1 > 0 && p.arg1 < maxData) maxData = p.arg1;
                 socket.setSoTimeout(180000);
-                return;
+                return this;
             }
             if (p.cmd == CMD_STLS) {
-                throw new IOException("Устройство требует ADB TLS");
+                throw new IOException("Device requires ADB TLS");
             }
             if (p.cmd == CMD_AUTH && p.arg0 == AUTH_TOKEN) {
                 if (!sentSig) {
@@ -136,15 +193,16 @@ public final class LocalAdbClient implements Closeable {
                     writePacket(CMD_AUTH, AUTH_SIGNATURE, 0, sig);
                 } else if (!sentPub) {
                     sentPub = true;
+                    pubDeadline = System.currentTimeMillis() + 60000L;
                     if (sink != null) sink.onStatus(L10n.t("upd_adb_allow"));
                     byte[] pub = encodeAdbPublicKey((RSAPublicKey) keyPair.getPublic());
                     writePacket(CMD_AUTH, AUTH_RSAPUBLICKEY, 0, pub);
                 } else {
-                    throw new IOException("Отладка отклонена на часах");
+                    throw new IOException("ADB auth rejected");
                 }
             }
         }
-        throw new IOException("Слишком много пакетов при подключении к ADB");
+        throw new IOException("Too many ADB handshake packets");
     }
 
     public String shell(String command) throws IOException {
