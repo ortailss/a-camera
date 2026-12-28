@@ -54,6 +54,7 @@ public final class MainActivity extends Activity {
 
     private View standbyGroup;
     private View topBar;
+    private TextView rotateBtn;
     private TextView statusPill;
     private TextView powerBtn;
     private TextView standbyHint;
@@ -227,16 +228,40 @@ public final class MainActivity extends Activity {
         root.addView(standby, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
-        // 5. Top bar: [Status Pill] [Quick Power-Off ✕]
+        // 5. Top bar: [Rotate ↻] [Status Pill] [Quick Power-Off ✕]
         LinearLayout top = new LinearLayout(this);
         top.setOrientation(LinearLayout.HORIZONTAL);
         top.setGravity(Gravity.CENTER_VERTICAL);
+
+        rotateBtn = new TextView(this);
+        rotateBtn.setText("↻");
+        rotateBtn.setTextSize(15f);
+        rotateBtn.getPaint().setFakeBoldText(true);
+        rotateBtn.setTextColor(Color.WHITE);
+        rotateBtn.setGravity(Gravity.CENTER);
+        rotateBtn.setBackgroundColor(Color.argb(190, 22, 30, 42));
+        LinearLayout.LayoutParams rotLp = new LinearLayout.LayoutParams(48, 48);
+        rotLp.rightMargin = 8;
+        rotateBtn.setLayoutParams(rotLp);
+        rotateBtn.setClipToOutline(true);
+        rotateBtn.setOutlineProvider(new ViewOutlineProvider() {
+            @Override public void getOutline(View view, Outline outline) {
+                outline.setOval(0, 0, view.getWidth(), view.getHeight());
+            }
+        });
+        rotateBtn.setOnClickListener(v -> {
+            if (service != null) {
+                service.cyclePreviewRotation();
+                applyVideoTransform();
+            }
+        });
+        top.addView(rotateBtn);
 
         statusPill = new TextView(this);
         statusPill.setTextSize(11f);
         statusPill.setTextColor(Color.WHITE);
         statusPill.setGravity(Gravity.CENTER);
-        statusPill.setPadding(16, 6, 16, 6);
+        statusPill.setPadding(14, 6, 14, 6);
         statusPill.setBackgroundColor(Color.argb(180, 14, 20, 28));
         statusPill.setClipToOutline(true);
         statusPill.setOutlineProvider(new ViewOutlineProvider() {
@@ -253,8 +278,8 @@ public final class MainActivity extends Activity {
         powerBtn.setTextColor(Color.parseColor("#FF7A85"));
         powerBtn.setGravity(Gravity.CENTER);
         powerBtn.setBackgroundColor(Color.argb(200, 52, 18, 24));
-        LinearLayout.LayoutParams pwrLp = new LinearLayout.LayoutParams(54, 54);
-        pwrLp.leftMargin = 10;
+        LinearLayout.LayoutParams pwrLp = new LinearLayout.LayoutParams(48, 48);
+        pwrLp.leftMargin = 8;
         powerBtn.setLayoutParams(pwrLp);
         powerBtn.setClipToOutline(true);
         powerBtn.setOutlineProvider(new ViewOutlineProvider() {
@@ -523,9 +548,10 @@ public final class MainActivity extends Activity {
         int vidW = service.getVideoWidth();
         int vidH = service.getVideoHeight();
         if (vw <= 0 || vh <= 0 || vidW <= 0 || vidH <= 0) return;
-        minZoom = CameraService.computeMinFitZoom(vw, vh, vidW, vidH);
+        int rot = service.getPreviewRotation();
+        minZoom = CameraService.computeMinFitZoom(vw, vh, vidW, vidH, rot);
         if (userZoom < minZoom) userZoom = minZoom;
-        Matrix m = CameraService.computeZoomTransform(vw, vh, vidW, vidH, userZoom);
+        Matrix m = CameraService.computeZoomTransform(vw, vh, vidW, vidH, userZoom, rot);
         textureView.setTransform(m);
     }
 
@@ -545,7 +571,15 @@ public final class MainActivity extends Activity {
         boolean apRun = service.isAirPlayRunning();
         int cd = service.getCountdownRemaining();
 
-        // Top bar (status pill + quick power-off X)
+        // Top bar (rotate button + status pill + quick power-off X)
+        if (rotateBtn != null) {
+            int rot = service.getPreviewRotation();
+            rotateBtn.setVisibility(mirroring ? View.VISIBLE : View.GONE);
+            rotateBtn.setText(rot == 0 ? "↻" : (rot + "°"));
+            rotateBtn.setTextSize(rot == 0 ? 15f : 11f);
+            rotateBtn.setTextColor(rot == 0 ? Color.WHITE : Color.BLACK);
+            rotateBtn.setBackgroundColor(rot == 0 ? Color.argb(190, 22, 30, 42) : Color.parseColor("#2EE58C"));
+        }
         String btDot = bleRefreshing ? "◌ BT" : (bleActive ? "● BT" : (bleConn ? "◐ BT" : "○ BT"));
         String apDot = mirroring ? "● LIVE" : (apRun ? "◌ AP" : "○ AP");
         statusPill.setText(btDot + " · " + apDot);

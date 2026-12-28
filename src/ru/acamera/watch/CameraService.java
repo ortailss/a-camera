@@ -97,6 +97,7 @@ public final class CameraService extends Service {
     private boolean airPlayEnabled = true;
     private int timerMode = 0;
     private int autoOffMinutes = 30;
+    private int previewRotationDeg = 0; // 0, 90, 270
     private long lastActivityMs = 0L;
 
     // Active timer / intervalometer state
@@ -285,9 +286,20 @@ public final class CameraService extends Service {
 
     public int getTimerMode() { return timerMode; }
     public int getAutoOffMinutes() { return autoOffMinutes; }
+    public int getPreviewRotation() { return previewRotationDeg; }
     public int getCountdownRemaining() { return countdownRemaining; }
     public boolean isIntervalRunning() { return intervalRunning; }
     public int getShotCount() { return shotCount; }
+
+    public void cyclePreviewRotation() {
+        touchActivity();
+        if (previewRotationDeg == 0) previewRotationDeg = 90;
+        else if (previewRotationDeg == 90) previewRotationDeg = 270;
+        else previewRotationDeg = 0;
+        vibrateTick();
+        applyMiniTextureTransform();
+        notifyUi();
+    }
 
     public void touchActivity() {
         lastActivityMs = SystemClock.elapsedRealtime();
@@ -762,25 +774,30 @@ public final class CameraService extends Service {
             int vidW = getVideoWidth();
             int vidH = getVideoHeight();
             if (vw <= 0 || vh <= 0 || vidW <= 0 || vidH <= 0) return;
-            Matrix m = computeZoomTransform(vw, vh, vidW, vidH, DEFAULT_ZOOM);
+            Matrix m = computeZoomTransform(vw, vh, vidW, vidH, DEFAULT_ZOOM, previewRotationDeg);
             miniTextureView.setTransform(m);
         });
     }
 
     /** Exact minimum zoom where the entire iPhone screen fits inside the watch screen. */
-    public static float computeMinFitZoom(int viewW, int viewH, int videoW, int videoH) {
+    public static float computeMinFitZoom(int viewW, int viewH, int videoW, int videoH, int rotDeg) {
         if (viewW <= 0 || viewH <= 0 || videoW <= 0 || videoH <= 0) return 0.50f;
+        boolean swapped = (rotDeg == 90 || rotDeg == 270);
+        float effW = swapped ? videoH : videoW;
+        float effH = swapped ? videoW : videoH;
         float viewRatio = (float) viewW / viewH;
-        float videoRatio = (float) videoW / videoH;
+        float videoRatio = effW / effH;
         float fitOverFill = (videoRatio < viewRatio) ? (videoRatio / viewRatio) : (viewRatio / videoRatio);
         return Math.max(0.35f, Math.min(0.85f, fitOverFill / BASE_FILL_BOOST));
     }
 
-    /** Smooth aspect-preserving zoom from exact Full Fit (minZoom) through 0.90 default to Full Fill (MAX_ZOOM). */
-    public static Matrix computeZoomTransform(int viewW, int viewH, int videoW, int videoH, float userZoom) {
+    /** Smooth aspect-preserving zoom + optional 90/270 rotation for landscape iPhone Camera shooting. */
+    public static Matrix computeZoomTransform(int viewW, int viewH, int videoW, int videoH, float userZoom, int rotDeg) {
         Matrix m = new Matrix();
+        boolean swapped = (rotDeg == 90 || rotDeg == 270);
         float viewRatio = (float) viewW / viewH;
         float videoRatio = (float) videoW / videoH;
+        // Undo TextureView stretch to preserve source aspect ratio before rotation
         float sx = 1f, sy = 1f;
         if (videoRatio < viewRatio) {
             sy = viewRatio / videoRatio;
@@ -788,7 +805,20 @@ public final class CameraService extends Service {
             sx = videoRatio / viewRatio;
         }
         float factor = BASE_FILL_BOOST * userZoom;
-        m.setScale(sx * factor, sy * factor, viewW * 0.5f, viewH * 0.5f);
+        float cx = viewW * 0.5f;
+        float cy = viewH * 0.5f;
+        if (swapped) {
+            // Adjust scale so rotated frame fills/fits the same way as upright frame
+            float effRatio = (float) videoH / videoW;
+            float norm = (effRatio < viewRatio) ? (effRatio / viewRatio) : (viewRatio / effRatio);
+            float baseNorm = (videoRatio < viewRatio) ? (videoRatio / viewRatio) : (viewRatio / videoRatio);
+            float adjust = (baseNorm > 0.01f) ? (norm / baseNorm) : 1f;
+            m.setScale(sx * factor * adjust, sy * factor * adjust, cx, cy);
+            m.postRotate(rotDeg, cx, cy);
+        } else {
+            m.setScale(sx * factor, sy * factor, cx, cy);
+            if (rotDeg != 0) m.postRotate(rotDeg, cx, cy);
+        }
         return m;
     }
 

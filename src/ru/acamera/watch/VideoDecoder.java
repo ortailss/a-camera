@@ -9,10 +9,17 @@ import android.util.Log;
 import android.view.Surface;
 
 import java.nio.ByteBuffer;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Hardware H.264/H.265 MediaCodec decoder backed by a persistent VideoPipeline.
- * Never stops or waits for a new keyframe when switching between fullscreen, Workout, and mini-viewfinder.
+ * - Never stops or waits for a new keyframe when switching between fullscreen, Workout, and mini-viewfinder.
+ * - Caches SPS/PPS codec config so re-starting decoder on an IDR frame never stalls.
+ * - Schedules a delayed output drain so even a single static frame (e.g. closing iPhone Control Center
+ *   immediately onto a static Home Screen) is always rendered instead of staying black.
  */
 public final class VideoDecoder {
     private static final String TAG = "ACam.Video";
@@ -22,11 +29,21 @@ public final class VideoDecoder {
     private final Object lock = new Object();
     private final Object surfaceLock = new Object();
     private final VideoPipeline pipeline = new VideoPipeline();
+    private final ScheduledExecutorService drainExec = Executors.newSingleThreadScheduledExecutor(r -> {
+        Thread t = new Thread(r, "ACamDrain");
+        t.setDaemon(true);
+        return t;
+    });
+
     private MediaCodec codec;
     private volatile Surface displaySurface;
     private int width = 0;
     private int height = 0;
     private boolean currentH265 = false;
+    private byte[] cachedCsd = null;
+    private boolean cachedCsdH265 = false;
+    private boolean gotFirstFrame = false;
+    private ScheduledFuture<?> pendingDrain;
     private final MediaCodec.BufferInfo bufferInfo = new MediaCodec.BufferInfo();
 
     private volatile int fps = 0;
@@ -71,7 +88,9 @@ public final class VideoDecoder {
 
     public void resetSession() {
         synchronized (lock) {
+            cancelPendingDrainLocked();
             stopCodecLocked();
+            cachedCsd = null;
             pipeline.resetFrameState();
             fps = 0;
             framesInSec = 0;
@@ -83,18 +102,40 @@ public final class VideoDecoder {
         synchronized (lock) {
             if (width <= 0 || height <= 0) return;
 
+            boolean hasCsd = hasCodecConfig(data, isH265);
+            boolean hasIdr = hasIdrSlice(data, isH265);
+
+            // Cache standalone SPS/PPS config packets so a subsequent IDR can always boot the decoder cleanly
+            if (hasCsd && !hasIdr) {
+                cachedCsd = data.clone();
+                cachedCsdH265 = isH265;
+            }
+
             if (codec == null || currentH265 != isH265) {
-                if (!isKeyframe(data, isH265)) {
+                if (!hasCsd && !hasIdr) {
                     if (codec != null) stopCodecLocked();
                     return;
                 }
                 stopCodecLocked();
                 if (!startCodecLocked(isH265)) return;
+                // If we booted directly on an IDR packet without embedded SPS/PPS, feed cached SPS/PPS first
+                if (hasIdr && !hasCsd && cachedCsd != null && cachedCsdH265 == isH265) {
+                    try {
+                        queuePacketLocked(cachedCsd, 0L, MediaCodec.BUFFER_FLAG_CODEC_CONFIG);
+                    } catch (Throwable t) {
+                        Log.w(TAG, "Failed feeding cached CSD: " + t.getMessage());
+                    }
+                }
             }
 
             try {
-                queueAndDrainLocked(data, ntpTimeNs);
-                updateFps();
+                int flags = (hasCsd && !hasIdr) ? MediaCodec.BUFFER_FLAG_CODEC_CONFIG : 0;
+                queuePacketLocked(data, ntpTimeNs, flags);
+                boolean rendered = drainOutputLocked(gotFirstFrame ? 0L : 25_000L);
+                if (!rendered) {
+                    scheduleDelayedDrainLocked(gotFirstFrame ? 50L : 80L);
+                }
+                if (flags == 0) updateFps();
             } catch (Throwable t) {
                 Log.w(TAG, "Decoder error, resetting: " + t.getMessage());
                 stopCodecLocked();
@@ -102,7 +143,7 @@ public final class VideoDecoder {
         }
     }
 
-    private void queueAndDrainLocked(byte[] data, long ntpTimeNs) {
+    private void queuePacketLocked(byte[] data, long ntpTimeNs, int flags) {
         if (codec == null) return;
         for (int attempt = 0; attempt < 8; attempt++) {
             int inIdx = codec.dequeueInputBuffer(8000L);
@@ -115,26 +156,62 @@ public final class VideoDecoder {
                         return;
                     }
                     buf.put(data);
-                    codec.queueInputBuffer(inIdx, 0, data.length, ntpTimeNs / 1000L, 0);
+                    codec.queueInputBuffer(inIdx, 0, data.length, ntpTimeNs / 1000L, flags);
                 }
-                drainOutputLocked();
                 return;
             }
-            drainOutputLocked();
+            drainOutputLocked(0L);
         }
     }
 
-    private void drainOutputLocked() {
-        if (codec == null) return;
+    private boolean drainOutputLocked(long firstTimeoutUs) {
+        if (codec == null) return false;
+        boolean renderedAny = false;
+        long timeoutUs = firstTimeoutUs;
         while (true) {
-            int outIdx = codec.dequeueOutputBuffer(bufferInfo, 0L);
+            int outIdx = codec.dequeueOutputBuffer(bufferInfo, timeoutUs);
+            timeoutUs = 0L;
             if (outIdx >= 0) {
                 codec.releaseOutputBuffer(outIdx, true);
+                gotFirstFrame = true;
+                renderedAny = true;
             } else if (outIdx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
                 Log.i(TAG, "Output format: " + codec.getOutputFormat());
+                // After format change on Huawei OMX decoder, poll briefly for the first decoded frame
+                timeoutUs = 25_000L;
             } else {
                 break;
             }
+        }
+        return renderedAny;
+    }
+
+    private void scheduleDelayedDrainLocked(long delayMs) {
+        if (drainExec.isShutdown()) return;
+        cancelPendingDrainLocked();
+        pendingDrain = drainExec.schedule(() -> {
+            synchronized (lock) {
+                if (codec == null) return;
+                try {
+                    boolean rendered = drainOutputLocked(40_000L);
+                    if (!rendered && !gotFirstFrame) {
+                        // One more delayed sweep for slow initial HW decoder warm-up on static screens
+                        pendingDrain = drainExec.schedule(() -> {
+                            synchronized (lock) {
+                                if (codec == null) return;
+                                try { drainOutputLocked(60_000L); } catch (Throwable ignored) {}
+                            }
+                        }, 180L, TimeUnit.MILLISECONDS);
+                    }
+                } catch (Throwable ignored) {}
+            }
+        }, delayMs, TimeUnit.MILLISECONDS);
+    }
+
+    private void cancelPendingDrainLocked() {
+        if (pendingDrain != null) {
+            pendingDrain.cancel(false);
+            pendingDrain = null;
         }
     }
 
@@ -194,6 +271,7 @@ public final class VideoDecoder {
             c.start();
             codec = c;
             currentH265 = isH265;
+            gotFirstFrame = false;
             return true;
         } catch (Throwable t) {
             try { c.release(); } catch (Throwable ignored) {}
@@ -202,6 +280,8 @@ public final class VideoDecoder {
     }
 
     private void stopCodecLocked() {
+        cancelPendingDrainLocked();
+        gotFirstFrame = false;
         if (codec != null) {
             try { codec.stop(); } catch (Throwable ignored) {}
             try { codec.release(); } catch (Throwable ignored) {}
@@ -225,26 +305,43 @@ public final class VideoDecoder {
         return null;
     }
 
-    private static boolean isKeyframe(byte[] data, boolean isH265) {
+    private static boolean hasCodecConfig(byte[] data, boolean isH265) {
         for (int i = 0; i <= data.length - 4; i++) {
-            if (data[i] != 0 || data[i + 1] != 0) continue;
-            int nalOff = -1;
-            if (i <= data.length - 5 && data[i + 2] == 0 && data[i + 3] == 1) {
-                nalOff = i + 4;
-            } else if (data[i + 2] == 1) {
-                nalOff = i + 3;
-            }
+            int nalOff = nalOffsetAt(data, i);
             if (nalOff >= 0 && nalOff < data.length) {
                 if (isH265) {
                     int type = (data[nalOff] >> 1) & 0x3F;
-                    if (type == 19 || type == 20 || type == 21 || type == 32 || type == 33) return true;
+                    if (type == 32 || type == 33 || type == 34) return true;
                 } else {
                     int type = data[nalOff] & 0x1F;
-                    if (type == 5 || type == 7) return true;
+                    if (type == 7 || type == 8) return true;
                 }
             }
         }
         return false;
+    }
+
+    private static boolean hasIdrSlice(byte[] data, boolean isH265) {
+        for (int i = 0; i <= data.length - 4; i++) {
+            int nalOff = nalOffsetAt(data, i);
+            if (nalOff >= 0 && nalOff < data.length) {
+                if (isH265) {
+                    int type = (data[nalOff] >> 1) & 0x3F;
+                    if (type == 19 || type == 20 || type == 21) return true;
+                } else {
+                    int type = data[nalOff] & 0x1F;
+                    if (type == 5) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static int nalOffsetAt(byte[] data, int i) {
+        if (data[i] != 0 || data[i + 1] != 0) return -1;
+        if (i <= data.length - 5 && data[i + 2] == 0 && data[i + 3] == 1) return i + 4;
+        if (data[i + 2] == 1) return i + 3;
+        return -1;
     }
 
     private void updateFps() {
@@ -259,19 +356,18 @@ public final class VideoDecoder {
         }
     }
 
-    public void releaseAsync() {
-        synchronized (surfaceLock) {
-            displaySurface = null;
-        }
-        pipeline.setDisplaySurface(null);
-        new Thread(this::release, "ACamVideoRelease").start();
-    }
-
     public void release() {
+        drainExec.shutdownNow();
         synchronized (lock) {
             stopCodecLocked();
-            displaySurface = null;
         }
         pipeline.release();
+    }
+
+    /** Non-blocking release safe to call from main thread during shutdown/onDestroy. */
+    public void releaseAsync() {
+        Thread t = new Thread(this::release, "ACamVideoRel");
+        t.setDaemon(true);
+        t.start();
     }
 }

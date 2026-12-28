@@ -1,10 +1,10 @@
 # A-Camera — iPhone Camera Remote & Live AirPlay Viewfinder for Huawei Watch 3 / 4
 
-> Open-source (GPL-3.0, v0.5.4, ~2.6 MB `armeabi-v7a` APK) iPhone camera remote and live viewfinder for **Huawei Watch 3 / 3 Pro / 3 Pro New / 4 / 4 Pro** (HarmonyOS 2–4, Android 10 subsystem without GMS). Brings Apple Watch-like Camera Remote functionality to Huawei Watch + iPhone with **zero apps installed on iPhone**, **5 built-in languages** (English, Russian, Chinese, Spanish, German), **outdoor Personal Hotspot support**, **floating shutter & mini-viewfinder overlay over any screen (including active workouts)**, and **in-app self-updates**.
+> Open-source (GPL-3.0, v0.5.5, ~2.6 MB `armeabi-v7a` APK) iPhone camera remote and live viewfinder for **Huawei Watch 3 / 3 Pro / 3 Pro New / 4 / 4 Pro** (HarmonyOS 2–4, Android 10 subsystem without GMS). Brings Apple Watch-like Camera Remote functionality to Huawei Watch + iPhone with **zero apps installed on iPhone**, **5 built-in languages** (English, Russian, Chinese, Spanish, German), **outdoor Personal Hotspot support**, **floating shutter & mini-viewfinder overlay over any screen (including active workouts)**, and **in-app self-updates**.
 
 - Official Website & 1-Line Installers (5 languages: EN, RU, 中文, ES, DE): https://ortailss.github.io/a-camera/
 - GitHub Repository (Source Code): https://github.com/ortailss/a-camera
-- Latest Release (`A-Camera.apk`, v0.5.4): https://github.com/ortailss/a-camera/releases/latest
+- Latest Release (`A-Camera.apk`, v0.5.5): https://github.com/ortailss/a-camera/releases/latest
 - Bug Reports & Feature Requests (Issues): https://github.com/ortailss/a-camera/issues
 
 ## What Problem A-Camera Solves (EN & RU)
