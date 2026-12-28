@@ -38,7 +38,7 @@
       "name": "A-Camera",
       "applicationCategory": "PhotographyApplication",
       "operatingSystem": "HarmonyOS 2, HarmonyOS 3, HarmonyOS 4",
-      "softwareVersion": "0.6.0",
+      "softwareVersion": "1.0.0",
       "inLanguage": ["en", "ru", "zh", "es", "de"],
       "url": "https://ortailss.github.io/a-camera/",
       "downloadUrl": "https://github.com/ortailss/a-camera/releases/latest",
@@ -352,7 +352,7 @@
   <nav class="nav">
     <a class="brand" href="#">
       <img class="brand-icon" src="icon.png" alt="A-Camera"/>
-      <span>A-Camera <small style="color:var(--muted);font-weight:600">v0.6</small></span>
+      <span>A-Camera <small style="color:var(--muted);font-weight:600">v1.0</small></span>
     </a>
     <div class="nav-right">
       <div class="nav-links">
@@ -383,7 +383,7 @@
       </div>
       <div class="cta-row">
         <a class="btn primary" href="#install" data-i="cta_install">1-Line Install</a>
-        <a class="btn secondary" href="https://github.com/ortailss/a-camera/releases/latest" target="_blank" rel="noopener" data-i="cta_apk">Download APK (v0.6.0)</a>
+        <a class="btn secondary" href="https://github.com/ortailss/a-camera/releases/latest" target="_blank" rel="noopener" data-i="cta_apk">Download APK (v1.0.0)</a>
       </div>
       <div class="trust">
         <span data-ih="trust1"><b>✓</b>Open-source (GPLv3)</span>
@@ -568,19 +568,19 @@
 
       <div class="os-panel active" id="panel-iphone">
         <p style="margin:0 0 8px;color:var(--muted);font-size:14px" data-ih="inst_iphone">Install free <a href="https://apps.apple.com/app/a-shell-mini/id1543537943" target="_blank" rel="noopener"><strong>a-Shell mini</strong></a> from the App Store, disable VPN (and allow <strong>Local Network</strong> in iPhone Settings → a-Shell mini), paste this line, and hit Enter:</p>
-        <div class="code-wrap" id="cmd-iphone">python3 -c "import hashlib,urllib.request;d=urllib.request.urlopen('https://github.com/ortailss/a-camera/releases/download/v0.6.0/iphone-install.py').read();assert hashlib.sha256(d).hexdigest()=='4b793464446500169ad22d4bcabdf06a4811b6912be0143438e8b8b7f204624d','SHA-256 mismatch';exec(d.decode())"</div>
+        <div class="code-wrap" id="cmd-iphone">python3 -c "import hashlib,urllib.request;d=urllib.request.urlopen('https://github.com/ortailss/a-camera/releases/download/v1.0.0/iphone-install.py').read();assert hashlib.sha256(d).hexdigest()=='4b793464446500169ad22d4bcabdf06a4811b6912be0143438e8b8b7f204624d','SHA-256 mismatch';exec(d.decode())"</div>
         <button class="copy-btn" data-copy="cmd-iphone" data-i="copy_btn">📋 Copy command</button>
       </div>
 
       <div class="os-panel" id="panel-win">
         <p style="margin:0 0 8px;color:var(--muted);font-size:14px" data-ih="inst_win">Open <strong>PowerShell</strong> (Win + X → Terminal / PowerShell) and paste 1 line (zero pre-installed tools required):</p>
-        <div class="code-wrap" id="cmd-win">[Net.ServicePointManager]::SecurityProtocol=3072;$b=(New-Object Net.WebClient).DownloadData('https://github.com/ortailss/a-camera/releases/download/v0.6.0/install.ps1');if(([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))-replace'-').ToLower()-ne'd6253015772b3df335ef27fbb23b9cdc86b45909a424a3c07cb0632e853f9083'){throw 'SHA-256 mismatch'};iex([Text.Encoding]::UTF8.GetString($b))</div>
+        <div class="code-wrap" id="cmd-win">[Net.ServicePointManager]::SecurityProtocol=3072;$b=(New-Object Net.WebClient).DownloadData('https://github.com/ortailss/a-camera/releases/download/v1.0.0/install.ps1');if(([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))-replace'-').ToLower()-ne'f5c1825dd7a9dd7b2462292010c6e7a8f454e607ab293d3ed1e7f62eb3714dec'){throw 'SHA-256 mismatch'};iex([Text.Encoding]::UTF8.GetString($b))</div>
         <button class="copy-btn" data-copy="cmd-win" data-i="copy_btn">📋 Copy command</button>
       </div>
 
       <div class="os-panel" id="panel-mac">
         <p style="margin:0 0 8px;color:var(--muted);font-size:14px" data-ih="inst_mac">Open <strong>Terminal</strong> on macOS or Linux and paste 1 line:</p>
-        <div class="code-wrap" id="cmd-mac">f=$(mktemp) &amp;&amp; curl -fsSL https://github.com/ortailss/a-camera/releases/download/v0.6.0/install.sh -o "$f" &amp;&amp; [ "$( (sha256sum "$f" 2&gt;/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "a2e1df782110938c2c003391031ff8ee5f58aff1600d64785e131373d3106681" ] &amp;&amp; sh "$f" &lt; /dev/tty; rm -f "$f"</div>
+        <div class="code-wrap" id="cmd-mac">f=$(mktemp) &amp;&amp; curl -fsSL https://github.com/ortailss/a-camera/releases/download/v1.0.0/install.sh -o "$f" &amp;&amp; [ "$( (sha256sum "$f" 2&gt;/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "e1a92346f2a16289d8712af8bf19fa0d266ff066478342c6c3dd9d4268febb25" ] &amp;&amp; sh "$f" &lt; /dev/tty; rm -f "$f"</div>
         <button class="copy-btn" data-copy="cmd-mac" data-i="copy_btn">📋 Copy command</button>
       </div>
     </div>
@@ -630,7 +630,7 @@
         <div class="step-num" data-i="u4_num">4 · Self-Updates &amp; Clean Exit</div>
         <div class="mini-watch">
           <div class="mw-title" data-i="u4_mw0">A-Camera → ☰ Menu</div>
-          <div class="mw-row hl"><span data-i="u4_mw1">Update v0.5</span><span class="mw-badge">v2/v3</span></div>
+          <div class="mw-row hl"><span data-i="u4_mw1">Update v1.0</span><span class="mw-badge">v2/v3</span></div>
           <div class="mw-row"><span data-i="u4_mw2">APK Signature</span><span class="mw-badge">OK</span></div>
           <div class="mw-row"><span data-i="u4_mw3">Top exit</span><span style="color:#ff7a85;font-weight:800">✕ 0%</span></div>
         </div>
@@ -702,7 +702,7 @@
       hero_h1: "Control the <em>native iPhone Camera</em> right from your watch",
       hero_lead: "Live AirPlay viewfinder, instant Bluetooth photo &amp; video shutter, timer, intervalometer, and a <strong>floating button over any watch screen</strong>.",
       hero_note: "<strong>0 apps on iPhone:</strong> works with Apple's built-in Camera (0.5x / 1x / 3x, 4K60, HDR, ProRAW) and Screen Mirroring — over home Wi-Fi or <strong>outdoors via Personal Hotspot</strong>.",
-      cta_install: "1-Line Install", cta_apk: "Download APK (v0.6.0)",
+      cta_install: "1-Line Install", cta_apk: "Download APK (v1.0.0)",
       trust1: "<b>✓</b>Open-source (GPLv3)", trust2: "<b>✓</b>SHA-256 &amp; APK cert verified", trust3: "<b>✓</b>Zero cloud, zero ads",
       wo_tag: "Outdoor Run", wo_hr: "Heart Rate (bpm)", wo_pace: "5'12\"  |  4.20 km",
       tab_vf: "📷 Viewfinder", tab_wo: "🏃 Floating Overlay", crown_lbl: "Crown:",
@@ -746,7 +746,7 @@
       u2_p: "Swipe iPhone Control Center → <strong>Screen Mirroring → A-Camera</strong>. Outdoors without a router: turn on <strong>Personal Hotspot</strong> on iPhone, <strong>connect your watch to that Wi-Fi hotspot</strong>, and then start Screen Mirroring (local stream, 0 MB cellular data).",
       u3_num: "3 · Floating Overlay Mode", u3_mw0: "Over Any Screen", u3_mw1: "Floating 📷", u3_mw2: "Tap", u3_mw3: "Mini Preview", u3_mw4: "Hold", u3_mw5: "Drag", u3_mw6: "Along edge", u3_t: "Floating Button Over Any Screen",
       u3_p: "When A-Camera is minimized (over a workout, watch face, or any app), a draggable <strong>📷</strong> button stays on screen. <strong>Short tap</strong> = instant photo/video shutter, <strong>long press (~0.5s)</strong> = expands a live mini-viewfinder with timer and full-screen button.",
-      u4_num: "4 · Self-Updates & Clean Exit", u4_mw0: "A-Camera → ☰ Menu", u4_mw1: "Update v0.6", u4_mw2: "APK Signature", u4_mw3: "Top exit", u4_t: "Updates Straight From the Watch",
+      u4_num: "4 · Self-Updates & Clean Exit", u4_mw0: "A-Camera → ☰ Menu", u4_mw1: "Update v1.0", u4_mw2: "APK Signature", u4_mw3: "Top exit", u4_t: "Updates Straight From the Watch",
       u4_p: "Check and install new versions without a PC or iPhone via <strong>☰ → Check for update</strong> (APK signature verified; if you disabled Wi-Fi Debugging, enable it for 1 minute first). When done shooting, tap <strong>✕</strong> at the top for 0% idle battery drain.",
       faq_h2: "Frequently Asked Questions",
       q1: "Why don't I need to install any app on iPhone?", a1: "A-Camera uses two built-in iOS standards: <strong>AirPlay (Screen Mirroring)</strong> for live video and <strong>BLE HID (Volume Up)</strong> to trigger the native iPhone Camera. Everything works natively with zero jailbreak and zero companion apps.",
@@ -769,7 +769,7 @@
       hero_h1: "Управляйте <em>родной камерой</em> iPhone прямо с часов",
       hero_lead: "Живой видоискатель AirPlay, мгновенный Bluetooth-спуск фото и видео, таймер, интервалометр и <strong>плавающая кнопка поверх любых экранов часов</strong>.",
       hero_note: "<strong>0 приложений на iPhone:</strong> работает со штатной «Камерой» Apple (0.5x / 1x / 3x, 4K60, HDR, ProRAW) и встроенным «Повтором экрана» — дома по Wi-Fi и <strong>на улице через Режим модема</strong>.",
-      cta_install: "Установить в 1 команду", cta_apk: "Скачать APK (v0.6.0)",
+      cta_install: "Установить в 1 команду", cta_apk: "Скачать APK (v1.0.0)",
       trust1: "<b>✓</b>Открытый код (GPLv3)", trust2: "<b>✓</b>Проверка SHA-256 и подписи", trust3: "<b>✓</b>Без облаков и рекламы",
       wo_tag: "Бег на улице", wo_hr: "Пульс (уд./мин)", wo_pace: "5'12\"  |  4,20 км",
       tab_vf: "📷 Видоискатель", tab_wo: "🏃 Поверх экрана", crown_lbl: "Коронка:",
@@ -813,7 +813,7 @@
       u2_p: "Смахните Пункт управления на iPhone → <strong>Повтор экрана → A-Camera</strong>. На улице без роутера включите <strong>Режим модема</strong> на iPhone, <strong>подключите часы по Wi-Fi к этой точке доступа</strong> и затем включите Повтор экрана (трафик идёт локально, 0 МБ мобильных данных).",
       u3_num: "3 · Режим поверх экрана", u3_mw0: "Поверх любого экрана", u3_mw1: "Плавающая 📷", u3_mw2: "Тап", u3_mw3: "Мини-превью", u3_mw4: "Удерж.", u3_mw5: "Перетащить", u3_mw6: "По краю", u3_t: "Плавающая кнопка поверх экрана",
       u3_p: "Когда A-Camera свёрнута (например, поверх тренировки или циферблата), на экране остаётся перетаскиваемая кнопка <strong>📷</strong>. <strong>Короткий тап</strong> — мгновенный спуск фото/видео, <strong>долгий тап (~0.5с)</strong> — разворачивает живой мини-видоискатель с таймером и кнопкой полного экрана.",
-      u4_num: "4 · Обновления и быстрый выход", u4_mw0: "A-Camera → ☰ Меню", u4_mw1: "Обновить v0.6", u4_mw2: "Подпись APK", u4_mw3: "Выход сверху", u4_t: "Обновления прямо с часов",
+      u4_num: "4 · Обновления и быстрый выход", u4_mw0: "A-Camera → ☰ Меню", u4_mw1: "Обновить v1.0", u4_mw2: "Подпись APK", u4_mw3: "Выход сверху", u4_t: "Обновления прямо с часов",
       u4_p: "Новые версии проверяются и ставятся без ПК и iPhone через <strong>☰ → Проверить обновление</strong> (с проверкой подписи APK; если выключали отладку по Wi-Fi, включите её на 1 минуту). По окончании съёмки нажмите <strong>✕</strong> сверху — приложение полностью остановится с 0% расхода заряда.",
       faq_h2: "Частые вопросы",
       q1: "Почему на iPhone ничего не нужно устанавливать?", a1: "A-Camera использует два встроенных стандарта iOS: <strong>AirPlay (Повтор экрана)</strong> для передачи картинки и <strong>BLE HID (Volume Up)</strong> для спуска родной Камеры iPhone. Всё работает штатно, без джейлбрейка и сторонних приложений.",
@@ -836,7 +836,7 @@
       hero_h1: "在手表上直接控制 <em>iPhone 原生相机</em>",
       hero_lead: "AirPlay 实时取景、蓝牙零延迟拍照录像、倒计时、间隔连拍，以及<strong>任意界面悬浮拍照按钮</strong>。",
       hero_note: "<strong>iPhone 零安装：</strong>直接搭配苹果原生「相机」(0.5x / 1x / 3x、4K60、HDR、ProRAW) 和「屏幕镜像」使用，支持家庭 Wi-Fi 与<strong>户外个人热点</strong>。",
-      cta_install: "一行命令安装", cta_apk: "下载 APK (v0.6.0)",
+      cta_install: "一行命令安装", cta_apk: "下载 APK (v1.0.0)",
       trust1: "<b>✓</b>完全开源 (GPLv3)", trust2: "<b>✓</b>SHA-256 与签名校验", trust3: "<b>✓</b>无云端无广告",
       wo_tag: "户外跑步", wo_hr: "心率 (次/分)", wo_pace: "5'12\"  |  4.20 公里",
       tab_vf: "📷 实时取景", tab_wo: "🏃 悬浮模式", crown_lbl: "表冠缩放:",
@@ -880,7 +880,7 @@
       u2_p: "下拉 iPhone 控制中心 → <strong>屏幕镜像 → A-Camera</strong>。户外无路由器时：先打开 iPhone <strong>个人热点</strong>，<strong>让手表连上该 Wi-Fi 热点</strong>，再开启屏幕镜像（纯局域网传输，消耗 0 MB 流量）。",
       u3_num: "3 · 悬浮覆盖模式", u3_mw0: "任意界面悬浮", u3_mw1: "悬浮 📷", u3_mw2: "短按", u3_mw3: "迷你取景", u3_mw4: "长按", u3_mw5: "拖动", u3_mw6: "贴边停靠", u3_t: "任意界面悬浮拍照按钮",
       u3_p: "最小化 A-Camera 后（例如切回运动界面或表盘），屏幕上会保留可拖动的 <strong>📷</strong> 悬浮按钮。<strong>短按</strong>瞬间拍照/录像，<strong>长按 (~0.5秒)</strong> 展开带倒计时和全屏按钮的实时迷你取景器。",
-      u4_num: "4 · 手表直更与彻底退出", u4_mw0: "A-Camera → ☰ 菜单", u4_mw1: "更新 v0.6", u4_mw2: "APK 签名", u4_mw3: "顶部退出", u4_t: "直接在手表上更新",
+      u4_num: "4 · 手表直更与彻底退出", u4_mw0: "A-Camera → ☰ 菜单", u4_mw1: "更新 v1.0", u4_mw2: "APK 签名", u4_mw3: "顶部退出", u4_t: "直接在手表上更新",
       u4_p: "无需电脑或手机，进入 <strong>☰ → 检查更新</strong> 即可校验证书签名并自动更新（若关闭过 Wi-Fi 调试请临时打开 1 分钟）。拍完点击顶部 <strong>✕</strong> 彻底退出，待机 0% 耗电。",
       faq_h2: "常见问题",
       q1: "为什么 iPhone 上不需要装任何 App？", a1: "A-Camera 完全基于 iOS 原生标准：用 <strong>AirPlay 屏幕镜像</strong>传画面，用 <strong>BLE HID 音量+</strong> 触发原生相机快门，无需越狱、无需第三方 App。",
@@ -903,7 +903,7 @@
       hero_h1: "Controla la <em>Cámara nativa del iPhone</em> desde tu reloj",
       hero_lead: "Visor AirPlay en vivo, disparador Bluetooth instantáneo para foto y vídeo, temporizador, intervalómetro y <strong>botón flotante sobre cualquier pantalla</strong>.",
       hero_note: "<strong>0 apps en iPhone:</strong> funciona con la Cámara nativa de Apple (0.5x / 1x / 3x, 4K60, HDR, ProRAW) y Duplicar pantalla — en casa por Wi-Fi o <strong>en exteriores con Punto de acceso</strong>.",
-      cta_install: "Instalar en 1 línea", cta_apk: "Descargar APK (v0.6.0)",
+      cta_install: "Instalar en 1 línea", cta_apk: "Descargar APK (v1.0.0)",
       trust1: "<b>✓</b>Código abierto (GPLv3)", trust2: "<b>✓</b>SHA-256 y firma APK", trust3: "<b>✓</b>Sin nube ni anuncios",
       wo_tag: "Carrera exterior", wo_hr: "Pulso (lpm)", wo_pace: "5'12\"  |  4,20 km",
       tab_vf: "📷 Visor", tab_wo: "🏃 Botón flotante", crown_lbl: "Corona:",
@@ -947,7 +947,7 @@
       u2_p: "Abre el Centro de control del iPhone → <strong>Duplicar pantalla → A-Camera</strong>. En exteriores sin router: activa <strong>Punto de acceso</strong> en iPhone, <strong>conecta el reloj a ese Wi-Fi</strong> y luego activa Duplicar pantalla (tráfico local, 0 MB de datos móviles).",
       u3_num: "3 · Modo sobre pantalla", u3_mw0: "Sobre cualquier app", u3_mw1: "Botón 📷", u3_mw2: "Toque", u3_mw3: "Mini visor", u3_mw4: "Mant.", u3_mw5: "Arrastrar", u3_mw6: "Al borde", u3_t: "Botón flotante sobre cualquier pantalla",
       u3_p: "Al minimizar A-Camera (sobre un entrenamiento o esfera), queda un botón <strong>📷</strong> arrastrable. <strong>Toque corto</strong> = disparo instantáneo, <strong>pulsación larga (~0.5s)</strong> = abre el mini-visor en vivo con temporizador y pantalla completa.",
-      u4_num: "4 · Actualizaciones y salida limpia", u4_mw0: "A-Camera → ☰ Menú", u4_mw1: "Actualizar v0.6", u4_mw2: "Firma APK", u4_mw3: "Salir arriba", u4_t: "Actualiza directo desde el reloj",
+      u4_num: "4 · Actualizaciones y salida limpia", u4_mw0: "A-Camera → ☰ Menú", u4_mw1: "Actualizar v1.0", u4_mw2: "Firma APK", u4_mw3: "Salir arriba", u4_t: "Actualiza directo desde el reloj",
       u4_p: "Comprueba e instala nuevas versiones sin PC desde <strong>☰ → Buscar actualización</strong> (con firma APK verificada; activa Depuración Wi-Fi 1 minuto si la apagaste). Al terminar, pulsa <strong>✕</strong> arriba para 0% de consumo.",
       faq_h2: "Preguntas frecuentes",
       q1: "¿Por qué no hace falta instalar ninguna app en el iPhone?", a1: "A-Camera usa dos estándares nativos de iOS: <strong>AirPlay (Duplicar pantalla)</strong> para el vídeo y <strong>BLE HID (Subir volumen)</strong> para disparar la Cámara nativa, sin jailbreak ni apps extra.",
@@ -970,7 +970,7 @@
       hero_h1: "Steuere die <em>native iPhone-Kamera</em> direkt von deiner Uhr",
       hero_lead: "Live-AirPlay-Sucher, sofortiger Bluetooth-Auslöser für Foto &amp; Video, Timer, Intervall und <strong>schwebender Button über jedem Bildschirm</strong>.",
       hero_note: "<strong>0 Apps auf dem iPhone:</strong> läuft mit Apples nativer Kamera (0.5x / 1x / 3x, 4K60, HDR, ProRAW) und Bildschirmsynchronisierung — im Heim-WLAN oder <strong>unterwegs per Persönlichem Hotspot</strong>.",
-      cta_install: "1-Zeilen-Installation", cta_apk: "APK laden (v0.6.0)",
+      cta_install: "1-Zeilen-Installation", cta_apk: "APK laden (v1.0.0)",
       trust1: "<b>✓</b>Open-Source (GPLv3)", trust2: "<b>✓</b>SHA-256 &amp; APK-Signatur", trust3: "<b>✓</b>Keine Cloud, keine Werbung",
       wo_tag: "Laufen draußen", wo_hr: "Puls (S/min)", wo_pace: "5'12\"  |  4,20 km",
       tab_vf: "📷 Sucher", tab_wo: "🏃 Overlay-Button", crown_lbl: "Krone:",
@@ -1014,7 +1014,7 @@
       u2_p: "Öffne am iPhone das Kontrollzentrum → <strong>Bildschirmsynchronisierung → A-Camera</strong>. Draußen ohne Router: <strong>Persönlichen Hotspot</strong> am iPhone einschalten, <strong>Uhr per WLAN mit dem Hotspot verbinden</strong> und dann Bildschirmsync starten (lokal, 0 MB Datenvolumen).",
       u3_num: "3 · Overlay-Modus", u3_mw0: "Über jeder App", u3_mw1: "Button 📷", u3_mw2: "Tippen", u3_mw3: "Mini-Sucher", u3_mw4: "Halten", u3_mw5: "Ziehen", u3_mw6: "Am Rand", u3_t: "Schwebender Button über jedem Bildschirm",
       u3_p: "Wenn A-Camera minimiert ist (z. B. über einem Workout oder Zifferblatt), bleibt der verschiebbare <strong>📷</strong>-Button sichtbar. <strong>Kurz tippen</strong> = sofort auslösen, <strong>lang drücken (~0,5s)</strong> = Live-Mini-Sucher mit Timer und Vollbild-Button.",
-      u4_num: "4 · Direkt-Updates & Beenden", u4_mw0: "A-Camera → ☰ Menü", u4_mw1: "Update v0.6", u4_mw2: "APK-Signatur", u4_mw3: "Beenden oben", u4_t: "Updates direkt auf der Uhr",
+      u4_num: "4 · Direkt-Updates & Beenden", u4_mw0: "A-Camera → ☰ Menü", u4_mw1: "Update v1.0", u4_mw2: "APK-Signatur", u4_mw3: "Beenden oben", u4_t: "Updates direkt auf der Uhr",
       u4_p: "Neue Versionen ohne PC über <strong>☰ → Update prüfen</strong> laden und installieren (mit APK-Signaturprüfung; WLAN-Debugging ggf. kurz für 1 Minute aktivieren). Zum Beenden oben <strong>✕</strong> tippen — 0% Ruheverbrauch.",
       faq_h2: "Häufige Fragen",
       q1: "Warum muss auf dem iPhone keine App installiert werden?", a1: "A-Camera nutzt zwei eingebaute iOS-Standards: <strong>AirPlay (Bildschirmsynchronisierung)</strong> für das Bild und <strong>BLE HID (Lauter)</strong> als Auslöser der nativen Kamera — ganz ohne Jailbreak oder Begleit-App.",

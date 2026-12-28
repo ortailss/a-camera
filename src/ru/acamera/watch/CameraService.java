@@ -93,6 +93,7 @@ public final class CameraService extends Service {
     private UiListener uiListener;
     private Surface activitySurface;
     private boolean activityVisible = false;
+    private volatile boolean shuttingDown = false;
 
     private boolean overlayEnabled = true;
     private boolean airPlayEnabled = true;
@@ -237,6 +238,7 @@ public final class CameraService extends Service {
     }
 
     public void setActivityVisible(boolean visible) {
+        if (shuttingDown) return;
         activityVisible = visible;
         if (visible) {
             touchActivity();
@@ -471,7 +473,8 @@ public final class CameraService extends Service {
     }
 
     public void shutdownCompletely() {
-        main.removeCallbacks(idleCheckTask);
+        shuttingDown = true;
+        main.removeCallbacksAndMessages(null);
         cancelTimer();
         removeMiniOverlay();
         removeBubble();
@@ -508,7 +511,7 @@ public final class CameraService extends Service {
 
     private void syncOverlayVisibility() {
         main.post(() -> {
-            if (!overlayEnabled || !canDrawOverlay() || activityVisible) {
+            if (shuttingDown || !overlayEnabled || !canDrawOverlay() || activityVisible) {
                 removeMiniOverlay();
                 removeBubble();
             } else {
@@ -520,7 +523,7 @@ public final class CameraService extends Service {
     }
 
     private void showBubble() {
-        if (windowManager == null || bubbleView != null || !canDrawOverlay()) return;
+        if (shuttingDown || windowManager == null || bubbleView != null || !canDrawOverlay()) return;
         final int size = 84;
         bubbleInner = new BubbleDrawableView(this);
 

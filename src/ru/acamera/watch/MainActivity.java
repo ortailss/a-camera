@@ -93,6 +93,7 @@ public final class MainActivity extends Activity {
     private String appVersionLabel = "";
 
     private boolean hudHidden = false;
+    private boolean closingApp = false;
     private boolean trackpadMode = false;
     private float userZoom = CameraService.DEFAULT_ZOOM;
     private float minZoom = 0.50f;
@@ -370,6 +371,7 @@ public final class MainActivity extends Activity {
             }
         });
         powerBtn.setOnClickListener(v -> {
+            closingApp = true;
             if (service != null) {
                 service.shutdownCompletely();
             } else {
@@ -554,6 +556,7 @@ public final class MainActivity extends Activity {
         rowBack = makeMenuRow(col, L10n.t("row_back"), "#1F3B2E", v -> settingsDrawer.setVisibility(View.GONE));
 
         rowShutdown = makeMenuRow(col, L10n.t("row_shutdown"), "#3D1B22", v -> {
+            closingApp = true;
             if (service != null) {
                 service.shutdownCompletely();
             } else {
@@ -869,7 +872,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onPause() {
         if (trackpadMode) exitTrackpadMode();
-        if (service != null) {
+        if (!closingApp && service != null) {
             service.setActivityVisible(false);
         }
         super.onPause();
