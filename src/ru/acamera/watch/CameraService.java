@@ -97,7 +97,7 @@ public final class CameraService extends Service {
     private boolean airPlayEnabled = true;
     private int timerMode = 0;
     private int autoOffMinutes = 30;
-    private int previewRotationDeg = 0; // 0, 90, 270
+    private int previewRotationDeg = 0; // 0, 90, 180, 270
     private long lastActivityMs = 0L;
 
     // Active timer / intervalometer state
@@ -293,9 +293,7 @@ public final class CameraService extends Service {
 
     public void cyclePreviewRotation() {
         touchActivity();
-        if (previewRotationDeg == 0) previewRotationDeg = 90;
-        else if (previewRotationDeg == 90) previewRotationDeg = 270;
-        else previewRotationDeg = 0;
+        previewRotationDeg = (previewRotationDeg + 90) % 360;
         vibrateTick();
         applyMiniTextureTransform();
         notifyUi();
