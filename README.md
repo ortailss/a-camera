@@ -16,7 +16,7 @@ Live viewfinder and remote shutter for the **native iPhone Camera app** straight
 
 ---
 
-## Features (v0.5.0)
+## Features (v0.5.1)
 
 - 🌐 **5 Built-in Languages** with instant in-app switching (`☰ → Language`): **English, Русский, 简体中文, Español, Deutsch** (+ Auto system locale).
 - 📸 **100% Native iPhone Camera Live Viewfinder (AirPlay)** — embedded hardware-accelerated H.264 AirPlay receiver (`A-Camera`, `384×682 @ 15 fps`). Shoot with Apple's native Camera app (`0.5x / 1x / 3x`, HDR, ProRAW, 4K60 — saved straight to Photos).
@@ -53,15 +53,15 @@ Enable **Wi-Fi** and **Settings → Developer options → Debug over Wi-Fi** (an
 
 - **iPhone (free `a-Shell` / `a-Shell mini` from App Store):**
   ```sh
-  python3 -c "import hashlib,urllib.request;d=urllib.request.urlopen('https://github.com/ortailss/a-camera/releases/download/v0.5.0/iphone-install.py').read();assert hashlib.sha256(d).hexdigest()=='4b793464446500169ad22d4bcabdf06a4811b6912be0143438e8b8b7f204624d','SHA-256 mismatch';exec(d.decode())"
+  python3 -c "import hashlib,urllib.request;d=urllib.request.urlopen('https://github.com/ortailss/a-camera/releases/download/v0.5.1/iphone-install.py').read();assert hashlib.sha256(d).hexdigest()=='4b793464446500169ad22d4bcabdf06a4811b6912be0143438e8b8b7f204624d','SHA-256 mismatch';exec(d.decode())"
   ```
 - **Windows (PowerShell 5.1 / 7+):**
   ```powershell
-  [Net.ServicePointManager]::SecurityProtocol=3072;$b=(New-Object Net.WebClient).DownloadData('https://github.com/ortailss/a-camera/releases/download/v0.5.0/install.ps1');if(([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))-replace'-').ToLower()-ne'b41ea0e16c91efc819e0a84a9809fde99ea851acca4931ea13f5486bab4d0a29'){throw 'SHA-256 mismatch'};iex([Text.Encoding]::UTF8.GetString($b))
+  [Net.ServicePointManager]::SecurityProtocol=3072;$b=(New-Object Net.WebClient).DownloadData('https://github.com/ortailss/a-camera/releases/download/v0.5.1/install.ps1');if(([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))-replace'-').ToLower()-ne'ab1c9ad98093a23ec8976dd409f6849cd991418d78b3b127c61bcbfb0bdd5ca9'){throw 'SHA-256 mismatch'};iex([Text.Encoding]::UTF8.GetString($b))
   ```
 - **macOS / Linux (Terminal):**
   ```sh
-  f=$(mktemp) && curl -fsSL https://github.com/ortailss/a-camera/releases/download/v0.5.0/install.sh -o "$f" && [ "$( (sha256sum "$f" 2>/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "fcb1e2ddf789562db9fece7d321837eb0b49f30c7f3abc4d2f962dfeb0981c9e" ] && sh "$f" < /dev/tty; rm -f "$f"
+  f=$(mktemp) && curl -fsSL https://github.com/ortailss/a-camera/releases/download/v0.5.1/install.sh -o "$f" && [ "$( (sha256sum "$f" 2>/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "ce64b9771233289a7c0fd4d5dd8e9f84523df1f37e540353d1f858e09a8d8dd1" ] && sh "$f" < /dev/tty; rm -f "$f"
   ```
 
 ---

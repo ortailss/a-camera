@@ -51,6 +51,8 @@ public final class L10n {
         add("row_overlay", "Floating overlay: %s", "Поверх экрана: %s", "悬浮按钮: %s", "Botón flotante: %s", "Overlay-Button: %s");
         add("toast_overlay_perm", "Grant overlay permission via ADB", "Выдайте право оверлея по ADB", "请通过 ADB 授予悬浮窗权限", "Concede permiso overlay por ADB", "Overlay-Recht per ADB erteilen");
         add("row_airplay", "AirPlay preview: %s", "Превью AirPlay: %s", "AirPlay 预览: %s", "Vista AirPlay: %s", "AirPlay-Vorschau: %s");
+        add("row_auto_off", "Idle auto-off: %s", "Автовыход: %s", "空闲退出: %s", "Auto-apagado: %s", "Auto-Aus: %s");
+        add("min_fmt", "%dm", "%d мин", "%d 分", "%dm", "%d Min");
         add("row_bt_refresh", "Refresh BT shutter", "Обновить BT-спуск", "刷新蓝牙快门", "Refrescar disparo BT", "BT-Auslöser neu");
         add("row_bt_refreshing", "Refreshing Bluetooth...", "Обновляю Bluetooth...", "正在刷新蓝牙...", "Refrescando Bluetooth...", "Aktualisiere Bluetooth...");
         add("row_bt_ready", "BT shutter: Ready ✓", "BT-спуск: Готов ✓", "蓝牙快门: 就绪 ✓", "Disparo BT: Listo ✓", "BT-Auslöser: Bereit ✓");

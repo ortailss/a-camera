@@ -73,6 +73,7 @@ public final class MainActivity extends Activity {
     private TextView settingsHeader;
     private TextView rowOverlay;
     private TextView rowAirPlay;
+    private TextView rowAutoOff;
     private TextView rowRefreshBt;
     private TextView rowLang;
     private TextView rowUpdate;
@@ -403,6 +404,10 @@ public final class MainActivity extends Activity {
             if (service != null) service.setAirPlayEnabled(!service.isAirPlayEnabled());
         });
 
+        rowAutoOff = makeMenuRow(col, "", "#1B2634", v -> {
+            if (service != null) service.cycleAutoOffMinutes();
+        });
+
         rowRefreshBt = makeMenuRow(col, L10n.t("row_bt_refresh"), "#1B2634", v -> {
             if (service != null) {
                 service.refreshWatchBluetooth();
@@ -494,6 +499,7 @@ public final class MainActivity extends Activity {
             if (Math.abs(delta) > 0.01f && settingsDrawer.getVisibility() != View.VISIBLE) {
                 float step = (CameraService.MAX_ZOOM - minZoom) * 0.08f;
                 userZoom = Math.max(minZoom, Math.min(CameraService.MAX_ZOOM, userZoom + delta * step));
+                if (service != null) service.touchActivity();
                 zoomArcUntil = System.currentTimeMillis() + 1400L;
                 applyVideoTransform();
                 zoomArcView.invalidate();
@@ -578,6 +584,9 @@ public final class MainActivity extends Activity {
         String onOffAp = L10n.t(service.isAirPlayEnabled() ? "on" : "off");
         rowOverlay.setText(L10n.t("row_overlay", onOffOv));
         rowAirPlay.setText(L10n.t("row_airplay", onOffAp));
+        if (rowAutoOff != null) {
+            rowAutoOff.setText(L10n.t("row_auto_off", CameraService.formatAutoOffLabel(service.getAutoOffMinutes())));
+        }
         rowRefreshBt.setText(bleRefreshing ? L10n.t("row_bt_refreshing") : (bleActive ? L10n.t("row_bt_ready") : L10n.t("row_bt_refresh")));
         if (rowLang != null) rowLang.setText(L10n.t("row_language", L10n.getCurrentLabel()));
         if (rowBack != null) rowBack.setText(L10n.t("row_back"));

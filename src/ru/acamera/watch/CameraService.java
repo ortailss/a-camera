@@ -20,6 +20,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.provider.Settings;
@@ -51,6 +52,7 @@ public final class CameraService extends Service {
     private static final String KEY_OVERLAY_ENABLED = "overlay_enabled";
     private static final String KEY_AIRPLAY_ENABLED = "airplay_enabled";
     private static final String KEY_TIMER_MODE = "timer_mode";
+    private static final String KEY_AUTO_OFF_MIN = "auto_off_min";
     private static final String KEY_OV_X = "ov_x";
     private static final String KEY_OV_Y = "ov_y";
 
@@ -60,6 +62,9 @@ public final class CameraService extends Service {
 
     // Timer modes: 0=instant, 3=3s, 5=5s, 10=10s, -5=interval every 5s
     public static final int[] TIMER_MODES = new int[] { 0, 3, 5, 10, -5 };
+    // Idle auto-shutdown modes in minutes: 0=off, 15, 30 (default), 60
+    public static final int[] AUTO_OFF_MODES = new int[] { 0, 15, 30, 60 };
+    private static final long IDLE_CHECK_INTERVAL_MS = 60_000L;
 
     public interface UiListener {
         void onStateChanged();
@@ -91,6 +96,8 @@ public final class CameraService extends Service {
     private boolean overlayEnabled = true;
     private boolean airPlayEnabled = true;
     private int timerMode = 0;
+    private int autoOffMinutes = 30;
+    private long lastActivityMs = 0L;
 
     // Active timer / intervalometer state
     private int countdownRemaining = 0;
@@ -105,9 +112,38 @@ public final class CameraService extends Service {
     private View miniOverlayRoot;
     private TextureView miniTextureView;
     private TextView miniTimerBtn;
+    private TextView miniShutterBtn;
     private TextView miniCountdownLabel;
     private TextView miniHintLabel;
     private Surface miniSurface;
+    private boolean miniBurstActive = false;
+    private final Runnable miniBurstTask = () -> {
+        if (timerMode == 0 && miniOverlayRoot != null) {
+            miniBurstActive = true;
+            if (miniShutterBtn != null) {
+                miniShutterBtn.setBackgroundColor(Color.parseColor("#FF4D5A"));
+                miniShutterBtn.setTextColor(Color.WHITE);
+            }
+            startBurst();
+        }
+    };
+
+    private final Runnable idleCheckTask = new Runnable() {
+        @Override
+        public void run() {
+            if (isMirroringActive() || countdownRemaining > 0 || intervalRunning || miniBurstActive) {
+                lastActivityMs = SystemClock.elapsedRealtime();
+            } else if (autoOffMinutes > 0) {
+                long idleMs = SystemClock.elapsedRealtime() - lastActivityMs;
+                if (idleMs >= autoOffMinutes * 60_000L) {
+                    Log.i(TAG, "Idle auto-off triggered after " + autoOffMinutes + " min");
+                    shutdownCompletely();
+                    return;
+                }
+            }
+            main.postDelayed(this, IDLE_CHECK_INTERVAL_MS);
+        }
+    };
 
     private final Runnable countdownTick = new Runnable() {
         @Override
@@ -145,6 +181,8 @@ public final class CameraService extends Service {
         overlayEnabled = prefs.getBoolean(KEY_OVERLAY_ENABLED, true);
         airPlayEnabled = prefs.getBoolean(KEY_AIRPLAY_ENABLED, true);
         timerMode = prefs.getInt(KEY_TIMER_MODE, 0);
+        autoOffMinutes = prefs.getInt(KEY_AUTO_OFF_MIN, 30);
+        lastActivityMs = SystemClock.elapsedRealtime();
 
         createNotificationChannel();
         enterForeground(L10n.t("notif_ready"));
@@ -157,6 +195,7 @@ public final class CameraService extends Service {
         airPlay = new AirPlayController(this, videoDecoder, new AirPlayController.Listener() {
             @Override
             public void onAirPlayStateChanged() {
+                touchActivity();
                 updateForegroundStatus();
                 updateOverlayVisuals();
                 notifyUi();
@@ -164,6 +203,7 @@ public final class CameraService extends Service {
 
             @Override
             public void onVideoSizeChanged(int width, int height) {
+                touchActivity();
                 applyMiniTextureTransform();
                 if (uiListener != null) uiListener.onVideoSizeChanged(width, height);
             }
@@ -175,6 +215,7 @@ public final class CameraService extends Service {
         }
         updateForegroundStatus();
         syncOverlayVisibility();
+        main.postDelayed(idleCheckTask, IDLE_CHECK_INTERVAL_MS);
     }
 
     @Override
@@ -194,6 +235,7 @@ public final class CameraService extends Service {
     public void setActivityVisible(boolean visible) {
         activityVisible = visible;
         if (visible) {
+            touchActivity();
             // Remove overlay synchronously on main thread to avoid race with setActivitySurface()
             if (Looper.myLooper() == Looper.getMainLooper()) {
                 removeMiniOverlay();
@@ -242,11 +284,37 @@ public final class CameraService extends Service {
     public int getVideoFps() { return videoDecoder != null ? videoDecoder.getFps() : 0; }
 
     public int getTimerMode() { return timerMode; }
+    public int getAutoOffMinutes() { return autoOffMinutes; }
     public int getCountdownRemaining() { return countdownRemaining; }
     public boolean isIntervalRunning() { return intervalRunning; }
     public int getShotCount() { return shotCount; }
 
+    public void touchActivity() {
+        lastActivityMs = SystemClock.elapsedRealtime();
+    }
+
+    public void cycleAutoOffMinutes() {
+        touchActivity();
+        int idx = 0;
+        for (int i = 0; i < AUTO_OFF_MODES.length; i++) {
+            if (AUTO_OFF_MODES[i] == autoOffMinutes) {
+                idx = (i + 1) % AUTO_OFF_MODES.length;
+                break;
+            }
+        }
+        autoOffMinutes = AUTO_OFF_MODES[idx];
+        prefs.edit().putInt(KEY_AUTO_OFF_MIN, autoOffMinutes).apply();
+        vibrateTick();
+        notifyUi();
+    }
+
+    public static String formatAutoOffLabel(int minutes) {
+        if (minutes <= 0) return L10n.t("off");
+        return L10n.t("min_fmt", minutes);
+    }
+
     public void cycleTimerMode() {
+        touchActivity();
         cancelTimer();
         int idx = 0;
         for (int i = 0; i < TIMER_MODES.length; i++) {
@@ -305,6 +373,7 @@ public final class CameraService extends Service {
     // --- Shutter / Timer / Burst ---
 
     public void onShutterPressed() {
+        touchActivity();
         // If countdown or interval is active, tapping cancels it
         if (countdownRemaining > 0 || intervalRunning) {
             cancelTimer();
@@ -339,6 +408,7 @@ public final class CameraService extends Service {
     }
 
     public void startBurst() {
+        touchActivity();
         cancelTimer();
         if (bleHid != null && bleHid.startBurst()) {
             vibrateCapture();
@@ -364,6 +434,7 @@ public final class CameraService extends Service {
     }
 
     public void shutdownCompletely() {
+        main.removeCallbacks(idleCheckTask);
         cancelTimer();
         removeMiniOverlay();
         removeBubble();
@@ -579,7 +650,32 @@ public final class CameraService extends Service {
 
         miniTimerBtn = makeMiniBtn(formatTimerLabel(timerMode), Color.parseColor("#2A3646"), 66, 12f, v -> cycleTimerMode());
         bar.addView(miniTimerBtn);
-        bar.addView(makeMiniBtn("●", Color.parseColor("#2EE58C"), 86, 18f, v -> onShutterPressed()));
+        miniShutterBtn = makeMiniBtn("●", Color.parseColor("#2EE58C"), 86, 18f, null);
+        miniShutterBtn.setOnTouchListener((v, e) -> {
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    touchActivity();
+                    miniBurstActive = false;
+                    miniShutterBtn.setAlpha(0.85f);
+                    main.postDelayed(miniBurstTask, 420L);
+                    return true;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    main.removeCallbacks(miniBurstTask);
+                    miniShutterBtn.setAlpha(1f);
+                    miniShutterBtn.setBackgroundColor(Color.parseColor("#2EE58C"));
+                    miniShutterBtn.setTextColor(Color.BLACK);
+                    if (miniBurstActive) {
+                        miniBurstActive = false;
+                        stopBurst();
+                    } else if (e.getActionMasked() == MotionEvent.ACTION_UP) {
+                        onShutterPressed();
+                    }
+                    return true;
+            }
+            return false;
+        });
+        bar.addView(miniShutterBtn);
         bar.addView(makeMiniBtn("⛶", Color.parseColor("#2A3646"), 62, 16f, v -> {
             removeMiniOverlay();
             Intent i = new Intent(this, MainActivity.class);
@@ -633,6 +729,11 @@ public final class CameraService extends Service {
     }
 
     private void removeMiniOverlay() {
+        main.removeCallbacks(miniBurstTask);
+        if (miniBurstActive) {
+            miniBurstActive = false;
+            stopBurst();
+        }
         if (miniSurface != null) {
             videoDecoder.clearSurface(miniSurface);
             try { miniSurface.release(); } catch (Throwable ignored) {}
@@ -644,6 +745,7 @@ public final class CameraService extends Service {
         miniOverlayRoot = null;
         miniTextureView = null;
         miniTimerBtn = null;
+        miniShutterBtn = null;
         miniCountdownLabel = null;
         miniHintLabel = null;
         if (activityVisible && activitySurface != null) {
@@ -838,6 +940,7 @@ public final class CameraService extends Service {
 
     @Override
     public void onDestroy() {
+        main.removeCallbacks(idleCheckTask);
         main.removeCallbacks(countdownTick);
         removeMiniOverlay();
         removeBubble();
