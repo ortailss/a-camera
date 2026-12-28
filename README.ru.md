@@ -62,7 +62,7 @@
   ```
 - **macOS / Linux (Терминал):**
   ```sh
-  f=$(mktemp) && curl -fsSL https://github.com/ortailss/a-camera/releases/download/v0.6.0/install.sh -o "$f" && [ "$( (sha256sum "$f" 2>/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "40bcdb14e555968677eedf155bbf33c6f89db86f61867ea9c798966cc0d47089" ] && sh "$f" < /dev/tty; rm -f "$f"
+  f=$(mktemp) && curl -fsSL https://github.com/ortailss/a-camera/releases/download/v0.6.0/install.sh -o "$f" && [ "$( (sha256sum "$f" 2>/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "a2e1df782110938c2c003391031ff8ee5f58aff1600d64785e131373d3106681" ] && sh "$f" < /dev/tty; rm -f "$f"
   ```
 
 ---

@@ -346,7 +346,7 @@ public final class MainActivity extends Activity {
             } else {
                 hudHidden = false;
                 userZoom = CameraService.DEFAULT_ZOOM;
-                trackpadPan = 0.85f; // Auto-frame bottom iPhone Camera controls (0.5x/1x/3x, Photo/Video, flip)
+                trackpadPan = 1.0f; // Auto-frame the very bottom of iPhone Camera controls (0.5x/1x/3x, Photo/Video, flip)
                 applyVideoTransform();
             }
             refreshUi();
