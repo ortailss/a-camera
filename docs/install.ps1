@@ -9,7 +9,7 @@ $ProgressPreference = "SilentlyContinue"
 
 $Repo = "ortailss/a-camera"
 $Pkg = "ru.acamera.watch"
-$ReleaseTag = "v0.5.3"
+$ReleaseTag = "v0.5.4"
 $PyUrl = "https://github.com/$Repo/releases/download/$ReleaseTag/iphone-install.py"
 $PySha256 = "4b793464446500169ad22d4bcabdf06a4811b6912be0143438e8b8b7f204624d"
 $ApkUrl = if ($env:ACAMERA_APK_URL) { $env:ACAMERA_APK_URL } else { "https://github.com/$Repo/releases/download/$ReleaseTag/A-Camera.apk" }

@@ -16,7 +16,7 @@
 
 ---
 
-## Возможности (v0.5.3)
+## Возможности (v0.5.4)
 
 - 🌐 **5 встроенных языков** с мгновенным переключением прямо в меню часов (`☰ → Язык`): **Русский, English, 简体中文, Español, Deutsch** (+ Авто по языку системы).
 - 📸 **Живой видоискатель родной Камеры iPhone (AirPlay)** — встроенный AirPlay-приёмник **`A-Camera`** с аппаратным H.264-декодером (`384×682 @ 15 fps`). Снимаете родной «Камерой» Apple (все объективы `0.5x / 1x / 3x`, HDR, ProRAW, 4K60, сохранение сразу в «Фото»).
@@ -53,15 +53,15 @@
 
 - **iPhone (`a-Shell` / `a-Shell mini` из App Store):**
   ```sh
-  python3 -c "import hashlib,urllib.request;d=urllib.request.urlopen('https://github.com/ortailss/a-camera/releases/download/v0.5.3/iphone-install.py').read();assert hashlib.sha256(d).hexdigest()=='4b793464446500169ad22d4bcabdf06a4811b6912be0143438e8b8b7f204624d','SHA-256 mismatch';exec(d.decode())"
+  python3 -c "import hashlib,urllib.request;d=urllib.request.urlopen('https://github.com/ortailss/a-camera/releases/download/v0.5.4/iphone-install.py').read();assert hashlib.sha256(d).hexdigest()=='4b793464446500169ad22d4bcabdf06a4811b6912be0143438e8b8b7f204624d','SHA-256 mismatch';exec(d.decode())"
   ```
 - **Windows (PowerShell 5.1 / 7+):**
   ```powershell
-  [Net.ServicePointManager]::SecurityProtocol=3072;$b=(New-Object Net.WebClient).DownloadData('https://github.com/ortailss/a-camera/releases/download/v0.5.3/install.ps1');if(([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))-replace'-').ToLower()-ne'40cf622ee589653c51cd0ede1fe376e89e25df9d782ed3a0f337fcb88ee17783'){throw 'SHA-256 mismatch'};iex([Text.Encoding]::UTF8.GetString($b))
+  [Net.ServicePointManager]::SecurityProtocol=3072;$b=(New-Object Net.WebClient).DownloadData('https://github.com/ortailss/a-camera/releases/download/v0.5.4/install.ps1');if(([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))-replace'-').ToLower()-ne'd0ee01a2c0101bfa6c877828dc96f0697fa086cbd3ca479df7d74acb88714a09'){throw 'SHA-256 mismatch'};iex([Text.Encoding]::UTF8.GetString($b))
   ```
 - **macOS / Linux (Терминал):**
   ```sh
-  f=$(mktemp) && curl -fsSL https://github.com/ortailss/a-camera/releases/download/v0.5.3/install.sh -o "$f" && [ "$( (sha256sum "$f" 2>/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "9644f5c0b6993a701ee4d6c1c7facd2497c01116d38f1119f1bbd0771007279c" ] && sh "$f" < /dev/tty; rm -f "$f"
+  f=$(mktemp) && curl -fsSL https://github.com/ortailss/a-camera/releases/download/v0.5.4/install.sh -o "$f" && [ "$( (sha256sum "$f" 2>/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "d5beae66e123ef49d2e529a48f7889ae1c56c16ecfe451dd3bccb93f995ed9b8" ] && sh "$f" < /dev/tty; rm -f "$f"
   ```
 
 ---

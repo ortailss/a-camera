@@ -13,6 +13,7 @@ import android.util.Log;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.RandomAccessFile;
@@ -414,15 +415,16 @@ public final class UpdateManager {
         // Run entire install + trap cleanup + permission re-grant + relaunch inside a detached adbd shell
         // so that when pm install replaces and kills our own process, packageinstaller is ALWAYS re-enabled
         // and overlay/background permissions are restored cleanly!
-        // setsid detaches the installer shell into a new session so adbd closing the PTY/socket
-        // and pm install killing ru.acamera.watch CANNOT terminate the script before cleanup & relaunch.
-        String detachedScript = "setsid sh -c '"
-                + "trap \"pm enable com.android.packageinstaller >/dev/null 2>&1; rm -f /data/local/tmp/acamera_upd_*.apk\" EXIT HUP PIPE TERM; "
-                + "sleep 1; "
-                + "OUT=$(pm install -r " + remotePath + " 2>&1); "
+        // Proven M-Wallet / Huawei Watch 3 self-update pattern:
+        // Run synchronously in adb.shell() with `trap '' HUP PIPE TERM` so when `pm install -r`
+        // kills our process (closing the ADB socket), the shell ignores HUP/PIPE/TERM, finishes
+        // re-enabling packageinstaller, deletes temp APKs, restores appops, and relaunches MainActivity.
+        String cmd = "trap '' HUP PIPE TERM; "
+                + "trap 'pm enable com.android.packageinstaller >/dev/null 2>&1; rm -f /data/local/tmp/acamera_upd_*.apk >/dev/null 2>&1' EXIT; "
+                + "OUT=$(pm install -r '" + remotePath + "' 2>&1); "
                 + "case \"$OUT\" in *Success*) ;; *) "
                 + "pm disable-user --user 0 com.android.packageinstaller >/dev/null 2>&1; "
-                + "OUT=$(pm install -r " + remotePath + " 2>&1); "
+                + "OUT=$(pm install -r '" + remotePath + "' 2>&1); "
                 + "pm enable com.android.packageinstaller >/dev/null 2>&1;; esac; "
                 + "rm -f /data/local/tmp/acamera_upd_*.apk >/dev/null 2>&1; "
                 + "case \"$OUT\" in *Success*) "
@@ -432,21 +434,39 @@ public final class UpdateManager {
                 + "cmd appops set " + pkg + " RUN_ANY_IN_BACKGROUND allow >/dev/null 2>&1; "
                 + "cmd appops set " + pkg + " WAKE_LOCK allow >/dev/null 2>&1; "
                 + "cmd appops set " + pkg + " REQUEST_INSTALL_PACKAGES allow >/dev/null 2>&1; "
-                + "am start -n " + pkg + "/.MainActivity >/dev/null 2>&1;; esac"
-                + "' </dev/null >/dev/null 2>&1 &";
+                + "(sleep 1; am start -n " + pkg + "/.MainActivity) </dev/null >/dev/null 2>&1 & "
+                + "echo Success;; *) echo \"$OUT\";; esac";
 
         try (LocalAdbClient adb = LocalAdbClient.connectLocal(ctx, cb::onStatus)) {
             cb.onStatus(L10n.t("upd_pushing", 0));
+            boolean pushed = false;
             try (InputStream in = new FileInputStream(apkFile)) {
                 adb.pushStream(remotePath, in, apkFile.length(), MAX_APK_BYTES, (loaded, tot) -> {
                     int pct = tot > 0 ? (int) Math.min(100L, (loaded * 100L) / tot) : 0;
                     cb.onStatus(L10n.t("upd_pushing", pct));
                 });
+                pushed = true;
+            } finally {
+                if (!pushed) {
+                    try { adb.shell("rm -f '" + remotePath + "'"); } catch (Throwable ignored) {}
+                }
             }
             // Delete local cache file BEFORE triggering process-replacing pm install
             try { apkFile.delete(); } catch (Throwable ignored) {}
             cb.onStatus(L10n.t("upd_installing"));
-            adb.shell(detachedScript);
+            String out;
+            try {
+                out = adb.shell(cmd);
+            } catch (IOException e) {
+                // If pm install replaced us, Android kills our process with SIGKILL.
+                // Wait 1.5s: if we are STILL alive, the connection actually broke without updating.
+                try { Thread.sleep(1500L); } catch (InterruptedException ignored) {}
+                throw new IOException("ADB disconnected during install: " + e.getMessage());
+            }
+            Log.i(TAG, "self-update shell out=" + out);
+            if (out == null || !out.contains("Success")) {
+                throw new IllegalStateException((out == null || out.isEmpty()) ? "pm install failed" : out);
+            }
         }
     }
 
