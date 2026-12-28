@@ -284,7 +284,7 @@
   .mw-row.hl{background:#102b1f;border-color:rgba(46,229,140,.45);color:#fff;font-weight:700}
   .mw-toggle{width:20px;height:11px;border-radius:99px;background:var(--accent);position:relative;flex:0 0 auto}
   .mw-toggle::after{content:"";position:absolute;right:2px;top:1.5px;width:8px;height:8px;border-radius:50%;background:#042112}
-  .mw-badge{font-size:9px;font-weight:800;padding:1px 6px;border-radius:99px;background:rgba(46,229,140,.2);color:var(--accent)}
+  .mw-badge{font-size:9px;font-weight:800;padding:1px 6px;border-radius:99px;background:rgba(46,229,140,.2);color:var(--accent);white-space:nowrap;flex:0 0 auto}
   .mw-ip{font-family:ui-monospace,monospace;font-size:9.5px;color:var(--blue);background:#0c1624;padding:2px 7px;border-radius:6px;border:1px solid #1f334d}
 
   /* Compatibility checker */
@@ -454,7 +454,7 @@
       <div class="card">
         <span class="card-ico">🌳</span>
         <h3>На улице без Wi-Fi роутера</h3>
-        <p>Включите Режим модема на iPhone — часы подцепятся сами и покажут превью по AirPlay с 0 МБ сотового трафика. Без превью спуск работает по чистому Bluetooth.</p>
+        <p>Включите Режим модема на iPhone и подключите часы к точке доступа по Wi-Fi — превью AirPlay пойдёт локально с 0 МБ сотового трафика. Без превью спуск работает по чистому Bluetooth.</p>
       </div>
       <div class="card">
         <span class="card-ico">🎛️</span>
@@ -577,9 +577,9 @@
   </section>
 
   <section id="usage">
-    <h2>Шаг 3. Первая съёмка и обновления прямо с часов</h2>
-    <p class="sub">После установки A-Camera запустится сама. Дальше всё занимает 3 секунды — дома, на улице и в тренировке.</p>
-    <div class="grid3">
+    <h2>Шаг 3. Первая съёмка, режим поверх экрана и обновления</h2>
+    <p class="sub">После установки A-Camera запустится сама. Дальше всё занимает 3 секунды — дома, на улице и поверх любых экранов часов.</p>
+    <div class="grid2">
       <div class="step-card">
         <div class="step-num">1 · Спуск по Bluetooth</div>
         <div class="mini-watch">
@@ -601,19 +601,31 @@
           <div class="mw-row"><span>Коронка</span><span>0.90× зум</span></div>
         </div>
         <h3>Повтор экрана → A-Camera</h3>
-        <p>Смахните Пункт управления на iPhone → <strong>Повтор экрана → A-Camera</strong>. На улице без роутера включите <strong>Режим модема</strong> на iPhone (трафик идёт локально, 0 МБ мобильных данных).</p>
+        <p>Смахните Пункт управления на iPhone → <strong>Повтор экрана → A-Camera</strong>. На улице без роутера включите <strong>Режим модема</strong> на iPhone, <strong>подключите часы по Wi-Fi к этой точке доступа</strong> и затем включите Повтор экрана (трафик идёт локально, 0 МБ мобильных данных).</p>
       </div>
 
       <div class="step-card">
-        <div class="step-num">3 · Тренировка и обновления</div>
+        <div class="step-num">3 · Режим поверх экрана</div>
+        <div class="mini-watch">
+          <div class="mw-title">Поверх любого экрана</div>
+          <div class="mw-row hl"><span>Плавающая 📷</span><span class="mw-badge">Тап</span></div>
+          <div class="mw-row hl"><span>Мини-превью</span><span class="mw-badge">Удерж.</span></div>
+          <div class="mw-row"><span>Перетащить</span><span>По краю</span></div>
+        </div>
+        <h3>Плавающая кнопка поверх экрана</h3>
+        <p>Когда A-Camera свёрнута (например, поверх тренировки или циферблата), на экране остаётся перетаскиваемая кнопка <strong>📷</strong>. <strong>Короткий тап</strong> — мгновенный спуск фото/видео, <strong>долгий тап (~0.5с)</strong> — разворачивает живой мини-видоискатель с таймером и кнопкой полного экрана.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">4 · Обновления и быстрый выход</div>
         <div class="mini-watch">
           <div class="mw-title">A-Camera → ☰ Меню</div>
-          <div class="mw-row hl"><span>Оверлей: ВКЛ</span><span class="mw-badge">📷</span></div>
-          <div class="mw-row hl"><span>Обновить до v0.4</span><span class="mw-badge">SHA-256</span></div>
+          <div class="mw-row hl"><span>Обновить до v0.4</span><span class="mw-badge">v2/v3</span></div>
+          <div class="mw-row"><span>Подпись APK</span><span class="mw-badge">OK</span></div>
           <div class="mw-row"><span>Выход сверху</span><span style="color:#ff7a85;font-weight:800">✕ 0%</span></div>
         </div>
-        <h3>Обновления без ПК</h3>
-        <p>В тренировке кнопка <strong>📷</strong> висит поверх экрана (долгий тап — мини-видоискатель). Новые версии проверяются и ставятся прямо с часов через <strong>☰ → Проверить обновление</strong> (с проверкой подписи APK; если выключали отладку по Wi-Fi, включите её на 1 минуту перед обновлением).</p>
+        <h3>Обновления прямо с часов</h3>
+        <p>Новые версии проверяются и ставятся без ПК и iPhone через <strong>☰ → Проверить обновление</strong> (с проверкой подписи APK; если выключали отладку по Wi-Fi, включите её на 1 минуту). По окончании съёмки нажмите <strong>✕</strong> сверху — приложение полностью остановится с 0% расхода заряда.</p>
       </div>
     </div>
   </section>
@@ -630,7 +642,7 @@
     </details>
     <details>
       <summary>Как снимать на улице, где нет Wi-Fi роутера?</summary>
-      <p>Для живого превью включите <strong>Режим модема</strong> на iPhone — часы подключатся к нему автоматически (трафик идёт локально, сотовые мегабайты не расходуются). Если превью не нужно — кнопка спуска и оверлей в тренировке работают по чистому Bluetooth вообще без Wi-Fi.</p>
+      <p>Для живого превью включите <strong>Режим модема</strong> на iPhone и подключите часы по Wi-Fi к точке доступа iPhone (в дальнейшем часы будут подключаться к ней автоматически; трафик идёт локально, сотовые мегабайты не расходуются). Если превью не нужно — кнопка спуска и плавающий оверлей работают по чистому Bluetooth вообще без Wi-Fi.</p>
     </details>
     <details>
       <summary>Как пользоваться плавающей кнопкой во время тренировки?</summary>
