@@ -14,7 +14,7 @@
 
 ---
 
-## Возможности (v0.3.0)
+## Возможности (v0.4.0)
 
 - 📸 **Живой видоискатель родной Камеры iPhone (AirPlay)** — часы поднимают встроенный AirPlay-приёмник **`A-Camera`** с аппаратным H.264-декодером (`384×682 @ 15 fps`). Вы снимаете именно родной «Камерой» Apple (все объективы `0.5x / 1x / 3x`, HDR, ProRAW, 4K60, сохранение сразу в «Фото»).
 - 🌳 **Работает и дома, и на улице без роутера** — дома по общему Wi-Fi, а на пробежке/улице через **Режим модема** iPhone (локальный поток, 0 МБ мобильного трафика). А если превью не нужно — Bluetooth-спуск работает вообще без Wi-Fi!
@@ -27,6 +27,7 @@
   - Удержание — серия Burst (в Фото) или запись пока держишь (в Видео);
   - Таймер **`0с → 3с → 5с → 10с → ∞5с`** (интервалометр каждые 5 секунд для таймлапса/тренировок).
 - 🎛 **Плавный зум превью коронкой** — старт в оптимальном масштабе **`0.90×`**, вращение коронки плавно меняет масштаб от **«Весь экран iPhone»** до **«Во весь круг»**.
+- 🔄 **Обновление прямо с часов без ПК** — через **`☰ → Проверить обновление`**: скачивает релиз с GitHub, проверяет сертификат подписи APK v2/v3 + SPKI и анти-откат, ставит через локальный ADB (`127.0.0.1:5555`) и сохраняет все права оверлея.
 - 🔋 **Экономный расход и честный выход** — аудио AirPlay отключено (музыка в FreeBuds/AirPods не перебивается), `WakeLock` активен только во время стрима, а кнопка **`✕`** прямо на главном экране в 1 тап полностью гасит сервис (0% разряда в простое).
 
 ---
@@ -49,15 +50,15 @@
 
 - **iPhone (`a-Shell` / `a-Shell mini` из App Store):**
   ```sh
-  python3 -c "import hashlib,urllib.request;d=urllib.request.urlopen('https://github.com/ortailss/a-camera/releases/download/v0.3.0/iphone-install.py').read();assert hashlib.sha256(d).hexdigest()=='812441df865a66351ae30aa4512d43b7a91e5a56c12999be0156ef5ab57ea16d','SHA-256 mismatch';exec(d.decode())"
+  python3 -c "import hashlib,urllib.request;d=urllib.request.urlopen('https://github.com/ortailss/a-camera/releases/download/v0.4.0/iphone-install.py').read();assert hashlib.sha256(d).hexdigest()=='c0e9c3aa12061727b5ea018f91cc3587f6c92dbfc29bc219416c8644b0b9982a','SHA-256 mismatch';exec(d.decode())"
   ```
 - **Windows (PowerShell 5.1 / 7+):**
   ```powershell
-  [Net.ServicePointManager]::SecurityProtocol=3072;$b=(New-Object Net.WebClient).DownloadData('https://github.com/ortailss/a-camera/releases/download/v0.3.0/install.ps1');if(([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))-replace'-').ToLower()-ne'f187b376742b457c4272a7d76b6dfe1a75903087515e2471d258d7383fccb0dd'){throw 'SHA-256 mismatch'};iex([Text.Encoding]::UTF8.GetString($b))
+  [Net.ServicePointManager]::SecurityProtocol=3072;$b=(New-Object Net.WebClient).DownloadData('https://github.com/ortailss/a-camera/releases/download/v0.4.0/install.ps1');if(([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))-replace'-').ToLower()-ne'2df2b07d13b600f9d14e4646c1dc6f4d284a1f9a7a421ef4b785560510d70fba'){throw 'SHA-256 mismatch'};iex([Text.Encoding]::UTF8.GetString($b))
   ```
 - **macOS / Linux (Терминал):**
   ```sh
-  f=$(mktemp) && curl -fsSL https://github.com/ortailss/a-camera/releases/download/v0.3.0/install.sh -o "$f" && [ "$( (sha256sum "$f" 2>/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "f00b95eb1d918a7d535863ac39daec094d79ef387f632686427f85ebbba1bcc7" ] && sh "$f" < /dev/tty; rm -f "$f"
+  f=$(mktemp) && curl -fsSL https://github.com/ortailss/a-camera/releases/download/v0.4.0/install.sh -o "$f" && [ "$( (sha256sum "$f" 2>/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "af4ddca8aeb9c22da9bc56d9df23ec6803a691482b404af90a28413be447aaee" ] && sh "$f" < /dev/tty; rm -f "$f"
   ```
 
 ---

@@ -20,19 +20,24 @@ public final class VideoDecoder {
     private static final String MIME_HEVC = MediaFormat.MIMETYPE_VIDEO_HEVC;
 
     private final Object lock = new Object();
+    private final Object surfaceLock = new Object();
     private final VideoPipeline pipeline = new VideoPipeline();
     private MediaCodec codec;
-    private Surface displaySurface;
+    private volatile Surface displaySurface;
     private int width = 0;
     private int height = 0;
     private boolean currentH265 = false;
     private final MediaCodec.BufferInfo bufferInfo = new MediaCodec.BufferInfo();
 
     private volatile int fps = 0;
+    private volatile long lastFrameAtMs = 0L;
     private int framesInSec = 0;
     private long lastFpsTick = 0L;
 
-    public int getFps() { return fps; }
+    public int getFps() {
+        if (System.currentTimeMillis() - lastFrameAtMs > 2000L) return 0;
+        return fps;
+    }
     public int getWidth() { return width; }
     public int getHeight() { return height; }
 
@@ -48,16 +53,16 @@ public final class VideoDecoder {
         }
     }
 
-    /** Re-points display output without touching MediaCodec — zero black screen / zero keyframe wait! */
+    /** Re-points display output without touching MediaCodec lock — zero UI stutter, zero keyframe wait! */
     public void setSurface(Surface s) {
-        synchronized (lock) {
+        synchronized (surfaceLock) {
             displaySurface = s;
             pipeline.setDisplaySurface(s);
         }
     }
 
     public void clearSurface(Surface s) {
-        synchronized (lock) {
+        synchronized (surfaceLock) {
             if (displaySurface != s) return;
             displaySurface = null;
             pipeline.setDisplaySurface(null);
@@ -106,7 +111,7 @@ public final class VideoDecoder {
                 if (buf != null) {
                     buf.clear();
                     if (buf.capacity() < data.length) {
-                        codec.queueInputBuffer(inIdx, 0, 0, 0, 0);
+                        Log.w(TAG, "Frame larger than codec input buffer: " + data.length + " > " + buf.capacity());
                         return;
                     }
                     buf.put(data);
@@ -221,13 +226,20 @@ public final class VideoDecoder {
     }
 
     private static boolean isKeyframe(byte[] data, boolean isH265) {
-        for (int i = 0; i <= data.length - 5; i++) {
-            if (data[i] == 0 && data[i + 1] == 0 && data[i + 2] == 0 && data[i + 3] == 1) {
+        for (int i = 0; i <= data.length - 4; i++) {
+            if (data[i] != 0 || data[i + 1] != 0) continue;
+            int nalOff = -1;
+            if (i <= data.length - 5 && data[i + 2] == 0 && data[i + 3] == 1) {
+                nalOff = i + 4;
+            } else if (data[i + 2] == 1) {
+                nalOff = i + 3;
+            }
+            if (nalOff >= 0 && nalOff < data.length) {
                 if (isH265) {
-                    int type = (data[i + 4] >> 1) & 0x3F;
+                    int type = (data[nalOff] >> 1) & 0x3F;
                     if (type == 19 || type == 20 || type == 21 || type == 32 || type == 33) return true;
                 } else {
-                    int type = data[i + 4] & 0x1F;
+                    int type = data[nalOff] & 0x1F;
                     if (type == 5 || type == 7) return true;
                 }
             }
@@ -237,6 +249,7 @@ public final class VideoDecoder {
 
     private void updateFps() {
         long now = System.currentTimeMillis();
+        lastFrameAtMs = now;
         if (lastFpsTick == 0L) lastFpsTick = now;
         framesInSec++;
         if (now - lastFpsTick >= 1000L) {
@@ -244,6 +257,14 @@ public final class VideoDecoder {
             framesInSec = 0;
             lastFpsTick = now;
         }
+    }
+
+    public void releaseAsync() {
+        synchronized (surfaceLock) {
+            displaySurface = null;
+        }
+        pipeline.setDisplaySurface(null);
+        new Thread(this::release, "ACamVideoRelease").start();
     }
 
     public void release() {

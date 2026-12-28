@@ -430,15 +430,21 @@ def verify_apk_cert_pin(apk_bytes: bytes, expected_hex: str) -> None:
 
 def download_and_verify_apk(custom_url=None) -> bytes:
     urls = [custom_url] if custom_url else DEFAULT_APK_URLS
+    initial_private = False
+    if custom_url:
+        init_parsed = urllib.parse.urlparse(custom_url)
+        initial_private = _is_private_host((init_parsed.hostname or "").lower())
+        if not initial_private and init_parsed.scheme != "https":
+            raise RuntimeError("Для публичных URL разрешён только HTTPS")
     last_err = None
     for u in urls:
         try:
             print(f"Загрузка APK: {u}")
-            req = urllib.request.Request(u, headers={"User-Agent": "ACameraInstaller/0.3"})
+            req = urllib.request.Request(u, headers={"User-Agent": "ACameraInstaller/0.4"})
             with urllib.request.urlopen(req, timeout=25) as resp:
                 parsed = urllib.parse.urlparse(resp.geturl())
                 final_host = (parsed.hostname or "").lower()
-                is_dev_lan = bool(custom_url and _is_private_host(final_host))
+                is_dev_lan = bool(initial_private and _is_private_host(final_host))
                 if not is_dev_lan:
                     if parsed.scheme != "https" or final_host not in ALLOWED_PUBLIC_HOSTS:
                         raise RuntimeError(f"Заблокирован недоверенный URL: {parsed.scheme}://{final_host}")
@@ -551,7 +557,10 @@ def main():
 
         out = _pm_install()
         if "INSTALL_FAILED_UPDATE_INCOMPATIBLE" in out:
-            print("  Обнаружена старая версия с другой подписью — переустанавливаю A-Camera...")
+            ans = input("  На часах установлена сборка с другой подписью. Удалить её и поставить A-Camera? [y/N]: ").strip().lower()
+            if ans not in ("y", "yes", "д", "да"):
+                adb.shell(f"rm -f '{remote}'")
+                raise RuntimeError("Установка отменена пользователем (несовместимая подпись)")
             adb.shell(f"pm uninstall {PKG}")
             out = _pm_install()
         adb.shell(f"rm -f '{remote}'")
@@ -567,6 +576,7 @@ def main():
             f"cmd appops set {PKG} RUN_ANY_IN_BACKGROUND allow",
             f"cmd appops set {PKG} WAKE_LOCK allow",
             f"cmd appops set {PKG} SYSTEM_ALERT_WINDOW allow",
+            f"cmd appops set {PKG} REQUEST_INSTALL_PACKAGES allow",
         ]:
             adb.shell(c)
         print("[5/5] Запуск A-Camera на часах...")

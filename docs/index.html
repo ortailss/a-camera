@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <meta name="referrer" content="no-referrer"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"/>
 <title>A-Camera — управление камерой iPhone с Huawei Watch 3 / 4</title>
 <link rel="icon" type="image/png" href="icon.png"/>
 <link rel="apple-touch-icon" href="icon.png"/>
@@ -34,12 +34,12 @@
       "name": "A-Camera",
       "applicationCategory": "PhotographyApplication",
       "operatingSystem": "HarmonyOS 2, HarmonyOS 3, HarmonyOS 4",
-      "softwareVersion": "0.3.0",
+      "softwareVersion": "0.4.0",
       "url": "https://ortailss.github.io/a-camera/",
       "downloadUrl": "https://github.com/ortailss/a-camera/releases/latest",
       "isAccessibleForFree": true,
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "RUB" },
-      "description": "Открытое приложение для Huawei Watch 3 / 4 (HarmonyOS 2–4): живой видоискатель родной камеры iPhone по AirPlay (дома и на улице через Режим модема), Bluetooth HID спуск фото/видео/Burst, таймер, интервалометр и плавающий оверлей поверх экрана активной тренировки."
+      "description": "Открытое приложение для Huawei Watch 3 / 4 (HarmonyOS 2–4): живой видоискатель родной камеры iPhone по AirPlay (дома и на улице через Режим модема), Bluetooth HID спуск фото/видео/Burst, таймер, интервалометр, плавающий оверлей поверх экрана активной тренировки и обновление прямо с часов с проверкой подписи."
     },
     {
       "@type": "HowTo",
@@ -257,6 +257,36 @@
   .card h3{margin:0 0 6px;font-size:16px}
   .card p{margin:0;color:var(--muted);font-size:13.8px}
 
+  /* Detailed mini-watch step cards (M-Кошелёк style) */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:720px){.grid2{grid-template-columns:1fr}}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:820px){.grid3{grid-template-columns:1fr}}
+  .step-card{
+    background:linear-gradient(180deg,var(--card),var(--card2));
+    border:1px solid var(--line);border-radius:var(--radius);padding:20px;
+    display:flex;flex-direction:column;gap:12px;
+  }
+  .step-num{font-size:12px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+  .step-card h3{margin:0;font-size:16px}
+  .step-card p{margin:0;color:var(--muted);font-size:13.8px}
+  .mini-watch{
+    width:168px;height:168px;border-radius:50%;margin:4px auto;
+    background:#05080d;border:5px solid #263242;padding:18px 16px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    box-shadow:0 10px 26px rgba(0,0,0,.55),inset 0 0 12px rgba(46,229,140,.06);
+  }
+  .mw-title{font-size:10px;font-weight:800;color:var(--muted);text-align:center}
+  .mw-row{
+    width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;
+    background:#101722;border:1px solid #1d2838;border-radius:9px;padding:4px 8px;font-size:10px;color:#dbe7f4;
+  }
+  .mw-row.hl{background:#102b1f;border-color:rgba(46,229,140,.45);color:#fff;font-weight:700}
+  .mw-toggle{width:20px;height:11px;border-radius:99px;background:var(--accent);position:relative;flex:0 0 auto}
+  .mw-toggle::after{content:"";position:absolute;right:2px;top:1.5px;width:8px;height:8px;border-radius:50%;background:#042112}
+  .mw-badge{font-size:9px;font-weight:800;padding:1px 6px;border-radius:99px;background:rgba(46,229,140,.2);color:var(--accent)}
+  .mw-ip{font-family:ui-monospace,monospace;font-size:9.5px;color:var(--blue);background:#0c1624;padding:2px 7px;border-radius:6px;border:1px solid #1f334d}
+
   /* Compatibility checker */
   .compat-box{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
   .chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
@@ -317,11 +347,12 @@
   <nav class="nav">
     <a class="brand" href="#">
       <img class="brand-icon" src="icon.png" alt="A-Camera"/>
-      <span>A-Camera <small style="color:var(--muted);font-weight:600">v0.3</small></span>
+      <span>A-Camera <small style="color:var(--muted);font-weight:600">v0.4</small></span>
     </a>
     <div class="nav-links">
       <a href="#features" class="hide-sm">Возможности</a>
       <a href="#compat">Совместимость</a>
+      <a href="#prep" class="hide-sm">Инструкция</a>
       <a href="#install">Установка</a>
       <a href="#faq" class="hide-sm">FAQ</a>
       <a href="https://github.com/ortailss/a-camera" target="_blank" rel="noopener">GitHub</a>
@@ -338,7 +369,7 @@
       </div>
       <div class="cta-row">
         <a class="btn primary" href="#install">Установить в 1 команду</a>
-        <a class="btn secondary" href="https://github.com/ortailss/a-camera/releases/latest" target="_blank" rel="noopener">Скачать APK (v0.3.0)</a>
+        <a class="btn secondary" href="https://github.com/ortailss/a-camera/releases/latest" target="_blank" rel="noopener">Скачать APK (v0.4.0)</a>
       </div>
       <div class="trust">
         <span><b>✓</b>Открытый код (GPLv3)</span>
@@ -461,18 +492,64 @@
     </div>
   </section>
 
-  <section id="install">
-    <h2>Установка за 2 минуты (без Bugjaeger)</h2>
-    <p class="sub">Выберите устройство, с которого удобно установить — скрипт сам найдёт часы в Wi-Fi, проверит подпись APK и выдаст права на оверлей.</p>
-
-    <div class="install-box">
-      <div style="background:#0b111b;border:1px solid var(--line2);border-radius:14px;padding:14px 16px;margin-bottom:18px;font-size:13.8px;color:var(--muted)">
-        <strong style="color:var(--text)">Подготовка на часах (1 раз):</strong>
-        1) Подключите часы к Wi-Fi (или Режиму модема iPhone) ·
-        2) Откройте <em>Настройки → Сведения</em> и нажмите 7 раз на номер сборки ·
-        3) В <em>Для разработчиков</em> включите <strong>Отладку по HDC</strong> и <strong>Отладку по Wi-Fi</strong>.
+  <section id="prep">
+    <h2>Шаг 1. Подготовьте часы (30 секунд)</h2>
+    <p class="sub">На макетах подсвечены точные пункты на Huawei Watch 3 / 4 — достаточно сделать один раз перед установкой.</p>
+    <div class="grid2">
+      <div class="step-card">
+        <div class="step-num">1 · Подключите Wi-Fi на часах</div>
+        <div class="mini-watch">
+          <div class="mw-title">Настройки → Wi-Fi</div>
+          <div class="mw-row hl"><span>Wi-Fi</span><span class="mw-toggle"></span></div>
+          <div class="mw-row hl"><span>Ваш Wi-Fi</span><span class="mw-badge">✓</span></div>
+          <div class="mw-row"><span>Или модем iPhone</span><span>📶</span></div>
+        </div>
+        <h3>Общая сеть Wi-Fi</h3>
+        <p>Подключите часы к той же Wi-Fi сети, где ваш iPhone или ПК. Если ставите с iPhone вне дома — включите на iPhone <strong>Режим модема</strong> и подключите часы к нему.</p>
       </div>
 
+      <div class="step-card">
+        <div class="step-num">2 · Режим разработчика</div>
+        <div class="mini-watch">
+          <div class="mw-title">Настройки → Сведения</div>
+          <div class="mw-row"><span>Модель</span><span>WATCH 3/4</span></div>
+          <div class="mw-row hl"><span>Версия ПО</span><span class="mw-badge">7× тап</span></div>
+          <div class="mw-row"><span>Серийный №</span><span>•••</span></div>
+        </div>
+        <h3>Нажмите 7 раз по «Версия ПО»</h3>
+        <p>Откройте <strong>Настройки → Сведения</strong> и нажмите 7 раз подряд по пункту «Версия ПО / Номер сборки», пока не появится сообщение «Вы стали разработчиком».</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">3 · Отладка по Wi-Fi</div>
+        <div class="mini-watch">
+          <div class="mw-title">Для разработчиков</div>
+          <div class="mw-row hl"><span>Отладка по HDC</span><span class="mw-toggle"></span></div>
+          <div class="mw-row hl"><span>Отладка по Wi-Fi</span><span class="mw-toggle"></span></div>
+          <div class="mw-ip">192.168.1.42:5555</div>
+        </div>
+        <h3>Включите HDC и Отладку по Wi-Fi</h3>
+        <p>Вернитесь в <strong>Настройки → Для разработчиков</strong> и включите оба тумблера. Ниже появится локальный IP-адрес часов — запоминать его не обязательно, установщик найдёт часы сам.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">4 · Разрешите подключение</div>
+        <div class="mini-watch">
+          <div class="mw-title">Разрешить отладку?</div>
+          <div class="mw-row hl"><span>Всегда разрешать</span><span class="mw-badge">✓</span></div>
+          <div class="mw-row hl" style="justify-content:center"><span>ОК</span></div>
+        </div>
+        <h3>Подтвердите запрос на экране</h3>
+        <p>Держите экран часов включённым во время установки. Когда появится окно отладки — поставьте <strong>«Всегда разрешать» → ОК</strong>. После установки отладку по Wi-Fi можно выключить ради батареи — а когда захотите обновиться прямо с часов, просто включите её на 1 минуту.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2>Шаг 2. Установка в 1 команду (без Bugjaeger)</h2>
+    <p class="sub">Выберите устройство — скрипт сам найдёт часы в Wi-Fi, проверит SHA-256 и подпись APK v2/v3, установит A-Camera и выдаст права на оверлей и автообновления.</p>
+
+    <div class="install-box">
       <div class="os-tabs" id="osTabs">
         <button class="os-tab active" data-os="iphone">iPhone (без ПК)</button>
         <button class="os-tab" data-os="win">Windows</button>
@@ -480,29 +557,64 @@
       </div>
 
       <div class="os-panel active" id="panel-iphone">
-        <p style="margin:0 0 8px;color:var(--muted);font-size:14px">Поставьте бесплатный <a href="https://apps.apple.com/app/a-shell-mini/id1543537943" target="_blank" rel="noopener"><strong>a-Shell mini</strong></a> из App Store, выключите VPN, вставьте команду и нажмите Enter:</p>
-        <div class="code-wrap" id="cmd-iphone">python3 -c "import hashlib,urllib.request;d=urllib.request.urlopen('https://github.com/ortailss/a-camera/releases/download/v0.3.0/iphone-install.py').read();assert hashlib.sha256(d).hexdigest()=='812441df865a66351ae30aa4512d43b7a91e5a56c12999be0156ef5ab57ea16d','SHA-256 mismatch';exec(d.decode())"</div>
+        <p style="margin:0 0 8px;color:var(--muted);font-size:14px">Поставьте бесплатный <a href="https://apps.apple.com/app/a-shell-mini/id1543537943" target="_blank" rel="noopener"><strong>a-Shell mini</strong></a> из App Store, выключите VPN (и проверьте, что в <em>Настройках iPhone → a-Shell mini</em> разрешена <strong>Локальная сеть</strong>), вставьте команду и нажмите Enter:</p>
+        <div class="code-wrap" id="cmd-iphone">python3 -c "import hashlib,urllib.request;d=urllib.request.urlopen('https://github.com/ortailss/a-camera/releases/download/v0.4.0/iphone-install.py').read();assert hashlib.sha256(d).hexdigest()=='c0e9c3aa12061727b5ea018f91cc3587f6c92dbfc29bc219416c8644b0b9982a','SHA-256 mismatch';exec(d.decode())"</div>
         <button class="copy-btn" data-copy="cmd-iphone">📋 Скопировать команду</button>
       </div>
 
       <div class="os-panel" id="panel-win">
         <p style="margin:0 0 8px;color:var(--muted);font-size:14px">Откройте <strong>PowerShell</strong> (Win + X → Терминал / PowerShell) и вставьте 1 строку (ничего доустанавливать не нужно):</p>
-        <div class="code-wrap" id="cmd-win">[Net.ServicePointManager]::SecurityProtocol=3072;$b=(New-Object Net.WebClient).DownloadData('https://github.com/ortailss/a-camera/releases/download/v0.3.0/install.ps1');if(([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))-replace'-').ToLower()-ne'f187b376742b457c4272a7d76b6dfe1a75903087515e2471d258d7383fccb0dd'){throw 'SHA-256 mismatch'};iex([Text.Encoding]::UTF8.GetString($b))</div>
+        <div class="code-wrap" id="cmd-win">[Net.ServicePointManager]::SecurityProtocol=3072;$b=(New-Object Net.WebClient).DownloadData('https://github.com/ortailss/a-camera/releases/download/v0.4.0/install.ps1');if(([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))-replace'-').ToLower()-ne'2df2b07d13b600f9d14e4646c1dc6f4d284a1f9a7a421ef4b785560510d70fba'){throw 'SHA-256 mismatch'};iex([Text.Encoding]::UTF8.GetString($b))</div>
         <button class="copy-btn" data-copy="cmd-win">📋 Скопировать команду</button>
       </div>
 
       <div class="os-panel" id="panel-mac">
         <p style="margin:0 0 8px;color:var(--muted);font-size:14px">Откройте <strong>Терминал</strong> на macOS или Linux и вставьте команду:</p>
-        <div class="code-wrap" id="cmd-mac">f=$(mktemp) &amp;&amp; curl -fsSL https://github.com/ortailss/a-camera/releases/download/v0.3.0/install.sh -o "$f" &amp;&amp; [ "$( (sha256sum "$f" 2&gt;/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "f00b95eb1d918a7d535863ac39daec094d79ef387f632686427f85ebbba1bcc7" ] &amp;&amp; sh "$f" &lt; /dev/tty; rm -f "$f"</div>
+        <div class="code-wrap" id="cmd-mac">f=$(mktemp) &amp;&amp; curl -fsSL https://github.com/ortailss/a-camera/releases/download/v0.4.0/install.sh -o "$f" &amp;&amp; [ "$( (sha256sum "$f" 2&gt;/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "af4ddca8aeb9c22da9bc56d9df23ec6803a691482b404af90a28413be447aaee" ] &amp;&amp; sh "$f" &lt; /dev/tty; rm -f "$f"</div>
         <button class="copy-btn" data-copy="cmd-mac">📋 Скопировать команду</button>
       </div>
+    </div>
+  </section>
 
-      <ol class="steps-list">
-        <li>Когда на часах появится запрос отладки — поставьте <strong>«Всегда разрешать» → ОК</strong>.</li>
-        <li>После установки <strong>A-Camera</strong> запустится сама. Откройте на iPhone родную «Камеру» и проверьте кнопку спуска (если в первый раз не сработало — 1 раз выкл/вкл Bluetooth на iPhone).</li>
-        <li>Для живого превью смахните <strong>Пункт управления iPhone → Повтор экрана → A-Camera</strong>.</li>
-        <li>После установки можно выключить «Отладку по Wi-Fi» на часах ради экономии батареи.</li>
-      </ol>
+  <section id="usage">
+    <h2>Шаг 3. Первая съёмка и обновления прямо с часов</h2>
+    <p class="sub">После установки A-Camera запустится сама. Дальше всё занимает 3 секунды — дома, на улице и в тренировке.</p>
+    <div class="grid3">
+      <div class="step-card">
+        <div class="step-num">1 · Спуск по Bluetooth</div>
+        <div class="mini-watch">
+          <div class="mw-title">iPhone → Камера</div>
+          <div class="mw-row hl"><span>● BT · Готов</span><span class="mw-badge">HID</span></div>
+          <div class="mw-row"><span>Тап</span><span>Фото / Видео</span></div>
+          <div class="mw-row"><span>Удержание</span><span>Burst / QuickTake</span></div>
+        </div>
+        <h3>Родная Камера iPhone</h3>
+        <p>Откройте «Камеру» на iPhone и нажмите белую кнопку на часах. <strong>Если в самый первый раз затвор не сработал</strong> — 1 раз выключите и включите Bluetooth на iPhone, чтобы iOS запомнила HID-службу часов.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">2 · Живое превью (дом и улица)</div>
+        <div class="mini-watch">
+          <div class="mw-title">Пункт управления iPhone</div>
+          <div class="mw-row hl"><span>Повтор экрана</span><span class="mw-badge">AirPlay</span></div>
+          <div class="mw-row hl"><span>A-Camera</span><span>✓</span></div>
+          <div class="mw-row"><span>Коронка</span><span>0.90× зум</span></div>
+        </div>
+        <h3>Повтор экрана → A-Camera</h3>
+        <p>Смахните Пункт управления на iPhone → <strong>Повтор экрана → A-Camera</strong>. На улице без роутера включите <strong>Режим модема</strong> на iPhone (трафик идёт локально, 0 МБ мобильных данных).</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">3 · Тренировка и обновления</div>
+        <div class="mini-watch">
+          <div class="mw-title">A-Camera → ☰ Меню</div>
+          <div class="mw-row hl"><span>Оверлей: ВКЛ</span><span class="mw-badge">📷</span></div>
+          <div class="mw-row hl"><span>Обновить до v0.4</span><span class="mw-badge">SHA-256</span></div>
+          <div class="mw-row"><span>Выход сверху</span><span style="color:#ff7a85;font-weight:800">✕ 0%</span></div>
+        </div>
+        <h3>Обновления без ПК</h3>
+        <p>В тренировке кнопка <strong>📷</strong> висит поверх экрана (долгий тап — мини-видоискатель). Новые версии проверяются и ставятся прямо с часов через <strong>☰ → Проверить обновление</strong> (с проверкой подписи APK; если выключали отладку по Wi-Fi, включите её на 1 минуту перед обновлением).</p>
+      </div>
     </div>
   </section>
 
@@ -527,6 +639,10 @@
     <details>
       <summary>Сильно ли A-Camera сажает батарею часов?</summary>
       <p>Во время активного AirPlay-видеопотока работает Wi-Fi и аппаратный декодер (поток оптимизирован до 384×682 @ 15 fps). Когда закончили снимать — просто нажмите красный крестик <strong>✕</strong> сверху на главном экране: сервис, AirPlay, BLE и оверлей полностью остановятся с <strong>0% расхода в простое</strong>.</p>
+    </details>
+    <details>
+      <summary>Как обновлять A-Camera прямо с часов без ПК и iPhone?</summary>
+      <p>Откройте на часах <strong>A-Camera → ☰ → Проверить обновление</strong>. Приложение проверит последний релиз на GitHub, скачает APK, проверит криптографическую подпись (v2/v3 SHA-256) и обновит само себя. После установки «Отладку по Wi-Fi» можно выключить ради экономии батареи — просто включите её на 1 минуту, когда выйдет новая версия.</p>
     </details>
   </section>
 

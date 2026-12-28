@@ -9,10 +9,13 @@ $ProgressPreference = "SilentlyContinue"
 
 $Repo = "ortailss/a-camera"
 $Pkg = "ru.acamera.watch"
-$ReleaseTag = "v0.3.0"
+$ReleaseTag = "v0.4.0"
 $PyUrl = "https://github.com/$Repo/releases/download/$ReleaseTag/iphone-install.py"
-$PySha256 = "812441df865a66351ae30aa4512d43b7a91e5a56c12999be0156ef5ab57ea16d"
+$PySha256 = "c0e9c3aa12061727b5ea018f91cc3587f6c92dbfc29bc219416c8644b0b9982a"
 $ApkUrl = if ($env:ACAMERA_APK_URL) { $env:ACAMERA_APK_URL } else { "https://github.com/$Repo/releases/download/$ReleaseTag/A-Camera.apk" }
+if ($ApkUrl -notmatch '^https://') {
+    throw "SECURITY ERROR: ACAMERA_APK_URL must use https://"
+}
 $PinCertSha256 = "d1529028e70e3642c9073602bda7831cdd7b1488548969ed0fd35dc8e14eb673"
 $PtUrl = "https://dl.google.com/android/repository/platform-tools_r37.0.4-win.zip"
 $PtSha256 = "03970b47fa3fa4115287c1ed1a47226bbee4d7af467abf42b31ddcdbac02722a"
@@ -401,7 +404,10 @@ try {
     Write-Host "Installing A-Camera..."
     $out = Install-WatchApk
     if ($out -match "INSTALL_FAILED_UPDATE_INCOMPATIBLE") {
-        Write-Host "Replacing previous build with different signing key..." -ForegroundColor Yellow
+        $ans = (Read-Host "An existing build with a different signing key was found. Uninstall it and install A-Camera? [y/N]").Trim().ToLowerInvariant()
+        if ($ans -ne "y" -and $ans -ne "yes") {
+            throw "Installation cancelled by user (incompatible signing key)"
+        }
         [void](Invoke-Native -Exe $adb -ArgList @("-s", $target, "uninstall", $Pkg))
         $out = Install-WatchApk
     }
@@ -418,6 +424,7 @@ try {
         "cmd appops set $Pkg RUN_ANY_IN_BACKGROUND allow",
         "cmd appops set $Pkg WAKE_LOCK allow",
         "cmd appops set $Pkg SYSTEM_ALERT_WINDOW allow",
+        "cmd appops set $Pkg REQUEST_INSTALL_PACKAGES allow",
         "am start -n $Pkg/.MainActivity"
     )) {
         [void](Invoke-Native -Exe $adb -ArgList @("-s", $target, "shell", $shCmd))

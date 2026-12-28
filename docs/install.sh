@@ -6,17 +6,26 @@ set -eu
 
 REPO="ortailss/a-camera"
 PKG="ru.acamera.watch"
-RELEASE_TAG="v0.3.0"
+RELEASE_TAG="v0.4.0"
 PY_URL="${ACAMERA_PY_URL:-https://github.com/${REPO}/releases/download/${RELEASE_TAG}/iphone-install.py}"
-PY_SHA256="812441df865a66351ae30aa4512d43b7a91e5a56c12999be0156ef5ab57ea16d"
+PY_SHA256="c0e9c3aa12061727b5ea018f91cc3587f6c92dbfc29bc219416c8644b0b9982a"
 APK_URL="${ACAMERA_APK_URL:-https://github.com/${REPO}/releases/download/${RELEASE_TAG}/A-Camera.apk}"
-APK_SHA256="ee9a2d7d6df4d64baead548395599cc98542cf5d969d941e9c94b7a89d8c8597"
+APK_SHA256="c96c30ed61a147f3772ee847f8eebf101d1af5a1f138a149d17aa2bf31bcf5f9"
 PT_DARWIN_URL="https://dl.google.com/android/repository/platform-tools_r37.0.4-darwin.zip"
 PT_DARWIN_SHA256="afc79bd65189cd57bbd55ee86cecbf5ceac7df986eb44c089fe20b2797112045"
 PT_LINUX_URL="https://dl.google.com/android/repository/platform-tools_r37.0.4-linux.zip"
 PT_LINUX_SHA256="dc3b78d8707b2163a510bc6a4722515e7735df71282d5112544fceeb96ad9ec8"
 
 echo "=== A-Camera Installer (macOS / Linux) ==="
+
+case "$PY_URL" in
+  https://*) ;;
+  *) echo "ОШИБКА БЕЗОПАСНОСТИ: ACAMERA_PY_URL должен начинаться с https://" >&2; exit 1 ;;
+esac
+case "$APK_URL" in
+  https://*) ;;
+  *) echo "ОШИБКА БЕЗОПАСНОСТИ: ACAMERA_APK_URL должен начинаться с https://" >&2; exit 1 ;;
+esac
 
 if [ ! -r /dev/tty ]; then
   echo "Ошибка: требуется интерактивный терминал (/dev/tty недоступен)." >&2
@@ -193,9 +202,18 @@ echo "Установка A-Camera..."
 install_apk
 case "$OUT" in
   *INSTALL_FAILED_UPDATE_INCOMPATIBLE*)
-    echo "Обнаружена сборка с другой подписью — переустанавливаю A-Camera..."
-    "$ADB" -s "$TARGET" uninstall "$PKG" >/dev/null 2>&1 || true
-    install_apk
+    printf "На часах установлена сборка с другой подписью. Удалить её и поставить A-Camera? [y/N]: " > /dev/tty
+    read -r ANS < /dev/tty
+    case "$ANS" in
+      y|Y|yes|YES|д|Д|да|ДА)
+        "$ADB" -s "$TARGET" uninstall "$PKG" >/dev/null 2>&1 || true
+        install_apk
+        ;;
+      *)
+        echo "Установка отменена пользователем." >&2
+        exit 1
+        ;;
+    esac
     ;;
 esac
 
@@ -210,6 +228,7 @@ esac
 "$ADB" -s "$TARGET" shell cmd appops set "$PKG" RUN_ANY_IN_BACKGROUND allow >/dev/null 2>&1 || true
 "$ADB" -s "$TARGET" shell cmd appops set "$PKG" WAKE_LOCK allow >/dev/null 2>&1 || true
 "$ADB" -s "$TARGET" shell cmd appops set "$PKG" SYSTEM_ALERT_WINDOW allow >/dev/null 2>&1 || true
+"$ADB" -s "$TARGET" shell cmd appops set "$PKG" REQUEST_INSTALL_PACKAGES allow >/dev/null 2>&1 || true
 "$ADB" -s "$TARGET" shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1 || true
 
 echo "✓ Готово! A-Camera запущен на часах."

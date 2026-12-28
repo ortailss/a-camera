@@ -110,6 +110,16 @@ public final class VideoPipeline {
             pendingDisplay = surface;
             displayDirty = true;
             lock.notifyAll();
+            // When detaching a Surface, wait (bounded) so ACamVideoGL destroys EGLSurface
+            // BEFORE caller calls surface.release(), preventing native EGL_BAD_SURFACE / SIGSEGV!
+            if (surface == null && running && Thread.currentThread() != thread) {
+                long deadline = System.currentTimeMillis() + 450L;
+                while (displayDirty && running) {
+                    long rem = deadline - System.currentTimeMillis();
+                    if (rem <= 0L) break;
+                    try { lock.wait(rem); } catch (InterruptedException ignored) { break; }
+                }
+            }
         }
     }
 
@@ -182,7 +192,12 @@ public final class VideoPipeline {
                     doFrame = true;
                 }
             }
-            if (displayChanged) bindDisplay(newDisplay);
+            if (displayChanged) {
+                bindDisplay(newDisplay);
+                synchronized (lock) {
+                    lock.notifyAll();
+                }
+            }
             if (doFrame) consumeAndDraw();
         }
 
@@ -323,7 +338,13 @@ public final class VideoPipeline {
         GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
         GLES20.glDisableVertexAttribArray(aPos);
         GLES20.glDisableVertexAttribArray(aTex);
-        EGL14.eglSwapBuffers(display, window);
+        if (!EGL14.eglSwapBuffers(display, window)) {
+            int err = EGL14.eglGetError();
+            Log.w(TAG, "eglSwapBuffers failed err=0x" + Integer.toHexString(err) + " -> unbinding dead surface");
+            EGL14.eglMakeCurrent(display, pbuffer, pbuffer, context);
+            EGL14.eglDestroySurface(display, window);
+            window = EGL14.EGL_NO_SURFACE;
+        }
     }
 
     private void releaseGl() {

@@ -30,12 +30,15 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 /**
- * Full-circle 466x466 AMOLED camera viewfinder & controller for Huawei Watch 3 / 4 & Wear OS.
- * - Live AirPlay Screen Mirroring preview of native iPhone Camera (Center-Crop or Full Screen)
+ * Full-circle 466x466 AMOLED camera viewfinder & controller for Huawei Watch 3 / 4 (HarmonyOS 2-4).
+ * - Live AirPlay Screen Mirroring preview of native iPhone Camera
  * - Rotary crown smooth preview zoom + bezel arc indicator
  * - Tap shutter (photo / video start-stop), hold shutter (Burst), countdown timer & intervalometer
- * - Quick drawer for Workout Floating Overlay, AirPlay Wi-Fi toggle, Crop/Fit, and clean exit
+ * - Quick drawer for Workout Floating Overlay, AirPlay Wi-Fi toggle, in-app self-update, and clean exit
  */
 public final class MainActivity extends Activity {
     public static final String EXTRA_OPEN_CAMERA = "open_camera";
@@ -70,7 +73,16 @@ public final class MainActivity extends Activity {
     private TextView rowOverlay;
     private TextView rowAirPlay;
     private TextView rowRefreshBt;
+    private TextView rowUpdate;
     private TextView rowInfo;
+
+    // Process-scoped executor so an in-progress self-update survives Activity recreation/destroy
+    private static final ExecutorService UPDATE_EXEC = Executors.newSingleThreadExecutor();
+    private static volatile boolean updateBusy = false;
+    private static volatile String pendingUpdateUrl = null;
+    private static volatile String pendingUpdateTag = null;
+    private static volatile String updateStatusText = "Проверить обновление";
+    private String appVersionLabel = "";
 
     private boolean hudHidden = false;
     private float userZoom = CameraService.DEFAULT_ZOOM;
@@ -229,13 +241,13 @@ public final class MainActivity extends Activity {
 
         powerBtn = new TextView(this);
         powerBtn.setText("✕");
-        powerBtn.setTextSize(13f);
+        powerBtn.setTextSize(15f);
         powerBtn.getPaint().setFakeBoldText(true);
         powerBtn.setTextColor(Color.parseColor("#FF7A85"));
         powerBtn.setGravity(Gravity.CENTER);
         powerBtn.setBackgroundColor(Color.argb(200, 52, 18, 24));
-        LinearLayout.LayoutParams pwrLp = new LinearLayout.LayoutParams(44, 44);
-        pwrLp.leftMargin = 8;
+        LinearLayout.LayoutParams pwrLp = new LinearLayout.LayoutParams(54, 54);
+        pwrLp.leftMargin = 10;
         powerBtn.setLayoutParams(pwrLp);
         powerBtn.setClipToOutline(true);
         powerBtn.setOutlineProvider(new ViewOutlineProvider() {
@@ -244,7 +256,11 @@ public final class MainActivity extends Activity {
             }
         });
         powerBtn.setOnClickListener(v -> {
-            if (service != null) service.shutdownCompletely();
+            if (service != null) {
+                service.shutdownCompletely();
+            } else {
+                stopService(new Intent(this, CameraService.class));
+            }
             finish();
         });
         top.addView(powerBtn);
@@ -341,6 +357,11 @@ public final class MainActivity extends Activity {
 
         setContentView(root);
 
+        try {
+            String vn = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            appVersionLabel = (vn != null && !vn.isEmpty()) ? ("v" + vn) : "";
+        } catch (Throwable ignored) {}
+
         // Start & bind CameraService
         Intent svcIntent = new Intent(this, CameraService.class);
         startForegroundService(svcIntent);
@@ -354,7 +375,7 @@ public final class MainActivity extends Activity {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER_HORIZONTAL);
-        col.setPadding(48, 42, 48, 64);
+        col.setPadding(56, 62, 56, 86);
 
         TextView head = new TextView(this);
         head.setText("Настройки");
@@ -384,10 +405,16 @@ public final class MainActivity extends Activity {
             }
         });
 
+        rowUpdate = makeMenuRow(col, updateStatusText, "#1B2634", v -> onUpdateRowClicked());
+
         makeMenuRow(col, "← Вернуться к камере", "#1F3B2E", v -> settingsDrawer.setVisibility(View.GONE));
 
         makeMenuRow(col, "Выключить сервис (0% разряда)", "#3D1B22", v -> {
-            if (service != null) service.shutdownCompletely();
+            if (service != null) {
+                service.shutdownCompletely();
+            } else {
+                stopService(new Intent(this, CameraService.class));
+            }
             finish();
         });
 
@@ -535,7 +562,11 @@ public final class MainActivity extends Activity {
         rowOverlay.setText("Оверлей в тренировке: " + (service.isOverlayEnabled() ? "ВКЛ" : "ВЫКЛ"));
         rowAirPlay.setText("Превью AirPlay: " + (service.isAirPlayEnabled() ? "ВКЛ" : "ВЫКЛ"));
         rowRefreshBt.setText(bleRefreshing ? "Обновляю Bluetooth..." : (bleActive ? "BT-спуск: Готов ✓" : "Обновить BT-спуск"));
-        rowInfo.setText("A-Camera v0.3 • " + (service.getBleDeviceName().isEmpty() ? "BLE" : service.getBleDeviceName())
+        if (rowUpdate != null) {
+            rowUpdate.setText(updateStatusText);
+            rowUpdate.setBackgroundColor(Color.parseColor(pendingUpdateUrl != null ? "#14422C" : "#1B2634"));
+        }
+        rowInfo.setText("A-Camera " + appVersionLabel + " • " + (service.getBleDeviceName().isEmpty() ? "BLE" : service.getBleDeviceName())
                 + (mirroring ? (" • " + service.getVideoWidth() + "×" + service.getVideoHeight()
                 + " " + service.getVideoFps() + "fps") : "")
                 + "\nСделано кадров: " + service.getShotCount());
@@ -563,6 +594,10 @@ public final class MainActivity extends Activity {
                     float dy = Math.abs(ev.getY() - swipeDownY);
                     swipeFromEdge = false;
                     if (dx > 95f && dy < 110f) {
+                        MotionEvent cancel = MotionEvent.obtain(ev);
+                        cancel.setAction(MotionEvent.ACTION_CANCEL);
+                        super.dispatchTouchEvent(cancel);
+                        cancel.recycle();
                         handleBackNavigation();
                         return true;
                     }
@@ -606,6 +641,58 @@ public final class MainActivity extends Activity {
             service.setActivityVisible(false);
         }
         super.onPause();
+    }
+
+    private void onUpdateRowClicked() {
+        if (updateBusy) return;
+        updateBusy = true;
+        final String urlToInstall = pendingUpdateUrl;
+        if (urlToInstall != null) {
+            updateStatusText = "Подготовка...";
+            refreshUi();
+            UPDATE_EXEC.execute(() -> {
+                try {
+                    UpdateManager.downloadVerifyAndInstall(getApplicationContext(), urlToInstall, msg ->
+                            main.post(() -> {
+                                updateStatusText = msg;
+                                refreshUi();
+                            }));
+                } catch (Throwable t) {
+                    String err = t.getMessage() != null ? t.getMessage() : t.getClass().getSimpleName();
+                    main.post(() -> {
+                        updateStatusText = "Ошибка: " + err;
+                        refreshUi();
+                    });
+                } finally {
+                    updateBusy = false;
+                }
+            });
+            return;
+        }
+        updateStatusText = "Проверяю GitHub...";
+        refreshUi();
+        UPDATE_EXEC.execute(() -> {
+            try {
+                UpdateManager.CheckResult res = UpdateManager.checkLatest(getApplicationContext());
+                main.post(() -> {
+                    if (res.updateAvailable) {
+                        pendingUpdateUrl = res.apkUrl;
+                        pendingUpdateTag = res.latestTag;
+                        updateStatusText = "Обновить до " + res.latestTag;
+                    } else {
+                        updateStatusText = "Актуально (" + res.currentVersion + ") ✓";
+                    }
+                    refreshUi();
+                });
+            } catch (Throwable t) {
+                main.post(() -> {
+                    updateStatusText = "Нет сети / ошибка проверки";
+                    refreshUi();
+                });
+            } finally {
+                updateBusy = false;
+            }
+        });
     }
 
     @Override
@@ -715,7 +802,7 @@ public final class MainActivity extends Activity {
             canvas.drawArc(oval, -35f, 70f * frac, false, fill);
             String text = frac <= 0.02f ? "Весь экран"
                     : (frac >= 0.98f ? "Во весь круг" : String.format("%.2f×", userZoom));
-            canvas.drawText(text, getWidth() * 0.5f, 92f, label);
+            canvas.drawText(text, getWidth() * 0.5f, 108f, label);
         }
     }
 }

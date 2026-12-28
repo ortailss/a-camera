@@ -192,9 +192,19 @@ public final class CameraService extends Service {
 
     public void setActivityVisible(boolean visible) {
         activityVisible = visible;
-        syncOverlayVisibility();
-        if (visible && miniSurface == null && activitySurface != null) {
-            videoDecoder.setSurface(activitySurface);
+        if (visible) {
+            // Remove overlay synchronously on main thread to avoid race with setActivitySurface()
+            if (Looper.myLooper() == Looper.getMainLooper()) {
+                removeMiniOverlay();
+                removeBubble();
+            } else {
+                syncOverlayVisibility();
+            }
+            if (miniSurface == null && activitySurface != null) {
+                videoDecoder.setSurface(activitySurface);
+            }
+        } else {
+            syncOverlayVisibility();
         }
     }
 
@@ -351,12 +361,34 @@ public final class CameraService extends Service {
         removeBubble();
         if (airPlay != null) airPlay.stop();
         if (bleHid != null) bleHid.stop();
-        if (videoDecoder != null) videoDecoder.release();
+        if (videoDecoder != null) videoDecoder.releaseAsync();
         stopForeground(true);
         stopSelf();
     }
 
     // --- Workout Floating Overlay (Draggable Bubble + Expandable Mini-Viewfinder) ---
+
+    private int[] clampBubblePosition(int x, int y, int size) {
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        int sw = (dm != null && dm.widthPixels > 0) ? dm.widthPixels : 466;
+        int sh = (dm != null && dm.heightPixels > 0) ? dm.heightPixels : 466;
+        float cx = sw * 0.5f;
+        float cy = sh * 0.5f;
+        float bx = x + size * 0.5f;
+        float by = y + size * 0.5f;
+        float dx = bx - cx;
+        float dy = by - cy;
+        float maxR = Math.max(0f, Math.min(cx, cy) - size * 0.5f - 8f);
+        float dist = (float) Math.hypot(dx, dy);
+        if (dist > maxR && dist > 0.001f) {
+            float scale = maxR / dist;
+            bx = cx + dx * scale;
+            by = cy + dy * scale;
+        }
+        int clampedX = Math.max(8, Math.min(sw - size - 8, Math.round(bx - size * 0.5f)));
+        int clampedY = Math.max(8, Math.min(sh - size - 8, Math.round(by - size * 0.5f)));
+        return new int[] { clampedX, clampedY };
+    }
 
     private void syncOverlayVisibility() {
         main.post(() -> {
@@ -373,7 +405,7 @@ public final class CameraService extends Service {
 
     private void showBubble() {
         if (windowManager == null || bubbleView != null || !canDrawOverlay()) return;
-        int size = 84;
+        final int size = 84;
         bubbleInner = new BubbleDrawableView(this);
 
         bubbleLp = new WindowManager.LayoutParams(
@@ -384,8 +416,9 @@ public final class CameraService extends Service {
                 PixelFormat.TRANSLUCENT
         );
         bubbleLp.gravity = Gravity.TOP | Gravity.START;
-        bubbleLp.x = prefs.getInt(KEY_OV_X, 360);
-        bubbleLp.y = prefs.getInt(KEY_OV_Y, 175);
+        int[] initPos = clampBubblePosition(prefs.getInt(KEY_OV_X, 360), prefs.getInt(KEY_OV_Y, 175), size);
+        bubbleLp.x = initPos[0];
+        bubbleLp.y = initPos[1];
 
         bubbleInner.setOnTouchListener(new View.OnTouchListener() {
             private float downRawX, downRawY;
@@ -420,8 +453,9 @@ public final class CameraService extends Service {
                             main.removeCallbacks(longPressTask);
                         }
                         if (dragged) {
-                            bubbleLp.x = Math.max(10, Math.min(372, startX + (int) dx));
-                            bubbleLp.y = Math.max(10, Math.min(372, startY + (int) dy));
+                            int[] clamped = clampBubblePosition(startX + (int) dx, startY + (int) dy, size);
+                            bubbleLp.x = clamped[0];
+                            bubbleLp.y = clamped[1];
                             try { windowManager.updateViewLayout(bubbleInner, bubbleLp); } catch (Throwable ignored) {}
                         }
                         return true;
@@ -463,8 +497,9 @@ public final class CameraService extends Service {
         if (windowManager == null || miniOverlayRoot != null || !canDrawOverlay()) return;
         removeBubble();
 
-        int boxW = 280;
-        int boxH = 316;
+        int boxW = 304;
+        int boxH = 342;
+        int barH = 68;
 
         FrameLayout card = new FrameLayout(this);
         card.setBackgroundColor(Color.argb(235, 10, 14, 20));
@@ -477,7 +512,7 @@ public final class CameraService extends Service {
         });
 
         miniTextureView = new TextureView(this);
-        FrameLayout.LayoutParams tvLp = new FrameLayout.LayoutParams(boxW, boxW);
+        FrameLayout.LayoutParams tvLp = new FrameLayout.LayoutParams(boxW, boxH - barH);
         tvLp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
         card.addView(miniTextureView, tvLp);
 
@@ -530,21 +565,21 @@ public final class CameraService extends Service {
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER);
         bar.setBackgroundColor(Color.argb(225, 14, 20, 28));
-        FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(boxW, 64);
+        FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(boxW, barH);
         barLp.gravity = Gravity.BOTTOM;
         card.addView(bar, barLp);
 
-        miniTimerBtn = makeMiniBtn(formatTimerLabel(timerMode), Color.parseColor("#2A3646"), 60, 12f, v -> cycleTimerMode());
+        miniTimerBtn = makeMiniBtn(formatTimerLabel(timerMode), Color.parseColor("#2A3646"), 66, 12f, v -> cycleTimerMode());
         bar.addView(miniTimerBtn);
-        bar.addView(makeMiniBtn("●", Color.parseColor("#2EE58C"), 78, 18f, v -> onShutterPressed()));
-        bar.addView(makeMiniBtn("⛶", Color.parseColor("#2A3646"), 58, 16f, v -> {
+        bar.addView(makeMiniBtn("●", Color.parseColor("#2EE58C"), 86, 18f, v -> onShutterPressed()));
+        bar.addView(makeMiniBtn("⛶", Color.parseColor("#2A3646"), 62, 16f, v -> {
             removeMiniOverlay();
             Intent i = new Intent(this, MainActivity.class);
             i.putExtra(MainActivity.EXTRA_OPEN_CAMERA, true);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             startActivity(i);
         }));
-        bar.addView(makeMiniBtn("—", Color.parseColor("#2A3646"), 58, 16f, v -> {
+        bar.addView(makeMiniBtn("—", Color.parseColor("#2A3646"), 62, 16f, v -> {
             removeMiniOverlay();
             if (overlayEnabled && !activityVisible) showBubble();
         }));
@@ -575,14 +610,14 @@ public final class CameraService extends Service {
         tv.getPaint().setFakeBoldText(true);
         tv.setGravity(Gravity.CENTER);
         tv.setBackgroundColor(bg);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(w, 50);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(w, 54);
         lp.leftMargin = 3;
         lp.rightMargin = 3;
         tv.setLayoutParams(lp);
         tv.setClipToOutline(true);
         tv.setOutlineProvider(new ViewOutlineProvider() {
             @Override public void getOutline(View view, Outline outline) {
-                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), 25f);
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), 27f);
             }
         });
         tv.setOnClickListener(l);
@@ -603,6 +638,9 @@ public final class CameraService extends Service {
         miniTimerBtn = null;
         miniCountdownLabel = null;
         miniHintLabel = null;
+        if (activityVisible && activitySurface != null) {
+            videoDecoder.setSurface(activitySurface);
+        }
     }
 
     private void applyMiniTextureTransform() {
@@ -748,7 +786,9 @@ public final class CameraService extends Service {
 
     private void enterForeground(String subtitle) {
         Intent open = new Intent(this, MainActivity.class);
-        PendingIntent pi = PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_UPDATE_CURRENT);
+        int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= 23) piFlags |= PendingIntent.FLAG_IMMUTABLE;
+        PendingIntent pi = PendingIntent.getActivity(this, 0, open, piFlags);
         Notification n = new Notification.Builder(this, CHANNEL_ID)
                 .setContentTitle("A-Camera")
                 .setContentText(subtitle)
@@ -795,7 +835,7 @@ public final class CameraService extends Service {
         removeBubble();
         if (airPlay != null) airPlay.stop();
         if (bleHid != null) bleHid.stop();
-        if (videoDecoder != null) videoDecoder.release();
+        if (videoDecoder != null) videoDecoder.releaseAsync();
         super.onDestroy();
     }
 }

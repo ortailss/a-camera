@@ -14,7 +14,10 @@ import android.bluetooth.le.AdvertiseCallback;
 import android.bluetooth.le.AdvertiseData;
 import android.bluetooth.le.AdvertiseSettings;
 import android.bluetooth.le.BluetoothLeAdvertiser;
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
@@ -90,12 +93,28 @@ public final class BleHidController {
 
     private final Set<BluetoothDevice> connectedHosts = Collections.synchronizedSet(new HashSet<>());
     private final Set<BluetoothDevice> subscribedHosts = Collections.synchronizedSet(new HashSet<>());
+    private final Object reportLock = new Object();
+    private boolean btReceiverRegistered = false;
     private volatile boolean started = false;
     private volatile boolean hidServiceReady = false;
     private volatile boolean hidEnumerated = false;
     private volatile boolean refreshingBt = false;
     private volatile boolean shutterHeld = false;
     private volatile String connectedName = "";
+
+    private final BroadcastReceiver btStateReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (intent == null) return;
+            if (BluetoothAdapter.ACTION_STATE_CHANGED.equals(intent.getAction())) {
+                int state = intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR);
+                if (state == BluetoothAdapter.STATE_ON && !started) {
+                    Log.i(TAG, "Bluetooth turned ON -> starting BLE HID");
+                    start();
+                }
+            }
+        }
+    };
 
     private final AdvertiseCallback advCallback = new AdvertiseCallback() {
         @Override
@@ -135,12 +154,15 @@ public final class BleHidController {
 
         @Override
         public void onConnectionStateChange(BluetoothDevice device, int status, int newState) {
-            Log.i(TAG, "conn dev=" + safeName(device) + " state=" + newState + " status=" + status);
+            if (device == null || device.getBondState() != BluetoothDevice.BOND_BONDED) {
+                return; // Ignore unbonded peers
+            }
+            Log.i(TAG, "conn dev=" + safeLabel(device) + " state=" + newState + " status=" + status);
             if (newState == BluetoothProfile.STATE_CONNECTED) {
                 connectedHosts.add(device);
                 if (isPhoneCandidate(device)) {
-                    connectedName = safeName(device);
-                    stopAdvertising(); // Stop radio advertising once iPhone is connected
+                    connectedName = safeLabel(device);
+                    stopAdvertising();
                     String known = prefs.getString(KEY_KNOWN_HID_ADDR, "");
                     if (!known.isEmpty() && known.equals(device.getAddress())) {
                         hidEnumerated = true;
@@ -158,6 +180,12 @@ public final class BleHidController {
         @Override
         public void onCharacteristicReadRequest(BluetoothDevice device, int requestId, int offset,
                                                 BluetoothGattCharacteristic ch) {
+            if (device == null || device.getBondState() != BluetoothDevice.BOND_BONDED) {
+                if (gattServer != null) {
+                    try { gattServer.sendResponse(device, requestId, BluetoothGatt.GATT_INSUFFICIENT_ENCRYPTION, offset, null); } catch (Throwable ignored) {}
+                }
+                return;
+            }
             UUID u = ch.getUuid();
             byte[] val = new byte[] { 0x00 };
             if (UUID_HID_INFO.equals(u)) {
@@ -166,7 +194,7 @@ public final class BleHidController {
                 val = HID_REPORT_MAP;
                 hidEnumerated = true;
                 connectedHosts.add(device);
-                connectedName = safeName(device);
+                connectedName = safeLabel(device);
                 prefs.edit().putString(KEY_KNOWN_HID_ADDR, device.getAddress()).apply();
                 notifyChanged();
             } else if (UUID_HID_PROTOCOL_MODE.equals(u)) {
@@ -181,7 +209,7 @@ public final class BleHidController {
                 val = "A-Camera".getBytes(StandardCharsets.UTF_8);
             }
             byte[] slice = offset < val.length ? Arrays.copyOfRange(val, offset, val.length) : new byte[0];
-            Log.i(TAG, "GATT READ " + u.toString().substring(4, 8) + " len=" + slice.length + " by " + safeName(device));
+            Log.i(TAG, "GATT READ " + u.toString().substring(4, 8) + " len=" + slice.length);
             if (gattServer != null) {
                 try {
                     gattServer.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, offset, slice);
@@ -226,16 +254,20 @@ public final class BleHidController {
                                              BluetoothGattDescriptor desc,
                                              boolean preparedWrite, boolean responseNeeded,
                                              int offset, byte[] value) {
-            Log.i(TAG, "GATT DESC WRITE " + desc.getUuid().toString().substring(4, 8)
-                    + " val=" + Arrays.toString(value) + " by " + safeName(device));
+            if (device == null || device.getBondState() != BluetoothDevice.BOND_BONDED) {
+                if (responseNeeded && gattServer != null) {
+                    try { gattServer.sendResponse(device, requestId, BluetoothGatt.GATT_INSUFFICIENT_ENCRYPTION, offset, null); } catch (Throwable ignored) {}
+                }
+                return;
+            }
             if (UUID_CCCD.equals(desc.getUuid())) {
                 if (Arrays.equals(value, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE)) {
                     subscribedHosts.add(device);
                     connectedHosts.add(device);
                     hidEnumerated = true;
-                    connectedName = safeName(device);
+                    connectedName = safeLabel(device);
                     prefs.edit().putString(KEY_KNOWN_HID_ADDR, device.getAddress()).apply();
-                    Log.i(TAG, ">>> iPhone SUBSCRIBED TO HID SHUTTER: " + connectedName + " <<<");
+                    Log.i(TAG, "iPhone subscribed to HID shutter");
                 } else {
                     subscribedHosts.remove(device);
                 }
@@ -257,10 +289,16 @@ public final class BleHidController {
 
     public synchronized void start() {
         if (started) return;
+        if (!btReceiverRegistered) {
+            try {
+                ctx.registerReceiver(btStateReceiver, new IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED));
+                btReceiverRegistered = true;
+            } catch (Throwable ignored) {}
+        }
         btManager = (BluetoothManager) ctx.getSystemService(Context.BLUETOOTH_SERVICE);
         btAdapter = btManager != null ? btManager.getAdapter() : BluetoothAdapter.getDefaultAdapter();
         if (btManager == null || btAdapter == null || !btAdapter.isEnabled()) {
-            Log.w(TAG, "Bluetooth unavailable or disabled");
+            Log.w(TAG, "Bluetooth unavailable or disabled (waiting for BT ON)");
             return;
         }
         seedExistingDevices();
@@ -271,7 +309,6 @@ public final class BleHidController {
                 return;
             }
             started = true;
-            // Register HID 0x1812 FIRST (with encrypted report permissions) so iOS immediately detects it!
             addHidService();
             notifyChanged();
         } catch (Throwable t) {
@@ -281,14 +318,17 @@ public final class BleHidController {
     }
 
     public synchronized void stop() {
+        main.removeCallbacksAndMessages(null); // Prevent delayed key-up or refresh from resurrecting GATT server!
         started = false;
+        refreshingBt = false;
         hidServiceReady = false;
         hidEnumerated = false;
         shutterHeld = false;
-        if (advertiser != null) {
-            try { advertiser.stopAdvertising(advCallback); } catch (Throwable ignored) {}
-            advertiser = null;
+        if (btReceiverRegistered) {
+            try { ctx.unregisterReceiver(btStateReceiver); } catch (Throwable ignored) {}
+            btReceiverRegistered = false;
         }
+        stopAdvertising();
         if (gattServer != null) {
             try { gattServer.close(); } catch (Throwable ignored) {}
             gattServer = null;
@@ -299,20 +339,17 @@ public final class BleHidController {
         notifyChanged();
     }
 
-    /**
-     * Silently re-registers the BLE HID GATT service without disabling watch Bluetooth
-     * (avoids HarmonyOS system confirmation popups and doesn't interrupt FreeBuds audio).
-     */
     public void refreshBluetoothOnWatch() {
         if (refreshingBt) return;
         refreshingBt = true;
         Log.i(TAG, "Silently refreshing BLE HID GATT server...");
         stop();
+        refreshingBt = true;
         notifyChanged();
         main.postDelayed(() -> {
+            if (!refreshingBt) return;
             refreshingBt = false;
             start();
-            startAdvertising();
             notifyChanged();
         }, 700L);
     }
@@ -334,8 +371,12 @@ public final class BleHidController {
         if (!sendReport((byte) 0x01)) return false;
         shutterHeld = true;
         main.postDelayed(() -> {
+            if (!started) return;
             shutterHeld = false;
-            sendReport((byte) 0x00);
+            if (!sendReport((byte) 0x00)) {
+                // Retry once so iOS never stays stuck holding Volume Up
+                main.postDelayed(() -> { if (started) sendReport((byte) 0x00); }, 80L);
+            }
         }, 90L);
         return true;
     }
@@ -348,37 +389,41 @@ public final class BleHidController {
     public void stopBurst() {
         if (shutterHeld) {
             shutterHeld = false;
-            sendReport((byte) 0x00);
+            if (!sendReport((byte) 0x00)) {
+                main.postDelayed(() -> { if (started) sendReport((byte) 0x00); }, 80L);
+            }
         }
     }
 
     private boolean sendReport(byte bits) {
-        if (!started || gattServer == null || hidReportChar == null) {
-            start();
-            return false;
-        }
-        Set<BluetoothDevice> targets = pickTargets();
-        if (targets.isEmpty()) {
-            Log.w(TAG, "No BLE target device found for shutter");
-            return false;
-        }
-        boolean anyOk = false;
-        hidReportChar.setValue(new byte[] { bits });
-        for (BluetoothDevice dev : targets) {
-            try {
-                if (gattServer.notifyCharacteristicChanged(dev, hidReportChar, false)) {
-                    anyOk = true;
-                    if (!hidEnumerated && isPhoneCandidate(dev)) {
-                        hidEnumerated = true;
-                        prefs.edit().putString(KEY_KNOWN_HID_ADDR, dev.getAddress()).apply();
-                        notifyChanged();
-                    }
-                }
-            } catch (Throwable t) {
-                Log.w(TAG, "notify failed for " + safeName(dev), t);
+        synchronized (reportLock) {
+            if (!started || gattServer == null || hidReportChar == null) {
+                return false;
             }
+            Set<BluetoothDevice> targets = pickTargets();
+            if (targets.isEmpty()) {
+                Log.w(TAG, "No bonded BLE target device found for shutter");
+                return false;
+            }
+            boolean anyOk = false;
+            hidReportChar.setValue(new byte[] { bits });
+            for (BluetoothDevice dev : targets) {
+                if (dev.getBondState() != BluetoothDevice.BOND_BONDED) continue;
+                try {
+                    if (gattServer.notifyCharacteristicChanged(dev, hidReportChar, false)) {
+                        anyOk = true;
+                        if (!hidEnumerated && isPhoneCandidate(dev)) {
+                            hidEnumerated = true;
+                            prefs.edit().putString(KEY_KNOWN_HID_ADDR, dev.getAddress()).apply();
+                            notifyChanged();
+                        }
+                    }
+                } catch (Throwable t) {
+                    Log.w(TAG, "notify failed: " + t.getMessage());
+                }
+            }
+            return anyOk;
         }
-        return anyOk;
     }
 
     private Set<BluetoothDevice> pickTargets() {
@@ -461,21 +506,31 @@ public final class BleHidController {
     }
 
     private static boolean isPhoneCandidate(BluetoothDevice d) {
-        String n = safeName(d).toLowerCase();
-        if (n.contains("buds") || n.contains("airpods") || n.contains("headset") || n.contains("ear")) {
+        if (d == null || d.getBondState() != BluetoothDevice.BOND_BONDED) return false;
+        String raw = null;
+        try { raw = d.getName(); } catch (Throwable ignored) {}
+        if (raw == null || raw.trim().isEmpty()) return false;
+        String n = raw.toLowerCase();
+        if (n.contains("buds") || n.contains("airpods") || n.contains("headset")
+                || n.contains("ear") || n.contains("polar") || n.contains("garmin")
+                || n.contains("band") || n.contains("speaker") || n.contains("hr ")) {
             return false;
         }
-        return n.contains("iphone") || n.contains("ipad") || !n.isEmpty();
+        return n.contains("iphone") || n.contains("ipad");
     }
 
-    private static String safeName(BluetoothDevice d) {
+    private static String safeLabel(BluetoothDevice d) {
         if (d == null) return "";
         try {
             String n = d.getName();
-            return n != null ? n : d.getAddress();
+            return (n != null && !n.trim().isEmpty()) ? n : "BLE";
         } catch (Throwable t) {
-            return "";
+            return "BLE";
         }
+    }
+
+    private static String safeName(BluetoothDevice d) {
+        return safeLabel(d);
     }
 
     private void addHidService() {
@@ -494,11 +549,11 @@ public final class BleHidController {
         hidSvc.addCharacteristic(new BluetoothGattCharacteristic(
                 UUID_HID_CONTROL_POINT,
                 BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE,
-                BluetoothGattCharacteristic.PERMISSION_WRITE));
+                BluetoothGattCharacteristic.PERMISSION_WRITE_ENCRYPTED));
         hidSvc.addCharacteristic(new BluetoothGattCharacteristic(
                 UUID_HID_PROTOCOL_MODE,
                 BluetoothGattCharacteristic.PROPERTY_READ | BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE,
-                BluetoothGattCharacteristic.PERMISSION_READ | BluetoothGattCharacteristic.PERMISSION_WRITE));
+                BluetoothGattCharacteristic.PERMISSION_READ_ENCRYPTED | BluetoothGattCharacteristic.PERMISSION_WRITE_ENCRYPTED));
 
         hidReportChar = new BluetoothGattCharacteristic(
                 UUID_HID_REPORT,
@@ -558,7 +613,7 @@ public final class BleHidController {
                     .setTimeout(30000) // Auto-stop after 30s to save battery
                     .build();
             AdvertiseData data = new AdvertiseData.Builder()
-                    .setIncludeDeviceName(true)
+                    .setIncludeDeviceName(false)
                     .addServiceUuid(new ParcelUuid(UUID_HID_SERVICE))
                     .build();
             advertiser.startAdvertising(settings, data, advCallback);
