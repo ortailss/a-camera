@@ -2,13 +2,13 @@
   <img src="docs/icon.png" alt="A-Camera" width="68" height="68" align="left" style="margin-right:16px"/>
 </p>
 
-# A-Camera — управление камерой iPhone с Huawei Watch 3 / 4 и Wear OS
+# A-Camera — управление камерой iPhone с Huawei Watch 3 / 4
 
 [![Сайт и инструкция](https://img.shields.io/badge/Сайт_и_инструкция-ortailss.github.io-2ee58c?style=for-the-badge)](https://ortailss.github.io/a-camera/)
 [![Последний релиз](https://img.shields.io/github/v/release/ortailss/a-camera?label=Релиз&color=56a8ff&style=for-the-badge)](https://github.com/ortailss/a-camera/releases/latest)
 [![Issues](https://img.shields.io/github/issues/ortailss/a-camera?label=Вопросы_и_идеи&color=ffb433&style=for-the-badge)](https://github.com/ortailss/a-camera/issues)
 
-Живой видоискатель и спуск **родной «Камеры» iPhone** прямо с умных часов — как на Apple Watch, но для **Huawei Watch 3 / 4** и **Wear OS**, с **нулевым софтом на iPhone**, работой **на улице через Режим модема** и **плавающей кнопкой прямо поверх экрана тренировки**.
+Живой видоискатель и спуск **родной «Камеры» iPhone** прямо с умных часов — как на Apple Watch, но для **Huawei Watch 3 / 4 (HarmonyOS 2–4)**, с **нулевым софтом на iPhone**, работой **на улице через Режим модема** и **плавающей кнопкой прямо поверх экрана тренировки**.
 
 👉 **Интерактивный подбор часов, превью экрана и установка в 1 команду:** **[https://ortailss.github.io/a-camera/](https://ortailss.github.io/a-camera/)**
 
@@ -35,11 +35,11 @@
 
 | Часы | Система | Поддержка |
 |---|---|---|
-| **Huawei Watch 3 / 3 Pro / 3 Pro New / 4 / 4 Pro / 4 Pro Space Edition** | HarmonyOS 2–4 (`armeabi-v7a`) | ✓ Полная (установка в 1 команду с iPhone / Windows / macOS / Linux, автовыдача права оверлея) |
-| **Wear OS 2 / 3** (TicWatch Pro 3, Fossil Gen 5/6, Oppo Watch, Galaxy Watch 4/5 на Wear OS 3.5) | Wear OS 2–3 (`armeabi-v7a` / `arm64-v8a`) | ✓ Полная (установка в 1 команду) |
-| **Wear OS 4 / 5** (Galaxy Watch 4–8 / Ultra, Pixel Watch 1–3, OnePlus Watch 2/3, Xiaomi Watch 2, TicWatch Pro 5) | Wear OS 4–5 (`arm64-v8a`) | ✓ Работает (установка `A-Camera.apk` через `adb pair` / Bugjaeger / Wear Installer 2 + выдача `SYSTEM_ALERT_WINDOW`) |
-| Huawei Watch GT 2–6, Watch Fit, Watch Ultimate 1 | LiteOS | ✗ Не поддерживается (RTOS) |
+| **Huawei Watch 3 / 3 Pro / 3 Pro New** | HarmonyOS 2–4 (`armeabi-v7a`) | ✓ Полная, проверено вживую (установка в 1 команду с iPhone / Windows / macOS / Linux) |
+| **Huawei Watch 4 / 4 Pro / Space Edition** | HarmonyOS 3–4 | ✓ Совместимо по платформе (ждём живой отзыв в Issues) |
+| Huawei Watch GT 2–6, Watch Fit, Watch Ultimate 1 | LiteOS | ✗ Не поддерживается (RTOS, APK не ставятся) |
 | Huawei Watch 5 / Ultimate 2 | HarmonyOS 5 (NEXT) | ✗ Не поддерживается (нет Android-подсистемы) |
+| Wear OS 3 / 4 / 5 (Galaxy Watch, Pixel, OnePlus и др.) | Wear OS 3–5 | ✗ Не подключаются к iPhone |
 
 ---
 
@@ -57,7 +57,7 @@
   ```
 - **macOS / Linux (Терминал):**
   ```sh
-  f=$(mktemp) && curl -fsSL https://github.com/ortailss/a-camera/releases/download/v0.3.0/install.sh -o "$f" && [ "$( (sha256sum "$f" 2>/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "89733015c48c4f57bf544568e7435149b24f98949daea2a7568e24f85c152699" ] && sh "$f" < /dev/tty; rm -f "$f"
+  f=$(mktemp) && curl -fsSL https://github.com/ortailss/a-camera/releases/download/v0.3.0/install.sh -o "$f" && [ "$( (sha256sum "$f" 2>/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "f00b95eb1d918a7d535863ac39daec094d79ef387f632686427f85ebbba1bcc7" ] && sh "$f" < /dev/tty; rm -f "$f"
   ```
 
 ---

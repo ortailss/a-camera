@@ -1,11 +1,11 @@
-# A-Camera — Управление камерой iPhone с Huawei Watch 3 / 4 и Wear OS
+# A-Camera — Управление камерой iPhone с Huawei Watch 3 / 4
 
 > Сайт: https://ortailss.github.io/a-camera/
 > Репозиторий: https://github.com/ortailss/a-camera
 > Лицензия: GPL-3.0 (использует нативное ядро AirPlay из UxPlay / jqssun/android-airplay-server)
 
 ## Что это
-A-Camera — открытое приложение для умных часов Huawei Watch 3 / 3 Pro / 4 / 4 Pro (HarmonyOS 2–4) и Wear OS 2–5, которое превращает часы в пульт и живой видоискатель для **родной камеры iPhone** — как на Apple Watch, но без установки каких-либо приложений на iPhone.
+A-Camera — открытое приложение для умных часов Huawei Watch 3 / 3 Pro / 4 / 4 Pro (HarmonyOS 2–4), которое превращает часы в пульт и живой видоискатель для **родной камеры iPhone** — как на Apple Watch, но без установки каких-либо приложений на iPhone.
 
 ## Как это работает
 1. **Живой видоискатель (AirPlay):** часы поднимают встроенный AirPlay-приёмник (`A-Camera`) с аппаратным H.264-декодером (`384×682 @ 15 fps`) и постоянным OpenGL ES 2.0 `VideoPipeline` (поток не обрывается при сворачивании в тренировку). Работает дома по Wi-Fi и **на улице без роутера** через «Режим модема» iPhone.
@@ -15,8 +15,8 @@ A-Camera — открытое приложение для умных часов 
 5. **Энергосбережение:** кнопка `✕` на главном экране полностью останавливает сервис (0% разряда в простое). Аудио AirPlay отключено — музыка в Bluetooth-наушниках не прерывается.
 
 ## Совместимость
-- **Поддерживается:** Huawei Watch 3 / 3 Pro / 3 Pro New / 4 / 4 Pro / 4 Pro Space Edition (HarmonyOS 2–4, `armeabi-v7a`), Wear OS 2 / 3 / 4 / 5 (`armeabi-v7a` + `arm64-v8a`).
-- **Не поддерживается:** Huawei Watch GT / Fit / Ultimate 1 (LiteOS), Huawei Watch 5 / Ultimate 2 (HarmonyOS 5 NEXT без Android-подсистемы), Apple Watch, Garmin, Amazfit.
+- **Поддерживается:** Huawei Watch 3 / 3 Pro / 3 Pro New (проверено вживую), Huawei Watch 4 / 4 Pro / Space Edition (HarmonyOS 2–4, `armeabi-v7a`).
+- **Не поддерживается:** Huawei Watch GT / Fit / Ultimate 1 (LiteOS), Huawei Watch 5 / Ultimate 2 (HarmonyOS 5 NEXT без Android-подсистемы), Wear OS 3–5 (не подключаются к iPhone), Apple Watch, Garmin, Amazfit.
 
 ## Другие наши открытые проекты для часов
 - M-Кошелёк (Mir Pay + скидочные карты): https://ortailss.github.io/mir-wallet-hw3/
