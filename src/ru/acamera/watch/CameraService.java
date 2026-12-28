@@ -1,0 +1,801 @@
+package ru.acamera.watch;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Matrix;
+import android.graphics.Outline;
+import android.graphics.Paint;
+import android.graphics.PixelFormat;
+import android.graphics.SurfaceTexture;
+import android.os.Binder;
+import android.os.Build;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.provider.Settings;
+import android.util.Log;
+import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.Surface;
+import android.view.TextureView;
+import android.view.View;
+import android.view.ViewOutlineProvider;
+import android.view.WindowManager;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+/**
+ * Core foreground service for A-Camera:
+ * - Hosts BLE HID shutter (always ready, 0 iOS apps required)
+ * - Hosts AirPlay Mirroring receiver + hardware H.264 decoder
+ * - Runs countdown timer / intervalometer
+ * - Renders draggable floating workout button + expandable live mini-viewfinder over Workout screen
+ */
+public final class CameraService extends Service {
+    private static final String TAG = "ACam.Service";
+    private static final String CHANNEL_ID = "acamera_svc";
+    private static final int NOTIF_ID = 201;
+
+    private static final String PREFS = "acamera_prefs";
+    private static final String KEY_OVERLAY_ENABLED = "overlay_enabled";
+    private static final String KEY_AIRPLAY_ENABLED = "airplay_enabled";
+    private static final String KEY_TIMER_MODE = "timer_mode";
+    private static final String KEY_OV_X = "ov_x";
+    private static final String KEY_OV_Y = "ov_y";
+
+    public static final float DEFAULT_ZOOM = 0.90f;
+    public static final float MAX_ZOOM = 1.16f;
+    private static final float BASE_FILL_BOOST = 1.12f;
+
+    // Timer modes: 0=instant, 3=3s, 5=5s, 10=10s, -5=interval every 5s
+    public static final int[] TIMER_MODES = new int[] { 0, 3, 5, 10, -5 };
+
+    public interface UiListener {
+        void onStateChanged();
+        void onShutterFlash();
+        void onVideoSizeChanged(int w, int h);
+    }
+
+    public final class LocalBinder extends Binder {
+        public CameraService getService() {
+            return CameraService.this;
+        }
+    }
+
+    private final IBinder binder = new LocalBinder();
+    private final Handler main = new Handler(Looper.getMainLooper());
+
+    private SharedPreferences prefs;
+    private Vibrator vibrator;
+    private WindowManager windowManager;
+
+    private BleHidController bleHid;
+    private VideoDecoder videoDecoder;
+    private AirPlayController airPlay;
+
+    private UiListener uiListener;
+    private Surface activitySurface;
+    private boolean activityVisible = false;
+
+    private boolean overlayEnabled = true;
+    private boolean airPlayEnabled = true;
+    private int timerMode = 0;
+
+    // Active timer / intervalometer state
+    private int countdownRemaining = 0;
+    private boolean intervalRunning = false;
+    private int shotCount = 0;
+
+    // Floating workout overlay state
+    private View bubbleView;
+    private BubbleDrawableView bubbleInner;
+    private WindowManager.LayoutParams bubbleLp;
+
+    private View miniOverlayRoot;
+    private TextureView miniTextureView;
+    private TextView miniTimerBtn;
+    private TextView miniCountdownLabel;
+    private TextView miniHintLabel;
+    private Surface miniSurface;
+
+    private final Runnable countdownTick = new Runnable() {
+        @Override
+        public void run() {
+            if (countdownRemaining > 1) {
+                countdownRemaining--;
+                vibrateTick();
+                updateOverlayVisuals();
+                notifyUi();
+                main.postDelayed(this, 1000L);
+            } else {
+                countdownRemaining = 0;
+                fireShutterNow();
+                if (intervalRunning && timerMode < 0) {
+                    countdownRemaining = Math.abs(timerMode);
+                    updateOverlayVisuals();
+                    notifyUi();
+                    main.postDelayed(this, 1000L);
+                } else {
+                    updateOverlayVisuals();
+                    notifyUi();
+                }
+            }
+        }
+    };
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        vibrator = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+        windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
+
+        overlayEnabled = prefs.getBoolean(KEY_OVERLAY_ENABLED, true);
+        airPlayEnabled = prefs.getBoolean(KEY_AIRPLAY_ENABLED, true);
+        timerMode = prefs.getInt(KEY_TIMER_MODE, 0);
+
+        createNotificationChannel();
+        enterForeground("Готова • BLE + AirPlay");
+
+        videoDecoder = new VideoDecoder();
+        bleHid = new BleHidController(this, () -> {
+            updateOverlayVisuals();
+            notifyUi();
+        });
+        airPlay = new AirPlayController(this, videoDecoder, new AirPlayController.Listener() {
+            @Override
+            public void onAirPlayStateChanged() {
+                updateForegroundStatus();
+                updateOverlayVisuals();
+                notifyUi();
+            }
+
+            @Override
+            public void onVideoSizeChanged(int width, int height) {
+                applyMiniTextureTransform();
+                if (uiListener != null) uiListener.onVideoSizeChanged(width, height);
+            }
+        });
+
+        bleHid.start();
+        if (airPlayEnabled) {
+            airPlay.start();
+        }
+        updateForegroundStatus();
+        syncOverlayVisibility();
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        return START_STICKY;
+    }
+
+    @Override
+    public IBinder onBind(Intent intent) {
+        return binder;
+    }
+
+    public void setUiListener(UiListener l) {
+        this.uiListener = l;
+    }
+
+    public void setActivityVisible(boolean visible) {
+        activityVisible = visible;
+        syncOverlayVisibility();
+        if (visible && miniSurface == null && activitySurface != null) {
+            videoDecoder.setSurface(activitySurface);
+        }
+    }
+
+    public void setActivitySurface(Surface s) {
+        activitySurface = s;
+        if (miniSurface == null) {
+            videoDecoder.setSurface(s);
+        }
+    }
+
+    public void clearActivitySurface(Surface s) {
+        if (activitySurface == s) {
+            activitySurface = null;
+            if (miniSurface == null) {
+                videoDecoder.clearSurface(s);
+            }
+        }
+    }
+
+    // --- State getters & toggles ---
+
+    public boolean isBleReady() { return bleHid != null && bleHid.isReady(); }
+    public boolean isBleHidActive() { return bleHid != null && bleHid.isHidActive(); }
+    public boolean isBleRefreshing() { return bleHid != null && bleHid.isRefreshingBt(); }
+    public boolean isBleConnected() { return bleHid != null && bleHid.isConnected(); }
+    public String getBleDeviceName() { return bleHid != null ? bleHid.getConnectedName() : ""; }
+    public void refreshWatchBluetooth() { if (bleHid != null) bleHid.refreshBluetoothOnWatch(); }
+
+    public boolean isAirPlayEnabled() { return airPlayEnabled; }
+    public boolean isAirPlayRunning() { return airPlay != null && airPlay.isRunning(); }
+    public boolean isMirroringActive() { return airPlay != null && airPlay.isMirroringActive(); }
+    public int getVideoWidth() { return airPlay != null ? airPlay.getVideoWidth() : 0; }
+    public int getVideoHeight() { return airPlay != null ? airPlay.getVideoHeight() : 0; }
+    public int getVideoFps() { return videoDecoder != null ? videoDecoder.getFps() : 0; }
+
+    public int getTimerMode() { return timerMode; }
+    public int getCountdownRemaining() { return countdownRemaining; }
+    public boolean isIntervalRunning() { return intervalRunning; }
+    public int getShotCount() { return shotCount; }
+
+    public void cycleTimerMode() {
+        cancelTimer();
+        int idx = 0;
+        for (int i = 0; i < TIMER_MODES.length; i++) {
+            if (TIMER_MODES[i] == timerMode) {
+                idx = (i + 1) % TIMER_MODES.length;
+                break;
+            }
+        }
+        timerMode = TIMER_MODES[idx];
+        prefs.edit().putInt(KEY_TIMER_MODE, timerMode).apply();
+        vibrateTick();
+        updateOverlayVisuals();
+        notifyUi();
+    }
+
+    public static String formatTimerLabel(int mode) {
+        if (mode == 0) return "0с";
+        if (mode > 0) return mode + "с";
+        return "∞" + Math.abs(mode) + "с";
+    }
+
+    public boolean isOverlayEnabled() { return overlayEnabled; }
+    public boolean canDrawOverlay() { return Settings.canDrawOverlays(this); }
+
+    public boolean setOverlayEnabled(boolean enabled) {
+        if (enabled && !canDrawOverlay()) {
+            Log.w(TAG, "SYSTEM_ALERT_WINDOW not granted");
+            return false;
+        }
+        overlayEnabled = enabled;
+        prefs.edit().putBoolean(KEY_OVERLAY_ENABLED, enabled).apply();
+        syncOverlayVisibility();
+        notifyUi();
+        return true;
+    }
+
+    public void setAirPlayEnabled(boolean enabled) {
+        airPlayEnabled = enabled;
+        prefs.edit().putBoolean(KEY_AIRPLAY_ENABLED, enabled).apply();
+        if (enabled) {
+            if (airPlay != null && !airPlay.isRunning()) airPlay.start();
+        } else {
+            if (airPlay != null && airPlay.isRunning()) airPlay.stop();
+        }
+        updateForegroundStatus();
+        notifyUi();
+    }
+
+    // --- Shutter / Timer / Burst ---
+
+    public void onShutterPressed() {
+        // If countdown or interval is active, tapping cancels it
+        if (countdownRemaining > 0 || intervalRunning) {
+            cancelTimer();
+            vibrateTick();
+            return;
+        }
+        if (timerMode == 0) {
+            fireShutterNow();
+        } else if (timerMode > 0) {
+            countdownRemaining = timerMode;
+            vibrateTick();
+            updateOverlayVisuals();
+            notifyUi();
+            main.postDelayed(countdownTick, 1000L);
+        } else {
+            // Intervalometer: snap immediately, then every |timerMode| seconds
+            intervalRunning = true;
+            fireShutterNow();
+            countdownRemaining = Math.abs(timerMode);
+            updateOverlayVisuals();
+            notifyUi();
+            main.postDelayed(countdownTick, 1000L);
+        }
+    }
+
+    public void cancelTimer() {
+        main.removeCallbacks(countdownTick);
+        countdownRemaining = 0;
+        intervalRunning = false;
+        updateOverlayVisuals();
+        notifyUi();
+    }
+
+    public void startBurst() {
+        cancelTimer();
+        if (bleHid != null && bleHid.startBurst()) {
+            vibrateCapture();
+            if (uiListener != null) uiListener.onShutterFlash();
+        }
+    }
+
+    public void stopBurst() {
+        if (bleHid != null) bleHid.stopBurst();
+    }
+
+    private void fireShutterNow() {
+        boolean ok = bleHid != null && bleHid.triggerShutter();
+        if (ok) {
+            shotCount++;
+            vibrateCapture();
+            if (bubbleInner != null) bubbleInner.flash();
+            if (uiListener != null) uiListener.onShutterFlash();
+            notifyUi();
+        } else {
+            vibrateError();
+        }
+    }
+
+    public void shutdownCompletely() {
+        cancelTimer();
+        removeMiniOverlay();
+        removeBubble();
+        if (airPlay != null) airPlay.stop();
+        if (bleHid != null) bleHid.stop();
+        if (videoDecoder != null) videoDecoder.release();
+        stopForeground(true);
+        stopSelf();
+    }
+
+    // --- Workout Floating Overlay (Draggable Bubble + Expandable Mini-Viewfinder) ---
+
+    private void syncOverlayVisibility() {
+        main.post(() -> {
+            if (!overlayEnabled || !canDrawOverlay() || activityVisible) {
+                removeMiniOverlay();
+                removeBubble();
+            } else {
+                if (miniOverlayRoot == null && bubbleView == null) {
+                    showBubble();
+                }
+            }
+        });
+    }
+
+    private void showBubble() {
+        if (windowManager == null || bubbleView != null || !canDrawOverlay()) return;
+        int size = 84;
+        bubbleInner = new BubbleDrawableView(this);
+
+        bubbleLp = new WindowManager.LayoutParams(
+                size, size,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                        | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                PixelFormat.TRANSLUCENT
+        );
+        bubbleLp.gravity = Gravity.TOP | Gravity.START;
+        bubbleLp.x = prefs.getInt(KEY_OV_X, 360);
+        bubbleLp.y = prefs.getInt(KEY_OV_Y, 175);
+
+        bubbleInner.setOnTouchListener(new View.OnTouchListener() {
+            private float downRawX, downRawY;
+            private int startX, startY;
+            private boolean dragged;
+            private boolean longPressFired;
+            private final Runnable longPressTask = () -> {
+                if (!dragged) {
+                    longPressFired = true;
+                    vibrateTick();
+                    openMiniViewfinder();
+                }
+            };
+
+            @Override
+            public boolean onTouch(View v, MotionEvent e) {
+                switch (e.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        downRawX = e.getRawX();
+                        downRawY = e.getRawY();
+                        startX = bubbleLp.x;
+                        startY = bubbleLp.y;
+                        dragged = false;
+                        longPressFired = false;
+                        main.postDelayed(longPressTask, 450L);
+                        return true;
+                    case MotionEvent.ACTION_MOVE:
+                        float dx = e.getRawX() - downRawX;
+                        float dy = e.getRawY() - downRawY;
+                        if (Math.hypot(dx, dy) > 14f) {
+                            dragged = true;
+                            main.removeCallbacks(longPressTask);
+                        }
+                        if (dragged) {
+                            bubbleLp.x = Math.max(10, Math.min(372, startX + (int) dx));
+                            bubbleLp.y = Math.max(10, Math.min(372, startY + (int) dy));
+                            try { windowManager.updateViewLayout(bubbleInner, bubbleLp); } catch (Throwable ignored) {}
+                        }
+                        return true;
+                    case MotionEvent.ACTION_UP:
+                    case MotionEvent.ACTION_CANCEL:
+                        main.removeCallbacks(longPressTask);
+                        if (dragged) {
+                            prefs.edit().putInt(KEY_OV_X, bubbleLp.x).putInt(KEY_OV_Y, bubbleLp.y).apply();
+                        } else if (!longPressFired) {
+                            onShutterPressed();
+                        }
+                        return true;
+                }
+                return false;
+            }
+        });
+
+        try {
+            windowManager.addView(bubbleInner, bubbleLp);
+            bubbleView = bubbleInner;
+            updateOverlayVisuals();
+            Log.i(TAG, "Workout overlay bubble shown");
+        } catch (Throwable t) {
+            Log.e(TAG, "Failed to show workout bubble", t);
+            bubbleView = null;
+            bubbleInner = null;
+        }
+    }
+
+    private void removeBubble() {
+        if (bubbleView != null && windowManager != null) {
+            try { windowManager.removeView(bubbleView); } catch (Throwable ignored) {}
+        }
+        bubbleView = null;
+        bubbleInner = null;
+    }
+
+    private void openMiniViewfinder() {
+        if (windowManager == null || miniOverlayRoot != null || !canDrawOverlay()) return;
+        removeBubble();
+
+        int boxW = 280;
+        int boxH = 316;
+
+        FrameLayout card = new FrameLayout(this);
+        card.setBackgroundColor(Color.argb(235, 10, 14, 20));
+        card.setClipToOutline(true);
+        card.setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, Outline outline) {
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), 36f);
+            }
+        });
+
+        miniTextureView = new TextureView(this);
+        FrameLayout.LayoutParams tvLp = new FrameLayout.LayoutParams(boxW, boxW);
+        tvLp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+        card.addView(miniTextureView, tvLp);
+
+        miniTextureView.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
+            @Override
+            public void onSurfaceTextureAvailable(SurfaceTexture st, int w, int h) {
+                miniSurface = new Surface(st);
+                videoDecoder.setSurface(miniSurface);
+                applyMiniTextureTransform();
+            }
+            @Override public void onSurfaceTextureSizeChanged(SurfaceTexture st, int w, int h) {
+                applyMiniTextureTransform();
+            }
+            @Override public boolean onSurfaceTextureDestroyed(SurfaceTexture st) {
+                if (miniSurface != null) {
+                    videoDecoder.clearSurface(miniSurface);
+                    try { miniSurface.release(); } catch (Throwable ignored) {}
+                    miniSurface = null;
+                }
+                if (activityVisible && activitySurface != null) {
+                    videoDecoder.setSurface(activitySurface);
+                }
+                return true;
+            }
+            @Override public void onSurfaceTextureUpdated(SurfaceTexture st) {}
+        });
+
+        // Hint label if AirPlay isn't streaming yet
+        miniHintLabel = new TextView(this);
+        miniHintLabel.setText(isMirroringActive() ? "" : "AirPlay: A-Camera\n(или жми спуск)");
+        miniHintLabel.setTextColor(Color.parseColor("#B0C4DE"));
+        miniHintLabel.setTextSize(11f);
+        miniHintLabel.setGravity(Gravity.CENTER);
+        FrameLayout.LayoutParams hLp = new FrameLayout.LayoutParams(boxW - 20, boxW);
+        hLp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+        card.addView(miniHintLabel, hLp);
+
+        // Live countdown digit right over mini preview
+        miniCountdownLabel = new TextView(this);
+        miniCountdownLabel.setTextSize(46f);
+        miniCountdownLabel.setTextColor(Color.parseColor("#FFB433"));
+        miniCountdownLabel.getPaint().setFakeBoldText(true);
+        miniCountdownLabel.setShadowLayer(8f, 0f, 0f, Color.BLACK);
+        miniCountdownLabel.setGravity(Gravity.CENTER);
+        miniCountdownLabel.setVisibility(View.GONE);
+        card.addView(miniCountdownLabel, hLp);
+
+        // Bottom control strip: [Timer] [SHUTTER] [Full] [Minimize]
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER);
+        bar.setBackgroundColor(Color.argb(225, 14, 20, 28));
+        FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(boxW, 64);
+        barLp.gravity = Gravity.BOTTOM;
+        card.addView(bar, barLp);
+
+        miniTimerBtn = makeMiniBtn(formatTimerLabel(timerMode), Color.parseColor("#2A3646"), 60, 12f, v -> cycleTimerMode());
+        bar.addView(miniTimerBtn);
+        bar.addView(makeMiniBtn("●", Color.parseColor("#2EE58C"), 78, 18f, v -> onShutterPressed()));
+        bar.addView(makeMiniBtn("⛶", Color.parseColor("#2A3646"), 58, 16f, v -> {
+            removeMiniOverlay();
+            Intent i = new Intent(this, MainActivity.class);
+            i.putExtra(MainActivity.EXTRA_OPEN_CAMERA, true);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(i);
+        }));
+        bar.addView(makeMiniBtn("—", Color.parseColor("#2A3646"), 58, 16f, v -> {
+            removeMiniOverlay();
+            if (overlayEnabled && !activityVisible) showBubble();
+        }));
+
+        WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
+                boxW, boxH,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                        | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                PixelFormat.TRANSLUCENT
+        );
+        lp.gravity = Gravity.CENTER;
+
+        try {
+            windowManager.addView(card, lp);
+            miniOverlayRoot = card;
+        } catch (Throwable t) {
+            Log.e(TAG, "Failed to open mini viewfinder", t);
+            if (overlayEnabled && !activityVisible) showBubble();
+        }
+    }
+
+    private TextView makeMiniBtn(String text, int bg, int w, float sp, View.OnClickListener l) {
+        TextView tv = new TextView(this);
+        tv.setText(text);
+        tv.setTextColor(bg == Color.parseColor("#2EE58C") ? Color.BLACK : Color.WHITE);
+        tv.setTextSize(sp);
+        tv.getPaint().setFakeBoldText(true);
+        tv.setGravity(Gravity.CENTER);
+        tv.setBackgroundColor(bg);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(w, 50);
+        lp.leftMargin = 3;
+        lp.rightMargin = 3;
+        tv.setLayoutParams(lp);
+        tv.setClipToOutline(true);
+        tv.setOutlineProvider(new ViewOutlineProvider() {
+            @Override public void getOutline(View view, Outline outline) {
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), 25f);
+            }
+        });
+        tv.setOnClickListener(l);
+        return tv;
+    }
+
+    private void removeMiniOverlay() {
+        if (miniSurface != null) {
+            videoDecoder.clearSurface(miniSurface);
+            try { miniSurface.release(); } catch (Throwable ignored) {}
+            miniSurface = null;
+        }
+        if (miniOverlayRoot != null && windowManager != null) {
+            try { windowManager.removeView(miniOverlayRoot); } catch (Throwable ignored) {}
+        }
+        miniOverlayRoot = null;
+        miniTextureView = null;
+        miniTimerBtn = null;
+        miniCountdownLabel = null;
+        miniHintLabel = null;
+    }
+
+    private void applyMiniTextureTransform() {
+        if (miniTextureView == null) return;
+        main.post(() -> {
+            if (miniTextureView == null) return;
+            int vw = miniTextureView.getWidth();
+            int vh = miniTextureView.getHeight();
+            int vidW = getVideoWidth();
+            int vidH = getVideoHeight();
+            if (vw <= 0 || vh <= 0 || vidW <= 0 || vidH <= 0) return;
+            Matrix m = computeZoomTransform(vw, vh, vidW, vidH, DEFAULT_ZOOM);
+            miniTextureView.setTransform(m);
+        });
+    }
+
+    /** Exact minimum zoom where the entire iPhone screen fits inside the watch screen. */
+    public static float computeMinFitZoom(int viewW, int viewH, int videoW, int videoH) {
+        if (viewW <= 0 || viewH <= 0 || videoW <= 0 || videoH <= 0) return 0.50f;
+        float viewRatio = (float) viewW / viewH;
+        float videoRatio = (float) videoW / videoH;
+        float fitOverFill = (videoRatio < viewRatio) ? (videoRatio / viewRatio) : (viewRatio / videoRatio);
+        return Math.max(0.35f, Math.min(0.85f, fitOverFill / BASE_FILL_BOOST));
+    }
+
+    /** Smooth aspect-preserving zoom from exact Full Fit (minZoom) through 0.90 default to Full Fill (MAX_ZOOM). */
+    public static Matrix computeZoomTransform(int viewW, int viewH, int videoW, int videoH, float userZoom) {
+        Matrix m = new Matrix();
+        float viewRatio = (float) viewW / viewH;
+        float videoRatio = (float) videoW / videoH;
+        float sx = 1f, sy = 1f;
+        if (videoRatio < viewRatio) {
+            sy = viewRatio / videoRatio;
+        } else {
+            sx = videoRatio / viewRatio;
+        }
+        float factor = BASE_FILL_BOOST * userZoom;
+        m.setScale(sx * factor, sy * factor, viewW * 0.5f, viewH * 0.5f);
+        return m;
+    }
+
+    private void updateOverlayVisuals() {
+        main.post(() -> {
+            if (bubbleInner != null) bubbleInner.invalidate();
+            if (miniTimerBtn != null) miniTimerBtn.setText(formatTimerLabel(timerMode));
+            if (miniHintLabel != null) {
+                miniHintLabel.setText(isMirroringActive() ? "" : "AirPlay: A-Camera\n(или жми спуск)");
+            }
+            if (miniCountdownLabel != null) {
+                if (countdownRemaining > 0) {
+                    miniCountdownLabel.setText(String.valueOf(countdownRemaining));
+                    miniCountdownLabel.setVisibility(View.VISIBLE);
+                } else {
+                    miniCountdownLabel.setVisibility(View.GONE);
+                }
+            }
+        });
+    }
+
+    private final class BubbleDrawableView extends View {
+        private final Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint ringPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint iconPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private long flashUntil = 0L;
+
+        BubbleDrawableView(Context c) {
+            super(c);
+            bgPaint.setStyle(Paint.Style.FILL);
+            ringPaint.setStyle(Paint.Style.STROKE);
+            ringPaint.setStrokeWidth(4.5f);
+            iconPaint.setStyle(Paint.Style.FILL);
+            iconPaint.setColor(Color.WHITE);
+            textPaint.setColor(Color.WHITE);
+            textPaint.setTextAlign(Paint.Align.CENTER);
+            textPaint.setFakeBoldText(true);
+            textPaint.setTextSize(30f);
+        }
+
+        void flash() {
+            flashUntil = System.currentTimeMillis() + 260L;
+            invalidate();
+            postDelayed(this::invalidate, 280L);
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            float cx = getWidth() * 0.5f;
+            float cy = getHeight() * 0.5f;
+            float r = Math.min(cx, cy) - 4f;
+            boolean flashing = System.currentTimeMillis() < flashUntil;
+
+            bgPaint.setColor(flashing ? Color.argb(235, 46, 229, 140) : Color.argb(195, 14, 20, 28));
+            canvas.drawCircle(cx, cy, r, bgPaint);
+
+            int ringColor;
+            if (flashing) ringColor = Color.WHITE;
+            else if (countdownRemaining > 0) ringColor = Color.parseColor("#FFB433");
+            else if (isMirroringActive()) ringColor = Color.parseColor("#2EE58C");
+            else if (isBleConnected()) ringColor = Color.parseColor("#56A8FF");
+            else ringColor = Color.parseColor("#8899AA");
+
+            ringPaint.setColor(ringColor);
+            canvas.drawCircle(cx, cy, r - 1f, ringPaint);
+
+            if (countdownRemaining > 0) {
+                Paint.FontMetrics fm = textPaint.getFontMetrics();
+                float ty = cy - (fm.ascent + fm.descent) * 0.5f;
+                canvas.drawText(String.valueOf(countdownRemaining), cx, ty, textPaint);
+            } else {
+                // Crisp minimalist camera shutter icon (body + lens)
+                iconPaint.setColor(flashing ? Color.BLACK : Color.WHITE);
+                canvas.drawRoundRect(cx - 18f, cy - 11f, cx + 18f, cy + 13f, 6f, 6f, iconPaint);
+                canvas.drawRoundRect(cx - 8f, cy - 16f, cx + 8f, cy - 9f, 3f, 3f, iconPaint);
+                bgPaint.setColor(flashing ? Color.parseColor("#2EE58C") : Color.argb(220, 14, 20, 28));
+                canvas.drawCircle(cx, cy + 1f, 7.5f, bgPaint);
+                iconPaint.setColor(ringColor);
+                canvas.drawCircle(cx, cy + 1f, 4f, iconPaint);
+            }
+        }
+    }
+
+    // --- Foreground Notification & Haptics ---
+
+    private void createNotificationChannel() {
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (nm != null) {
+            NotificationChannel ch = new NotificationChannel(
+                    CHANNEL_ID, "A-Camera", NotificationManager.IMPORTANCE_LOW);
+            ch.setShowBadge(false);
+            ch.setSound(null, null);
+            nm.createNotificationChannel(ch);
+        }
+    }
+
+    private void updateForegroundStatus() {
+        String text;
+        if (isMirroringActive()) text = "Превью AirPlay активно";
+        else if (isAirPlayRunning()) text = "Ждёт Повтор экрана → A-Camera";
+        else text = "Только Bluetooth-спуск";
+        enterForeground(text);
+    }
+
+    private void enterForeground(String subtitle) {
+        Intent open = new Intent(this, MainActivity.class);
+        PendingIntent pi = PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_UPDATE_CURRENT);
+        Notification n = new Notification.Builder(this, CHANNEL_ID)
+                .setContentTitle("A-Camera")
+                .setContentText(subtitle)
+                .setSmallIcon(R.mipmap.ic_launcher)
+                .setContentIntent(pi)
+                .setOngoing(true)
+                .build();
+        startForeground(NOTIF_ID, n);
+    }
+
+    private void vibrateTick() {
+        vibrate(22L, 120);
+    }
+
+    private void vibrateCapture() {
+        vibrate(55L, 220);
+    }
+
+    private void vibrateError() {
+        vibrate(120L, 180);
+    }
+
+    private void vibrate(long ms, int amp) {
+        if (vibrator == null) return;
+        try {
+            if (Build.VERSION.SDK_INT >= 26) {
+                vibrator.vibrate(VibrationEffect.createOneShot(ms, amp));
+            } else {
+                vibrator.vibrate(ms);
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private void notifyUi() {
+        main.post(() -> {
+            if (uiListener != null) uiListener.onStateChanged();
+        });
+    }
+
+    @Override
+    public void onDestroy() {
+        main.removeCallbacks(countdownTick);
+        removeMiniOverlay();
+        removeBubble();
+        if (airPlay != null) airPlay.stop();
+        if (bleHid != null) bleHid.stop();
+        if (videoDecoder != null) videoDecoder.release();
+        super.onDestroy();
+    }
+}
