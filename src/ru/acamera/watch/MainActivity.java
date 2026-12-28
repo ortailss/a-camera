@@ -70,10 +70,14 @@ public final class MainActivity extends Activity {
     private TextView menuBtn;
 
     private View settingsDrawer;
+    private TextView settingsHeader;
     private TextView rowOverlay;
     private TextView rowAirPlay;
     private TextView rowRefreshBt;
+    private TextView rowLang;
     private TextView rowUpdate;
+    private TextView rowBack;
+    private TextView rowShutdown;
     private TextView rowInfo;
 
     // Process-scoped executor so an in-progress self-update survives Activity recreation/destroy
@@ -81,7 +85,7 @@ public final class MainActivity extends Activity {
     private static volatile boolean updateBusy = false;
     private static volatile String pendingUpdateUrl = null;
     private static volatile String pendingUpdateTag = null;
-    private static volatile String updateStatusText = "Проверить обновление";
+    private static volatile String updateStatusText = null;
     private String appVersionLabel = "";
 
     private boolean hudHidden = false;
@@ -138,6 +142,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        L10n.init(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         FrameLayout root = new FrameLayout(this);
@@ -294,7 +299,7 @@ public final class MainActivity extends Activity {
         barLp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
         barLp.bottomMargin = 32;
 
-        timerBtn = makeCircleButton("0с", 76, Color.argb(185, 22, 30, 42));
+        timerBtn = makeCircleButton(CameraService.formatTimerLabel(0), 76, Color.argb(185, 22, 30, 42));
         timerBtn.setOnClickListener(v -> {
             if (service != null) service.cycleTimerMode();
         });
@@ -377,19 +382,19 @@ public final class MainActivity extends Activity {
         col.setGravity(Gravity.CENTER_HORIZONTAL);
         col.setPadding(56, 62, 56, 86);
 
-        TextView head = new TextView(this);
-        head.setText("Настройки");
-        head.setTextColor(Color.WHITE);
-        head.setTextSize(16f);
-        head.getPaint().setFakeBoldText(true);
-        head.setPadding(0, 0, 0, 14);
-        col.addView(head);
+        settingsHeader = new TextView(this);
+        settingsHeader.setText(L10n.t("settings_title"));
+        settingsHeader.setTextColor(Color.WHITE);
+        settingsHeader.setTextSize(16f);
+        settingsHeader.getPaint().setFakeBoldText(true);
+        settingsHeader.setPadding(0, 0, 0, 14);
+        col.addView(settingsHeader);
 
         rowOverlay = makeMenuRow(col, "", "#1B2634", v -> {
             if (service != null) {
                 boolean target = !service.isOverlayEnabled();
                 if (!service.setOverlayEnabled(target) && target) {
-                    Toast.makeText(this, "Выдайте право оверлея по ADB", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, L10n.t("toast_overlay_perm"), Toast.LENGTH_SHORT).show();
                 }
             }
         });
@@ -398,18 +403,27 @@ public final class MainActivity extends Activity {
             if (service != null) service.setAirPlayEnabled(!service.isAirPlayEnabled());
         });
 
-        rowRefreshBt = makeMenuRow(col, "Обновить BT-спуск", "#1B2634", v -> {
+        rowRefreshBt = makeMenuRow(col, L10n.t("row_bt_refresh"), "#1B2634", v -> {
             if (service != null) {
                 service.refreshWatchBluetooth();
-                Toast.makeText(this, "Обновляю BT-спуск...", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, L10n.t("toast_bt_refresh"), Toast.LENGTH_SHORT).show();
             }
         });
 
-        rowUpdate = makeMenuRow(col, updateStatusText, "#1B2634", v -> onUpdateRowClicked());
+        rowLang = makeMenuRow(col, L10n.t("row_language", L10n.getCurrentLabel()), "#1B2634", v -> {
+            L10n.cycleLanguage();
+            if (!updateBusy && pendingUpdateUrl == null) {
+                updateStatusText = null;
+            }
+            if (service != null) service.onLanguageChanged();
+            refreshUi();
+        });
 
-        makeMenuRow(col, "← Вернуться к камере", "#1F3B2E", v -> settingsDrawer.setVisibility(View.GONE));
+        rowUpdate = makeMenuRow(col, L10n.t("upd_check"), "#1B2634", v -> onUpdateRowClicked());
 
-        makeMenuRow(col, "Выключить сервис (0% разряда)", "#3D1B22", v -> {
+        rowBack = makeMenuRow(col, L10n.t("row_back"), "#1F3B2E", v -> settingsDrawer.setVisibility(View.GONE));
+
+        rowShutdown = makeMenuRow(col, L10n.t("row_shutdown"), "#3D1B22", v -> {
             if (service != null) {
                 service.shutdownCompletely();
             } else {
@@ -534,13 +548,13 @@ public final class MainActivity extends Activity {
             standbyGroup.setVisibility(View.VISIBLE);
             StringBuilder sb = new StringBuilder();
             if (apRun) {
-                sb.append("Превью: на iPhone открой\n«Повтор экрана» → A-Camera\n");
+                sb.append(L10n.t("standby_airplay"));
             } else {
-                sb.append("Режим без Wi-Fi (экономия)\n");
+                sb.append(L10n.t("standby_no_wifi"));
             }
-            if (bleRefreshing) sb.append("Переподключаю Bluetooth...");
-            else if (bleActive) sb.append("Bluetooth-спуск готов");
-            else sb.append("Если спуск молчит → ☰ Обновить BT");
+            if (bleRefreshing) sb.append(L10n.t("standby_bt_refresh"));
+            else if (bleActive) sb.append(L10n.t("standby_bt_ready"));
+            else sb.append(L10n.t("standby_bt_hint"));
             standbyHint.setText(sb.toString());
         }
 
@@ -559,17 +573,25 @@ public final class MainActivity extends Activity {
         shutterBtn.setActiveTimer(cd > 0 || service.isIntervalRunning());
 
         // Settings rows
-        rowOverlay.setText("Оверлей в тренировке: " + (service.isOverlayEnabled() ? "ВКЛ" : "ВЫКЛ"));
-        rowAirPlay.setText("Превью AirPlay: " + (service.isAirPlayEnabled() ? "ВКЛ" : "ВЫКЛ"));
-        rowRefreshBt.setText(bleRefreshing ? "Обновляю Bluetooth..." : (bleActive ? "BT-спуск: Готов ✓" : "Обновить BT-спуск"));
+        if (settingsHeader != null) settingsHeader.setText(L10n.t("settings_title"));
+        String onOffOv = L10n.t(service.isOverlayEnabled() ? "on" : "off");
+        String onOffAp = L10n.t(service.isAirPlayEnabled() ? "on" : "off");
+        rowOverlay.setText(L10n.t("row_overlay", onOffOv));
+        rowAirPlay.setText(L10n.t("row_airplay", onOffAp));
+        rowRefreshBt.setText(bleRefreshing ? L10n.t("row_bt_refreshing") : (bleActive ? L10n.t("row_bt_ready") : L10n.t("row_bt_refresh")));
+        if (rowLang != null) rowLang.setText(L10n.t("row_language", L10n.getCurrentLabel()));
+        if (rowBack != null) rowBack.setText(L10n.t("row_back"));
+        if (rowShutdown != null) rowShutdown.setText(L10n.t("row_shutdown"));
         if (rowUpdate != null) {
-            rowUpdate.setText(updateStatusText);
+            String updText = updateStatusText != null ? updateStatusText
+                    : (pendingUpdateTag != null ? L10n.t("upd_avail", pendingUpdateTag) : L10n.t("upd_check"));
+            rowUpdate.setText(updText);
             rowUpdate.setBackgroundColor(Color.parseColor(pendingUpdateUrl != null ? "#14422C" : "#1B2634"));
         }
         rowInfo.setText("A-Camera " + appVersionLabel + " • " + (service.getBleDeviceName().isEmpty() ? "BLE" : service.getBleDeviceName())
                 + (mirroring ? (" • " + service.getVideoWidth() + "×" + service.getVideoHeight()
                 + " " + service.getVideoFps() + "fps") : "")
-                + "\nСделано кадров: " + service.getShotCount());
+                + "\n" + L10n.t("shots_count", service.getShotCount()));
     }
 
     @Override
@@ -648,7 +670,7 @@ public final class MainActivity extends Activity {
         updateBusy = true;
         final String urlToInstall = pendingUpdateUrl;
         if (urlToInstall != null) {
-            updateStatusText = "Подготовка...";
+            updateStatusText = L10n.t("upd_prep");
             refreshUi();
             UPDATE_EXEC.execute(() -> {
                 try {
@@ -660,7 +682,7 @@ public final class MainActivity extends Activity {
                 } catch (Throwable t) {
                     String err = t.getMessage() != null ? t.getMessage() : t.getClass().getSimpleName();
                     main.post(() -> {
-                        updateStatusText = "Ошибка: " + err;
+                        updateStatusText = L10n.t("upd_err_prefix", err);
                         refreshUi();
                     });
                 } finally {
@@ -669,7 +691,7 @@ public final class MainActivity extends Activity {
             });
             return;
         }
-        updateStatusText = "Проверяю GitHub...";
+        updateStatusText = L10n.t("upd_checking");
         refreshUi();
         UPDATE_EXEC.execute(() -> {
             try {
@@ -678,15 +700,15 @@ public final class MainActivity extends Activity {
                     if (res.updateAvailable) {
                         pendingUpdateUrl = res.apkUrl;
                         pendingUpdateTag = res.latestTag;
-                        updateStatusText = "Обновить до " + res.latestTag;
+                        updateStatusText = null;
                     } else {
-                        updateStatusText = "Актуально (" + res.currentVersion + ") ✓";
+                        updateStatusText = L10n.t("upd_latest", res.currentVersion);
                     }
                     refreshUi();
                 });
             } catch (Throwable t) {
                 main.post(() -> {
-                    updateStatusText = "Нет сети / ошибка проверки";
+                    updateStatusText = L10n.t("upd_net_err");
                     refreshUi();
                 });
             } finally {
@@ -800,8 +822,8 @@ public final class MainActivity extends Activity {
             float frac = Math.max(0f, Math.min(1f, (userZoom - minZoom) / span));
             canvas.drawArc(oval, -35f, 70f, false, track);
             canvas.drawArc(oval, -35f, 70f * frac, false, fill);
-            String text = frac <= 0.02f ? "Весь экран"
-                    : (frac >= 0.98f ? "Во весь круг" : String.format("%.2f×", userZoom));
+            String text = frac <= 0.02f ? L10n.t("zoom_fit")
+                    : (frac >= 0.98f ? L10n.t("zoom_fill") : String.format(java.util.Locale.US, "%.2f×", userZoom));
             canvas.drawText(text, getWidth() * 0.5f, 108f, label);
         }
     }

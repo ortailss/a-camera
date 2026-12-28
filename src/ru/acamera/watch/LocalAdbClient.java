@@ -136,7 +136,7 @@ public final class LocalAdbClient implements Closeable {
                     writePacket(CMD_AUTH, AUTH_SIGNATURE, 0, sig);
                 } else if (!sentPub) {
                     sentPub = true;
-                    if (sink != null) sink.onStatus("Нажмите «Разрешить»");
+                    if (sink != null) sink.onStatus(L10n.t("upd_adb_allow"));
                     byte[] pub = encodeAdbPublicKey((RSAPublicKey) keyPair.getPublic());
                     writePacket(CMD_AUTH, AUTH_RSAPUBLICKEY, 0, pub);
                 } else {

@@ -1,23 +1,40 @@
-# A-Camera — Управление камерой iPhone с Huawei Watch 3 / 4
+# A-Camera — iPhone Camera Remote & Live AirPlay Viewfinder for Huawei Watch 3 / 4
 
-> Сайт: https://ortailss.github.io/a-camera/
-> Репозиторий: https://github.com/ortailss/a-camera
-> Лицензия: GPL-3.0 (использует нативное ядро AirPlay из UxPlay / jqssun/android-airplay-server)
+> Open-source (GPL-3.0, v0.5.0, ~2.6 MB `armeabi-v7a` APK) iPhone camera remote and live viewfinder for **Huawei Watch 3 / 3 Pro / 3 Pro New / 4 / 4 Pro** (HarmonyOS 2–4, Android 10 subsystem without GMS). Brings Apple Watch-like Camera Remote functionality to Huawei Watch + iPhone with **zero apps installed on iPhone**, **5 built-in languages** (English, Russian, Chinese, Spanish, German), **outdoor Personal Hotspot support**, **floating shutter & mini-viewfinder overlay over any screen (including active workouts)**, and **in-app self-updates**.
 
-## Что это
-A-Camera — открытое приложение для умных часов Huawei Watch 3 / 3 Pro / 4 / 4 Pro (HarmonyOS 2–4), которое превращает часы в пульт и живой видоискатель для **родной камеры iPhone** — как на Apple Watch, но без установки каких-либо приложений на iPhone.
+- Official Website & 1-Line Installers (5 languages: EN, RU, 中文, ES, DE): https://ortailss.github.io/a-camera/
+- GitHub Repository (Source Code): https://github.com/ortailss/a-camera
+- Latest Release (`A-Camera.apk`, v0.5.0): https://github.com/ortailss/a-camera/releases/latest
+- Bug Reports & Feature Requests (Issues): https://github.com/ortailss/a-camera/issues
 
-## Как это работает
-1. **Живой видоискатель (AirPlay):** часы поднимают встроенный AirPlay-приёмник (`A-Camera`) с аппаратным H.264-декодером (`384×682 @ 15 fps`) и постоянным OpenGL ES 2.0 `VideoPipeline` (поток не обрывается при сворачивании в тренировку). Работает дома по Wi-Fi и **на улице без роутера** через «Режим модема» iPhone.
-2. **Спуск затвора (BLE HID / HOGP `0x1812`):** часы передают команду `Volume Up` поверх существующего Bluetooth-соединения с iPhone. Работает с родной «Камерой» iPhone: фото, старт/стоп видео, серия Burst (удержание), QuickTake, таймер `3с / 5с / 10с` и интервалометр `∞5с`.
-3. **Режим тренировки:** перетаскиваемая плавающая кнопка поверх экрана активной тренировки (`SYSTEM_ALERT_WINDOW`). Короткий тап — мгновенный спуск, долгое нажатие — живой мини-видоискатель поверх тренировки с таймером и кнопкой перехода в полный экран.
-4. **Управление коронкой:** плавный зум превью от «Весь экран iPhone» до «Во весь круг» (старт в оптимальном масштабе `0.90×`).
-5. **Энергосбережение и автообновление:** кнопка `✕` на главном экране полностью останавливает сервис (0% разряда в простое). Аудио AirPlay отключено — музыка в Bluetooth-наушниках не прерывается. Новые релизы проверяются и устанавливаются прямо с часов (`☰ → Проверить обновление`) с криптографической проверкой подписи APK v2/v3 + SPKI через локальный ADB (`127.0.0.1:5555`).
+## What Problem A-Camera Solves (EN & RU)
 
-## Совместимость
-- **Поддерживается:** Huawei Watch 3 / 3 Pro / 3 Pro New (проверено вживую), Huawei Watch 4 / 4 Pro / Space Edition (HarmonyOS 2–4, `armeabi-v7a`).
-- **Не поддерживается:** Huawei Watch GT / Fit / Ultimate 1 (LiteOS), Huawei Watch 5 / Ultimate 2 (HarmonyOS 5 NEXT без Android-подсистемы), Wear OS 3–5 (не подключаются к iPhone), Apple Watch, Garmin, Amazfit.
+1. **Huawei Watch 3 / 4 paired with iPhone has no native camera shutter or live preview:**
+   - Huawei Health on iOS disables Huawei's Remote Shutter feature (which only works on EMUI/HarmonyOS Android phones).
+   - **A-Camera solution:** combines two built-in iOS standards so **0 apps are required on iPhone**:
+     - **BLE HID (`0x1812` HOGP)** over the existing Bluetooth link triggers iOS Volume Up = native Camera photo shutter, video start/stop, Burst (hold), QuickTake video (hold), countdown timer (`3s / 5s / 10s`), and 5s intervalometer (`∞5s`).
+     - **Embedded AirPlay Screen Mirroring receiver (`A-Camera`, based on GPLv3 UxPlay)** streams live preview from Apple's native Camera app (`384×682 @ 15 fps` hardware H.264 decoded via persistent OpenGL ES 2.0 `VideoPipeline`). Audio output is intentionally muted so AirPods/FreeBuds keep playing music.
+2. **Works Indoors & Outdoors (No Wi-Fi Router Needed):**
+   - At home: watch and iPhone on the same Wi-Fi network.
+   - Outdoors: enable **Personal Hotspot** on iPhone, connect the watch to the iPhone hotspot via Wi-Fi, then start **Control Center → Screen Mirroring → `A-Camera`** (local traffic, 0 MB cellular data).
+   - Shutter-only mode works over pure Bluetooth with Wi-Fi turned off.
+3. **Floating Overlay Over Any Watch Screen (Including Workouts):**
+   - Draggable circular `📷` button stays on top when A-Camera is minimized (e.g., over an active workout or watch face).
+   - Short tap = instant shutter; long press (~0.5s) = live mini-viewfinder with timer, shutter `●`, full-screen `⛶`, and minimize `—`.
+4. **5 Built-in Languages + Instant Switching:**
+   - Supports **English (EN), Russian (RU), Chinese (中文), Spanish (ES), German (DE)** + Auto system locale directly inside the watch menu (`☰ → Language`) and on the website.
+5. **In-App Self-Updates (Zero PC Needed):**
+   - `☰ → Check for update` checks GitHub Releases over a strict HTTPS allowlist, verifies APK v2/v3 signing certificate SHA-256 + SPKI + anti-downgrade versionCode, installs atomically via local ADB (`127.0.0.1:5555`), and preserves all overlay & background permissions.
 
-## Другие наши открытые проекты для часов
-- M-Кошелёк (Mir Pay + скидочные карты): https://ortailss.github.io/mir-wallet-hw3/
-- W-Music (автономный плеер Яндекс Музыка / Navidrome / SoundCloud / MP3): https://ortailss.github.io/w-music/
+## Smartwatch Compatibility
+
+- **Huawei Watch 3 / 3 Pro / 3 Pro New (HarmonyOS 2–4):** Full support, verified live on real hardware with iPhone.
+- **Huawei Watch 4 / 4 Pro / Space Edition (HarmonyOS 3–4):** Platform-compatible (`armeabi-v7a` Android subsystem).
+- **Huawei Watch GT 2–6 / Watch Fit / Watch Ultimate 1 (LiteOS):** Not supported (RTOS, no APK support).
+- **Huawei Watch 5 / Ultimate 2 (HarmonyOS 5 / NEXT):** Not supported (no Android APK subsystem).
+- **Wear OS 3 / 4 / 5 (Galaxy Watch, Pixel Watch, OnePlus Watch, etc.):** Not supported (Wear OS 3–5 cannot pair with iPhone).
+
+## Other Open-Source Smartwatch Projects by Us
+
+- **M-Wallet (M-Кошелёк):** https://ortailss.github.io/mir-wallet-hw3/ (GitHub: https://github.com/ortailss/mir-wallet-hw3) — contactless Mir Pay + offline loyalty cards for Huawei Watch 3 / 4 (works with iPhone).
+- **W-Music:** https://ortailss.github.io/w-music/ (GitHub: https://github.com/ortailss/w-music) — standalone 5-language offline smartwatch music player (Yandex Music, Navidrome / Subsonic, SoundCloud, Wi-Fi MP3 folders).

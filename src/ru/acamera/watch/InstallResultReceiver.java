@@ -15,6 +15,7 @@ public final class InstallResultReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         if (intent == null) return;
+        L10n.init(context);
         int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
         String msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
 
@@ -25,16 +26,16 @@ public final class InstallResultReceiver extends BroadcastReceiver {
                 try {
                     context.startActivity(confirm);
                 } catch (Throwable t) {
-                    Toast.makeText(context, "Ошибка установщика: " + t.getMessage(), Toast.LENGTH_LONG).show();
+                    Toast.makeText(context, L10n.t("upd_err_prefix", String.valueOf(t.getMessage())), Toast.LENGTH_LONG).show();
                 }
             }
         } else if (status == PackageInstaller.STATUS_SUCCESS) {
-            Toast.makeText(context, "A-Camera обновлён!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(context, L10n.t("upd_done_toast"), Toast.LENGTH_SHORT).show();
         } else if (status == PackageInstaller.STATUS_FAILURE_ABORTED) {
-            Toast.makeText(context, "Обновление отменено", Toast.LENGTH_SHORT).show();
+            Toast.makeText(context, L10n.t("upd_cancel_toast"), Toast.LENGTH_SHORT).show();
         } else {
-            String err = (msg != null && !msg.isEmpty()) ? msg : ("код " + status);
-            Toast.makeText(context, "Ошибка обновления: " + err, Toast.LENGTH_LONG).show();
+            String err = (msg != null && !msg.isEmpty()) ? msg : ("code " + status);
+            Toast.makeText(context, L10n.t("upd_err_prefix", err), Toast.LENGTH_LONG).show();
         }
     }
 

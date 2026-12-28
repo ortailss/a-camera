@@ -1,29 +1,33 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <meta name="referrer" content="no-referrer"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"/>
-<title>A-Camera — управление камерой iPhone с Huawei Watch 3 / 4</title>
+<title>A-Camera — iPhone Camera Remote &amp; Live Viewfinder for Huawei Watch 3 / 4</title>
 <link rel="icon" type="image/png" href="icon.png"/>
 <link rel="apple-touch-icon" href="icon.png"/>
-<meta name="description" content="Живой видоискатель AirPlay и Bluetooth-спуск родной камеры iPhone с Huawei Watch 3, 3 Pro, 4 и 4 Pro. Работает на улице через Режим модема, с плавающей кнопкой поверх тренировки и 0 софта на iPhone."/>
-<meta name="keywords" content="камера iPhone с Huawei Watch 3, управление камерой айфон с часов, Huawei Watch 3 iPhone camera remote, Huawei Watch 4 камера iPhone, AirPlay на часах, видоискатель на часах, A-Camera"/>
+<meta name="description" content="Live AirPlay viewfinder and Bluetooth shutter for the native iPhone Camera from Huawei Watch 3 / 4 (HarmonyOS 2–4). 0 apps on iPhone, works outdoors via Personal Hotspot, 5 languages, floating button over any screen."/>
+<meta name="keywords" content="Huawei Watch 3 iPhone camera remote, Huawei Watch 4 iPhone camera viewfinder, AirPlay smartwatch camera, камера iPhone с Huawei Watch 3, управление камерой айфон с часов, A-Camera"/>
 <link rel="canonical" href="https://ortailss.github.io/a-camera/"/>
 <meta name="robots" content="index,follow,max-image-preview:large"/>
 <meta property="og:type" content="website"/>
-<meta property="og:locale" content="ru_RU"/>
+<meta property="og:locale" content="en_US"/>
+<meta property="og:locale:alternate" content="ru_RU"/>
+<meta property="og:locale:alternate" content="zh_CN"/>
+<meta property="og:locale:alternate" content="es_ES"/>
+<meta property="og:locale:alternate" content="de_DE"/>
 <meta property="og:site_name" content="A-Camera"/>
 <meta property="og:url" content="https://ortailss.github.io/a-camera/"/>
-<meta property="og:title" content="A-Camera — управление камерой iPhone с Huawei Watch 3 / 4"/>
-<meta property="og:description" content="Живой видоискатель родной камеры iPhone, спуск фото/видео, таймер и плавающая кнопка поверх тренировки. 0 приложений на iPhone, работает на улице."/>
+<meta property="og:title" content="A-Camera — iPhone Camera Remote &amp; Live Viewfinder for Huawei Watch 3 / 4"/>
+<meta property="og:description" content="Live AirPlay viewfinder of the native iPhone Camera, Bluetooth photo/video shutter, timer, 5 languages &amp; floating button over any screen. 0 apps on iPhone."/>
 <meta property="og:image" content="https://ortailss.github.io/a-camera/og-preview.png"/>
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
 <meta name="twitter:card" content="summary_large_image"/>
-<meta name="twitter:title" content="A-Camera — камера iPhone прямо на Huawei Watch 3 / 4"/>
-<meta name="twitter:description" content="Как Apple Watch Camera Remote, но на Huawei Watch 3 / 4: живой видоискатель AirPlay + спуск по Bluetooth + оверлей в тренировке."/>
+<meta name="twitter:title" content="A-Camera — Control iPhone Camera from Huawei Watch 3 / 4"/>
+<meta name="twitter:description" content="Like Apple Watch Camera Remote, on Huawei Watch 3 / 4: live AirPlay preview + Bluetooth shutter + floating overlay + 5 languages."/>
 <meta name="twitter:image" content="https://ortailss.github.io/a-camera/og-preview.png"/>
 <script type="application/ld+json">
 {
@@ -34,22 +38,23 @@
       "name": "A-Camera",
       "applicationCategory": "PhotographyApplication",
       "operatingSystem": "HarmonyOS 2, HarmonyOS 3, HarmonyOS 4",
-      "softwareVersion": "0.4.0",
+      "softwareVersion": "0.5.0",
+      "inLanguage": ["en", "ru", "zh", "es", "de"],
       "url": "https://ortailss.github.io/a-camera/",
       "downloadUrl": "https://github.com/ortailss/a-camera/releases/latest",
       "isAccessibleForFree": true,
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "RUB" },
-      "description": "Открытое приложение для Huawei Watch 3 / 4 (HarmonyOS 2–4): живой видоискатель родной камеры iPhone по AirPlay (дома и на улице через Режим модема), Bluetooth HID спуск фото/видео/Burst, таймер, интервалометр, плавающий оверлей поверх экрана активной тренировки и обновление прямо с часов с проверкой подписи."
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "Open-source app for Huawei Watch 3 / 4 (HarmonyOS 2–4): live AirPlay viewfinder for the native iPhone Camera (indoors & outdoors via Personal Hotspot), BLE HID shutter for photo/video/Burst, timer, intervalometer, floating overlay over any screen, 5 built-in languages, and cert-pinned in-app self-updates."
     },
     {
       "@type": "HowTo",
-      "name": "Как управлять камерой iPhone с Huawei Watch 3 / 4",
-      "description": "Пошаговая установка A-Camera на умные часы по Wi-Fi в 1 команду и подключение живого видоискателя родной камеры iPhone.",
+      "name": "How to control iPhone Camera from Huawei Watch 3 / 4",
+      "description": "Step-by-step 1-line Wi-Fi installation of A-Camera and connecting the live viewfinder to the native iPhone Camera.",
       "totalTime": "PT2M",
       "step": [
-        { "@type": "HowToStep", "name": "Включите отладку по Wi-Fi на часах", "text": "Откройте Настройки → Сведения, нажмите 7 раз на номер сборки, затем в меню Для разработчиков включите Отладку по HDC и Отладку по Wi-Fi." },
-        { "@type": "HowToStep", "name": "Запустите установщик в 1 команду", "text": "Выполните одну команду в a-Shell (iPhone), PowerShell (Windows) или Терминале (macOS/Linux) — установщик сам найдёт часы, проверит SHA-256 и подпись APK, поставит A-Camera и выдаст права на оверлей." },
-        { "@type": "HowToStep", "name": "Подключите спуск и живой видоискатель", "text": "Откройте родную Камеру на iPhone и нажмите кнопку спуска на часах. Для живого превью откройте Пункт управления → Повтор экрана → A-Camera (дома по Wi-Fi или на улице через Режим модема)." }
+        { "@type": "HowToStep", "name": "Enable Debug over Wi-Fi on the watch", "text": "Open Settings → About, tap Build number 7 times, then in Developer options enable HDC debugging and Debug over Wi-Fi." },
+        { "@type": "HowToStep", "name": "Run the 1-line installer", "text": "Run one command in a-Shell (iPhone), PowerShell (Windows), or Terminal (macOS/Linux) — the script discovers the watch, verifies SHA-256 and APK signature, installs A-Camera, and grants overlay permissions." },
+        { "@type": "HowToStep", "name": "Connect shutter and live viewfinder", "text": "Open the native iPhone Camera and tap the large white shutter button inside A-Camera on the watch. For live preview, open Control Center → Screen Mirroring → A-Camera (over home Wi-Fi or after connecting the watch to iPhone Personal Hotspot)." }
       ]
     },
     {
@@ -57,23 +62,23 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "Нужно ли ставить какое-то приложение на iPhone?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Нет! На iPhone не требуется ничего устанавливать — A-Camera работает напрямую с родной Камерой iPhone, встроенным Повтором экрана (AirPlay) и стандартным Bluetooth HID." }
+          "name": "Do I need to install any app on my iPhone?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No! Nothing is installed on iPhone — A-Camera works directly with the native iPhone Camera, built-in Screen Mirroring (AirPlay), and standard Bluetooth HID." }
         },
         {
           "@type": "Question",
-          "name": "Работает ли живое превью на улице без Wi-Fi роутера?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Да. Включите Режим модема на iPhone — часы подключатся к нему по Wi-Fi, и Повтор экрана A-Camera заработает локально с нулевым расходом мобильного трафика. А спуск по Bluetooth работает вообще без Wi-Fi." }
+          "name": "Does live preview work outdoors without a Wi-Fi router?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Turn on Personal Hotspot on iPhone, connect your watch to that Wi-Fi hotspot, and start Screen Mirroring → A-Camera (local traffic, 0 MB cellular data). Shutter-only works over pure Bluetooth without Wi-Fi." }
         },
         {
           "@type": "Question",
-          "name": "Можно ли снимать во время активной тренировки на часах?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Да! Поверх экрана тренировки висит компактная перетаскиваемая кнопка камеры: короткий тап — мгновенный спуск, долгий тап — открывает живой мини-видоискатель прямо поверх тренировки, не останавливая запись трека." }
+          "name": "Can I take photos during an active workout on the watch?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes! A draggable floating camera button stays on top of any screen including workouts: short tap for instant shutter, long press to expand a live mini-viewfinder without interrupting your workout." }
         },
         {
           "@type": "Question",
-          "name": "Спуск не срабатывает при самом первом запуске — что делать?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Один раз выключите и снова включите Bluetooth на iPhone, чтобы iOS перечитала обновлённый список Bluetooth HID-служб часов. После этого часы запоминаются и спуск работает сразу." }
+          "name": "Shutter didn't trigger on the very first launch — what should I do?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Toggle Bluetooth OFF and ON once on your iPhone so iOS refreshes the watch's Bluetooth HID service list. After that iOS remembers it automatically." }
         }
       ]
     }
@@ -113,13 +118,20 @@
   .wrap{max-width:1020px;margin:0 auto;padding:24px 18px 72px}
 
   /* Nav */
-  .nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:36px}
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:36px;flex-wrap:wrap}
   .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:var(--text);text-decoration:none}
   .brand-icon{width:34px;height:34px;border-radius:50%;display:block;box-shadow:0 0 18px rgba(46,229,140,.35)}
-  .nav-links{display:flex;gap:16px;align-items:center;font-size:13.5px}
+  .nav-right{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .nav-links{display:flex;gap:14px;align-items:center;font-size:13.5px}
   .nav-links a{color:var(--muted);text-decoration:none;font-weight:600}
   .nav-links a:hover{color:var(--text)}
-  @media(max-width:640px){.nav-links .hide-sm{display:none}}
+  .lang-bar{display:flex;gap:3px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px;flex-shrink:0}
+  .lang-btn{background:transparent;color:var(--muted);border:none;border-radius:7px;padding:4px 7px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .lang-btn.active{background:var(--accent-dim);color:var(--accent)}
+  @media(max-width:720px){
+    .nav-links .hide-sm{display:none}
+    .lang-btn{padding:4px 6px;font-size:11px}
+  }
 
   /* Hero */
   .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:32px;align-items:center;margin-bottom:56px}
@@ -169,7 +181,6 @@
     position:relative;width:100%;height:100%;border-radius:50%;background:#04070c;
     overflow:hidden;user-select:none;
   }
-  /* Viewfinder scene */
   .wf-scene{
     position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
     padding:16px 14px 18px;transition:opacity .2s;
@@ -206,7 +217,6 @@
   .wf-flash.on{opacity:.75}
   .wf-cd{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:56px;font-weight:900;color:var(--warn);text-shadow:0 4px 16px #000;z-index:5}
 
-  /* Workout scene */
   .wo-scene{
     position:absolute;inset:0;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:18px;
   }
@@ -257,11 +267,9 @@
   .card h3{margin:0 0 6px;font-size:16px}
   .card p{margin:0;color:var(--muted);font-size:13.8px}
 
-  /* Detailed mini-watch step cards (M-Кошелёк style) */
+  /* Detailed mini-watch step cards */
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   @media(max-width:720px){.grid2{grid-template-columns:1fr}}
-  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-  @media(max-width:820px){.grid3{grid-template-columns:1fr}}
   .step-card{
     background:linear-gradient(180deg,var(--card),var(--card2));
     border:1px solid var(--line);border-radius:var(--radius);padding:20px;
@@ -321,9 +329,6 @@
     background:#172334;color:var(--text);border:1px solid var(--line2);font-size:13px;font-weight:700;cursor:pointer;
   }
   .copy-btn:hover{border-color:var(--accent);color:var(--accent)}
-  .steps-list{margin:14px 0 0;padding-left:20px;color:var(--muted);font-size:14px}
-  .steps-list li{margin-bottom:8px}
-  .steps-list strong{color:var(--text)}
 
   /* FAQ */
   details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:10px}
@@ -347,75 +352,82 @@
   <nav class="nav">
     <a class="brand" href="#">
       <img class="brand-icon" src="icon.png" alt="A-Camera"/>
-      <span>A-Camera <small style="color:var(--muted);font-weight:600">v0.4</small></span>
+      <span>A-Camera <small style="color:var(--muted);font-weight:600">v0.5</small></span>
     </a>
-    <div class="nav-links">
-      <a href="#features" class="hide-sm">Возможности</a>
-      <a href="#compat">Совместимость</a>
-      <a href="#prep" class="hide-sm">Инструкция</a>
-      <a href="#install">Установка</a>
-      <a href="#faq" class="hide-sm">FAQ</a>
-      <a href="https://github.com/ortailss/a-camera" target="_blank" rel="noopener">GitHub</a>
+    <div class="nav-right">
+      <div class="nav-links">
+        <a href="#features" class="hide-sm" data-i="nav_feat">Features</a>
+        <a href="#compat" data-i="nav_compat">Compatibility</a>
+        <a href="#prep" class="hide-sm" data-i="nav_guide">Guide</a>
+        <a href="#install" data-i="nav_install">Install</a>
+        <a href="#faq" class="hide-sm" data-i="nav_faq">FAQ</a>
+        <a href="https://github.com/ortailss/a-camera" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <div class="lang-bar">
+        <button class="lang-btn" data-lang="ru">RU</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="zh">中文</button>
+        <button class="lang-btn" data-lang="es">ES</button>
+        <button class="lang-btn" data-lang="de">DE</button>
+      </div>
     </div>
   </nav>
 
   <header class="hero">
     <div>
-      <div class="pill"><i></i> Huawei Watch 3 / 4 (HarmonyOS 2–4) • Для iPhone</div>
-      <h1>Управляйте <em>родной камерой</em> iPhone прямо с часов</h1>
-      <p class="lead">Живой видоискатель AirPlay, мгновенный Bluetooth-спуск фото и видео, таймер, интервалометр и <strong>плавающая кнопка прямо поверх экрана тренировки</strong>.</p>
-      <div class="iphone-note">
-        <strong>0 приложений на iPhone:</strong> работает со штатной «Камерой» Apple (0.5x / 1x / 3x, 4K60, HDR, ProRAW) и встроенным «Повтором экрана» — дома по Wi-Fi и <strong>на улице через Режим модема</strong>.
+      <div class="pill"><i></i> <span data-i="hero_pill">Huawei Watch 3 / 4 (HarmonyOS 2–4) • For iPhone • 5 Languages</span></div>
+      <h1 data-ih="hero_h1">Control the <em>native iPhone Camera</em> right from your watch</h1>
+      <p class="lead" data-ih="hero_lead">Live AirPlay viewfinder, instant Bluetooth photo &amp; video shutter, timer, intervalometer, and a <strong>floating button over any watch screen</strong>.</p>
+      <div class="iphone-note" data-ih="hero_note">
+        <strong>0 apps on iPhone:</strong> works with Apple's built-in Camera (0.5x / 1x / 3x, 4K60, HDR, ProRAW) and Screen Mirroring — over home Wi-Fi or <strong>outdoors via Personal Hotspot</strong>.
       </div>
       <div class="cta-row">
-        <a class="btn primary" href="#install">Установить в 1 команду</a>
-        <a class="btn secondary" href="https://github.com/ortailss/a-camera/releases/latest" target="_blank" rel="noopener">Скачать APK (v0.4.0)</a>
+        <a class="btn primary" href="#install" data-i="cta_install">1-Line Install</a>
+        <a class="btn secondary" href="https://github.com/ortailss/a-camera/releases/latest" target="_blank" rel="noopener" data-i="cta_apk">Download APK (v0.5.0)</a>
       </div>
       <div class="trust">
-        <span><b>✓</b>Открытый код (GPLv3)</span>
-        <span><b>✓</b>Проверка SHA-256 и подписи</span>
-        <span><b>✓</b>Без облаков и рекламы</span>
+        <span data-ih="trust1"><b>✓</b>Open-source (GPLv3)</span>
+        <span data-ih="trust2"><b>✓</b>SHA-256 &amp; APK cert verified</span>
+        <span data-ih="trust3"><b>✓</b>Zero cloud, zero ads</span>
       </div>
     </div>
 
     <div class="watch-stage">
       <div class="watch-body">
-        <div class="watch-crown" title="Коронка меняет масштаб превью"></div>
+        <div class="watch-crown"></div>
         <div class="watch-btn-low"></div>
         <div class="watch-screen">
           <div class="wf-flash" id="wfFlash"></div>
 
-          <!-- Viewfinder mode -->
           <div class="wf-scene" id="sceneViewfinder">
             <div class="wf-photo" id="wfPhoto"></div>
             <div class="wf-focus"></div>
             <div class="wf-cd" id="wfCd">3</div>
             <div class="wf-top">
               <div class="wf-pill">● BT · ● LIVE</div>
-              <div class="wf-x" title="Полное выключение сервиса (0% заряда)">✕</div>
+              <div class="wf-x">✕</div>
             </div>
             <div class="wf-bar">
-              <div class="wf-mini" id="simTimer" title="Сменить таймер">0с</div>
-              <div class="wf-shutter" id="simShutter" title="Нажмите для спуска"><span></span></div>
-              <div class="wf-mini" title="Меню">☰</div>
+              <div class="wf-mini" id="simTimer">0s</div>
+              <div class="wf-shutter" id="simShutter"><span></span></div>
+              <div class="wf-mini">☰</div>
             </div>
           </div>
 
-          <!-- Workout overlay mode -->
           <div class="wo-scene" id="sceneWorkout">
             <div class="wo-arc"></div>
-            <div style="font-size:10px;background:#103824;color:#2ee58c;padding:2px 8px;border-radius:99px;font-weight:700">Бег на улице</div>
+            <div style="font-size:10px;background:#103824;color:#2ee58c;padding:2px 8px;border-radius:99px;font-weight:700" data-i="wo_tag">Outdoor Run</div>
             <div class="wo-bpm">134</div>
-            <div class="wo-sub">Пульс (уд./мин)</div>
-            <div style="font-size:13px;font-weight:700;color:#dce8f5">5'12" &nbsp;|&nbsp; 4,20 км</div>
+            <div class="wo-sub" data-i="wo_hr">Heart Rate (bpm)</div>
+            <div style="font-size:13px;font-weight:700;color:#dce8f5" data-i="wo_pace">5'12" &nbsp;|&nbsp; 4.20 km</div>
             <div class="wo-time">00:21:48</div>
-            <div class="wo-bubble" id="woBubble" title="Тап — спуск, клик сюда — мини-видоискатель">📷</div>
+            <div class="wo-bubble" id="woBubble">📷</div>
             <div class="wo-mini-card" id="woMini">
               <div class="wo-mini-vid">
                 <div class="wf-focus" style="width:36px;height:36px"></div>
               </div>
               <div class="wo-mini-bar">
-                <div class="wo-mini-btn" id="woMiniTimer">0с</div>
+                <div class="wo-mini-btn" id="woMiniTimer">0s</div>
                 <div class="wo-mini-btn go" id="woMiniSnap">●</div>
                 <div class="wo-mini-btn" id="woMiniFull">⛶</div>
                 <div class="wo-mini-btn" id="woMiniClose">—</div>
@@ -426,11 +438,11 @@
       </div>
 
       <div class="mode-tabs">
-        <button class="mode-tab active" data-mode="vf">📷 Видоискатель</button>
-        <button class="mode-tab" data-mode="wo">🏃 В тренировке</button>
+        <button class="mode-tab active" data-mode="vf" data-i="tab_vf">📷 Viewfinder</button>
+        <button class="mode-tab" data-mode="wo" data-i="tab_wo">🏃 Floating Overlay</button>
       </div>
       <div class="zoom-row" id="zoomRow">
-        <span>Коронка:</span>
+        <span data-i="crown_lbl">Crown:</span>
         <input type="range" id="simZoom" min="55" max="125" value="90"/>
         <span id="simZoomVal">0.90×</span>
       </div>
@@ -438,249 +450,584 @@
   </header>
 
   <section id="features">
-    <h2>Почему A-Camera удобнее обычных пультов</h2>
-    <p class="sub">Сделано для реальных съёмок в зале, на пробежке и в поездках — без лишних экранов и тормозов.</p>
+    <h2 data-i="feat_h2">Why A-Camera beats generic remotes</h2>
+    <p class="sub" data-i="feat_sub">Built for real shoots at the gym, outdoors, and on trips — zero clutter, zero iPhone companion apps.</p>
     <div class="grid">
       <div class="card">
         <span class="card-ico">🎥</span>
-        <h3>100% родная «Камера» iPhone</h3>
-        <p>Никаких сторонних камер с обрезанным качеством: снимаете в родном приложении Apple (ширик, телевик, HDR, ProRAW, 4K60) — фото и видео сразу в «Фото».</p>
+        <h3 data-i="f1_t">100% Native iPhone Camera</h3>
+        <p data-i="f1_p">No crippled third-party camera apps: shoot with Apple's native Camera (Ultra-Wide, Telephoto, HDR, ProRAW, 4K60) straight to Photos.</p>
       </div>
       <div class="card">
         <span class="card-ico">🏃</span>
-        <h3>Плавающая кнопка в тренировке</h3>
-        <p>Перетаскиваемая кнопка 📷 висит прямо поверх экрана бега/ходьбы. Короткий тап — мгновенный спуск, долгий тап — живой мини-видоискатель поверх тренировки.</p>
+        <h3 data-i="f2_t">Floating Button Over Any Screen</h3>
+        <p data-i="f2_p">Draggable 📷 button floats over workouts, watch faces, or other apps. Short tap = instant shutter, long press = live mini-viewfinder.</p>
       </div>
       <div class="card">
         <span class="card-ico">🌳</span>
-        <h3>На улице без Wi-Fi роутера</h3>
-        <p>Включите Режим модема на iPhone и подключите часы к точке доступа по Wi-Fi — превью AirPlay пойдёт локально с 0 МБ сотового трафика. Без превью спуск работает по чистому Bluetooth.</p>
+        <h3 data-i="f3_t">Outdoors Without a Wi-Fi Router</h3>
+        <p data-i="f3_p">Turn on Personal Hotspot on iPhone and connect your watch to it via Wi-Fi — AirPlay streams locally with 0 MB cellular data. Shutter-only uses pure Bluetooth.</p>
       </div>
       <div class="card">
         <span class="card-ico">🎛️</span>
-        <h3>Коронка = плавный масштаб</h3>
-        <p>Стартует в идеальном масштабе 0.90×. Крутите коронку от «Весь экран iPhone» (видны режимы и линзы) до «Во весь круг» без чёрных полос.</p>
+        <h3 data-i="f4_t">Rotary Crown = Smooth Zoom</h3>
+        <p data-i="f4_p">Starts at the sweet spot 0.90×. Turn the watch crown smoothly from Full Screen (see all lenses &amp; modes) to Fill Circle with zero black bars.</p>
       </div>
       <div class="card">
         <span class="card-ico">⏱️</span>
-        <h3>Таймер, серия и интервалометр</h3>
-        <p>Задержка 3с / 5с / 10с с вибрацией, бесконечная съёмка каждые 5с (∞5с), удержание спуска для серии Burst в фото и QuickTake-записи в видео.</p>
+        <h3 data-i="f5_t">Timer, Burst &amp; Intervalometer</h3>
+        <p data-i="f5_p">3s / 5s / 10s countdown with haptic ticks, endless 5s intervalometer (∞5s), and press-and-hold shutter for Burst photos or QuickTake video.</p>
       </div>
       <div class="card">
-        <span class="card-ico">🔋</span>
-        <h3>Бережёт заряд и наушники</h3>
-        <p>Оптимизированный поток 384×682 @ 15 fps, отключение звука AirPlay (музыка в наушниках играет дальше) и кнопка ✕ на главном экране для полного выхода (0% в простое).</p>
+        <span class="card-ico">🌐</span>
+        <h3 data-i="f6_t">5 Languages &amp; Battery Friendly</h3>
+        <p data-i="f6_p">Instant language switch (EN/RU/中文/ES/DE), muted AirPlay audio so earbuds keep playing music, and top ✕ button for clean 0% idle drain.</p>
       </div>
     </div>
   </section>
 
   <section id="compat">
-    <h2>Подойдут ли ваши часы?</h2>
-    <p class="sub">Выберите модель часов — сразу покажем статус совместимости и способ установки.</p>
+    <h2 data-i="compat_h2">Is your watch supported?</h2>
+    <p class="sub" data-i="compat_sub">Pick your smartwatch model to see compatibility status right away.</p>
     <div class="compat-box">
       <div class="chip-row" id="compatChips">
         <button class="chip active" data-id="hw3">Huawei Watch 3 / 3 Pro / 3 Pro New</button>
         <button class="chip" data-id="hw4">Huawei Watch 4 / 4 Pro / Space Edition</button>
         <button class="chip" data-id="gt">Huawei Watch GT / Fit / Ultimate 1</button>
         <button class="chip" data-id="hw5">Huawei Watch 5 / Ultimate 2</button>
-        <button class="chip" data-id="wear">Wear OS (Galaxy Watch, Pixel, OnePlus и др.)</button>
+        <button class="chip" data-id="wear" data-i="chip_wear">Wear OS (Galaxy Watch, Pixel, OnePlus...)</button>
         <button class="chip" data-id="other">Apple Watch / Garmin / Amazfit</button>
       </div>
-      <div class="compat-res ok" id="compatResult">
-        <strong>✓ Полная поддержка (проверено вживую)!</strong> Huawei Watch 3 / 3 Pro / 3 Pro New (HarmonyOS 2–4) работают идеально: установка в 1 команду прямо с iPhone или ПК, живой видоискатель AirPlay, BLE-спуск и плавающая кнопка поверх тренировок.
-      </div>
+      <div class="compat-res ok" id="compatResult"></div>
     </div>
   </section>
 
   <section id="prep">
-    <h2>Шаг 1. Подготовьте часы (30 секунд)</h2>
-    <p class="sub">На макетах подсвечены точные пункты на Huawei Watch 3 / 4 — достаточно сделать один раз перед установкой.</p>
+    <h2 data-i="prep_h2">Step 1. Prepare your watch (30 seconds)</h2>
+    <p class="sub" data-i="prep_sub">Exact Huawei Watch 3 / 4 menus are highlighted below — you only need to do this once before installing.</p>
     <div class="grid2">
       <div class="step-card">
-        <div class="step-num">1 · Подключите Wi-Fi на часах</div>
+        <div class="step-num" data-i="p1_num">1 · Connect Watch to Wi-Fi</div>
         <div class="mini-watch">
-          <div class="mw-title">Настройки → Wi-Fi</div>
+          <div class="mw-title" data-i="p1_mw0">Settings → Wi-Fi</div>
           <div class="mw-row hl"><span>Wi-Fi</span><span class="mw-toggle"></span></div>
-          <div class="mw-row hl"><span>Ваш Wi-Fi</span><span class="mw-badge">✓</span></div>
-          <div class="mw-row"><span>Или модем iPhone</span><span>📶</span></div>
+          <div class="mw-row hl"><span data-i="p1_mw1">Your Wi-Fi</span><span class="mw-badge">✓</span></div>
+          <div class="mw-row"><span data-i="p1_mw2">Or iPhone Hotspot</span><span>📶</span></div>
         </div>
-        <h3>Общая сеть Wi-Fi</h3>
-        <p>Подключите часы к той же Wi-Fi сети, где ваш iPhone или ПК. Если ставите с iPhone вне дома — включите на iPhone <strong>Режим модема</strong> и подключите часы к нему.</p>
+        <h3 data-i="p1_t">Same Wi-Fi Network</h3>
+        <p data-ih="p1_p">Connect your watch to the same Wi-Fi network as your iPhone or PC. Installing away from home? Enable <strong>Personal Hotspot</strong> on iPhone and connect the watch to it.</p>
       </div>
 
       <div class="step-card">
-        <div class="step-num">2 · Режим разработчика</div>
+        <div class="step-num" data-i="p2_num">2 · Developer Options</div>
         <div class="mini-watch">
-          <div class="mw-title">Настройки → Сведения</div>
-          <div class="mw-row"><span>Модель</span><span>WATCH 3/4</span></div>
-          <div class="mw-row hl"><span>Версия ПО</span><span class="mw-badge">7× тап</span></div>
-          <div class="mw-row"><span>Серийный №</span><span>•••</span></div>
+          <div class="mw-title" data-i="p2_mw0">Settings → About</div>
+          <div class="mw-row"><span data-i="p2_mw1">Model</span><span>WATCH 3/4</span></div>
+          <div class="mw-row hl"><span data-i="p2_mw2">Build number</span><span class="mw-badge" data-i="p2_mw3">7× tap</span></div>
+          <div class="mw-row"><span data-i="p2_mw4">Serial</span><span>•••</span></div>
         </div>
-        <h3>Нажмите 7 раз по «Версия ПО»</h3>
-        <p>Откройте <strong>Настройки → Сведения</strong> и нажмите 7 раз подряд по пункту «Версия ПО / Номер сборки», пока не появится сообщение «Вы стали разработчиком».</p>
+        <h3 data-i="p2_t">Tap Build Number 7 Times</h3>
+        <p data-ih="p2_p">Open <strong>Settings → About</strong> and tap <strong>Build number / Software version</strong> 7 times in a row until "You are now a developer" appears.</p>
       </div>
 
       <div class="step-card">
-        <div class="step-num">3 · Отладка по Wi-Fi</div>
+        <div class="step-num" data-i="p3_num">3 · Debug Over Wi-Fi</div>
         <div class="mini-watch">
-          <div class="mw-title">Для разработчиков</div>
-          <div class="mw-row hl"><span>Отладка по HDC</span><span class="mw-toggle"></span></div>
-          <div class="mw-row hl"><span>Отладка по Wi-Fi</span><span class="mw-toggle"></span></div>
+          <div class="mw-title" data-i="p3_mw0">Developer options</div>
+          <div class="mw-row hl"><span data-i="p3_mw1">HDC debugging</span><span class="mw-toggle"></span></div>
+          <div class="mw-row hl"><span data-i="p3_mw2">Debug over Wi-Fi</span><span class="mw-toggle"></span></div>
           <div class="mw-ip">192.168.1.42:5555</div>
         </div>
-        <h3>Включите HDC и Отладку по Wi-Fi</h3>
-        <p>Вернитесь в <strong>Настройки → Для разработчиков</strong> и включите оба тумблера. Ниже появится локальный IP-адрес часов — запоминать его не обязательно, установщик найдёт часы сам.</p>
+        <h3 data-i="p3_t">Enable HDC &amp; Wi-Fi Debugging</h3>
+        <p data-ih="p3_p">Go back to <strong>Settings → Developer options</strong> and turn both toggles ON. Your watch IP appears below — no need to type it, the installer auto-discovers your watch.</p>
       </div>
 
       <div class="step-card">
-        <div class="step-num">4 · Разрешите подключение</div>
+        <div class="step-num" data-i="p4_num">4 · Allow Debugging</div>
         <div class="mini-watch">
-          <div class="mw-title">Разрешить отладку?</div>
-          <div class="mw-row hl"><span>Всегда разрешать</span><span class="mw-badge">✓</span></div>
-          <div class="mw-row hl" style="justify-content:center"><span>ОК</span></div>
+          <div class="mw-title" data-i="p4_mw0">Allow debugging?</div>
+          <div class="mw-row hl"><span data-i="p4_mw1">Always allow</span><span class="mw-badge">✓</span></div>
+          <div class="mw-row hl" style="justify-content:center"><span>OK</span></div>
         </div>
-        <h3>Подтвердите запрос на экране</h3>
-        <p>Держите экран часов включённым во время установки. Когда появится окно отладки — поставьте <strong>«Всегда разрешать» → ОК</strong>. После установки отладку по Wi-Fi можно выключить ради батареи — а когда захотите обновиться прямо с часов, просто включите её на 1 минуту.</p>
+        <h3 data-i="p4_t">Accept Prompt on Watch</h3>
+        <p data-ih="p4_p">Keep the watch screen awake during installation. When prompted, check <strong>"Always allow" → OK</strong>. Afterwards you can turn off Wi-Fi Debugging to save battery — just toggle it on for 1 minute whenever you update from the watch.</p>
       </div>
     </div>
   </section>
 
   <section id="install">
-    <h2>Шаг 2. Установка в 1 команду (без Bugjaeger)</h2>
-    <p class="sub">Выберите устройство — скрипт сам найдёт часы в Wi-Fi, проверит SHA-256 и подпись APK v2/v3, установит A-Camera и выдаст права на оверлей и автообновления.</p>
+    <h2 data-i="inst_h2">Step 2. 1-Line Install (No Bugjaeger Needed)</h2>
+    <p class="sub" data-i="inst_sub">Pick your device — the script auto-discovers your watch over Wi-Fi, verifies SHA-256 &amp; APK v2/v3 signing cert, installs A-Camera, and grants overlay &amp; self-update permissions.</p>
 
     <div class="install-box">
       <div class="os-tabs" id="osTabs">
-        <button class="os-tab active" data-os="iphone">iPhone (без ПК)</button>
+        <button class="os-tab active" data-os="iphone" data-i="os_iphone">iPhone (No PC)</button>
         <button class="os-tab" data-os="win">Windows</button>
         <button class="os-tab" data-os="mac">macOS / Linux</button>
       </div>
 
       <div class="os-panel active" id="panel-iphone">
-        <p style="margin:0 0 8px;color:var(--muted);font-size:14px">Поставьте бесплатный <a href="https://apps.apple.com/app/a-shell-mini/id1543537943" target="_blank" rel="noopener"><strong>a-Shell mini</strong></a> из App Store, выключите VPN (и проверьте, что в <em>Настройках iPhone → a-Shell mini</em> разрешена <strong>Локальная сеть</strong>), вставьте команду и нажмите Enter:</p>
-        <div class="code-wrap" id="cmd-iphone">python3 -c "import hashlib,urllib.request;d=urllib.request.urlopen('https://github.com/ortailss/a-camera/releases/download/v0.4.0/iphone-install.py').read();assert hashlib.sha256(d).hexdigest()=='c0e9c3aa12061727b5ea018f91cc3587f6c92dbfc29bc219416c8644b0b9982a','SHA-256 mismatch';exec(d.decode())"</div>
-        <button class="copy-btn" data-copy="cmd-iphone">📋 Скопировать команду</button>
+        <p style="margin:0 0 8px;color:var(--muted);font-size:14px" data-ih="inst_iphone">Install free <a href="https://apps.apple.com/app/a-shell-mini/id1543537943" target="_blank" rel="noopener"><strong>a-Shell mini</strong></a> from the App Store, disable VPN (and allow <strong>Local Network</strong> in iPhone Settings → a-Shell mini), paste this line, and hit Enter:</p>
+        <div class="code-wrap" id="cmd-iphone">python3 -c "import hashlib,urllib.request;d=urllib.request.urlopen('https://github.com/ortailss/a-camera/releases/download/v0.5.0/iphone-install.py').read();assert hashlib.sha256(d).hexdigest()=='4b793464446500169ad22d4bcabdf06a4811b6912be0143438e8b8b7f204624d','SHA-256 mismatch';exec(d.decode())"</div>
+        <button class="copy-btn" data-copy="cmd-iphone" data-i="copy_btn">📋 Copy command</button>
       </div>
 
       <div class="os-panel" id="panel-win">
-        <p style="margin:0 0 8px;color:var(--muted);font-size:14px">Откройте <strong>PowerShell</strong> (Win + X → Терминал / PowerShell) и вставьте 1 строку (ничего доустанавливать не нужно):</p>
-        <div class="code-wrap" id="cmd-win">[Net.ServicePointManager]::SecurityProtocol=3072;$b=(New-Object Net.WebClient).DownloadData('https://github.com/ortailss/a-camera/releases/download/v0.4.0/install.ps1');if(([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))-replace'-').ToLower()-ne'2df2b07d13b600f9d14e4646c1dc6f4d284a1f9a7a421ef4b785560510d70fba'){throw 'SHA-256 mismatch'};iex([Text.Encoding]::UTF8.GetString($b))</div>
-        <button class="copy-btn" data-copy="cmd-win">📋 Скопировать команду</button>
+        <p style="margin:0 0 8px;color:var(--muted);font-size:14px" data-ih="inst_win">Open <strong>PowerShell</strong> (Win + X → Terminal / PowerShell) and paste 1 line (zero pre-installed tools required):</p>
+        <div class="code-wrap" id="cmd-win">[Net.ServicePointManager]::SecurityProtocol=3072;$b=(New-Object Net.WebClient).DownloadData('https://github.com/ortailss/a-camera/releases/download/v0.5.0/install.ps1');if(([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))-replace'-').ToLower()-ne'b41ea0e16c91efc819e0a84a9809fde99ea851acca4931ea13f5486bab4d0a29'){throw 'SHA-256 mismatch'};iex([Text.Encoding]::UTF8.GetString($b))</div>
+        <button class="copy-btn" data-copy="cmd-win" data-i="copy_btn">📋 Copy command</button>
       </div>
 
       <div class="os-panel" id="panel-mac">
-        <p style="margin:0 0 8px;color:var(--muted);font-size:14px">Откройте <strong>Терминал</strong> на macOS или Linux и вставьте команду:</p>
-        <div class="code-wrap" id="cmd-mac">f=$(mktemp) &amp;&amp; curl -fsSL https://github.com/ortailss/a-camera/releases/download/v0.4.0/install.sh -o "$f" &amp;&amp; [ "$( (sha256sum "$f" 2&gt;/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "af4ddca8aeb9c22da9bc56d9df23ec6803a691482b404af90a28413be447aaee" ] &amp;&amp; sh "$f" &lt; /dev/tty; rm -f "$f"</div>
-        <button class="copy-btn" data-copy="cmd-mac">📋 Скопировать команду</button>
+        <p style="margin:0 0 8px;color:var(--muted);font-size:14px" data-ih="inst_mac">Open <strong>Terminal</strong> on macOS or Linux and paste 1 line:</p>
+        <div class="code-wrap" id="cmd-mac">f=$(mktemp) &amp;&amp; curl -fsSL https://github.com/ortailss/a-camera/releases/download/v0.5.0/install.sh -o "$f" &amp;&amp; [ "$( (sha256sum "$f" 2&gt;/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "fcb1e2ddf789562db9fece7d321837eb0b49f30c7f3abc4d2f962dfeb0981c9e" ] &amp;&amp; sh "$f" &lt; /dev/tty; rm -f "$f"</div>
+        <button class="copy-btn" data-copy="cmd-mac" data-i="copy_btn">📋 Copy command</button>
       </div>
     </div>
   </section>
 
   <section id="usage">
-    <h2>Шаг 3. Первая съёмка, режим поверх экрана и обновления</h2>
-    <p class="sub">После установки A-Camera запустится сама. Дальше всё занимает 3 секунды — дома, на улице и поверх любых экранов часов.</p>
+    <h2 data-i="use_h2">Step 3. First Shot, Floating Overlay &amp; Updates</h2>
+    <p class="sub" data-i="use_sub">A-Camera launches automatically right after install. Taking photos takes 3 seconds — indoors, outdoors, or over any screen.</p>
     <div class="grid2">
       <div class="step-card">
-        <div class="step-num">1 · Спуск по Bluetooth</div>
+        <div class="step-num" data-i="u1_num">1 · Bluetooth Shutter</div>
         <div class="mini-watch">
-          <div class="mw-title">iPhone → Камера</div>
-          <div class="mw-row hl"><span>● BT · Готов</span><span class="mw-badge">HID</span></div>
-          <div class="mw-row"><span>Тап</span><span>Фото / Видео</span></div>
-          <div class="mw-row"><span>Удержание</span><span>Burst / QuickTake</span></div>
+          <div class="mw-title" data-i="u1_mw0">iPhone → Camera</div>
+          <div class="mw-row hl"><span data-i="u1_mw1">● BT · Ready</span><span class="mw-badge">HID</span></div>
+          <div class="mw-row"><span data-i="u1_mw2">Tap</span><span data-i="u1_mw3">Photo / Video</span></div>
+          <div class="mw-row"><span data-i="u1_mw4">Hold</span><span>Burst / QuickTake</span></div>
         </div>
-        <h3>Родная Камера iPhone</h3>
-        <p>Откройте «Камеру» на iPhone и нажмите большую белую кнопку спуска в приложении <strong>A-Camera</strong> на часах. <strong>Если в самый первый раз затвор не сработал</strong> — 1 раз выключите и включите Bluetooth на iPhone, чтобы iOS запомнила HID-службу часов.</p>
+        <h3 data-i="u1_t">Native iPhone Camera</h3>
+        <p data-ih="u1_p">Open the <strong>Camera</strong> app on iPhone and tap the large white shutter button inside the <strong>A-Camera</strong> app on your watch. <strong>If the shutter didn't fire the very first time</strong> — toggle Bluetooth OFF and ON once on iPhone so iOS caches the watch's HID service.</p>
       </div>
 
       <div class="step-card">
-        <div class="step-num">2 · Живое превью (дом и улица)</div>
+        <div class="step-num" data-i="u2_num">2 · Live Preview (Indoors &amp; Outdoors)</div>
         <div class="mini-watch">
-          <div class="mw-title">Пункт управления iPhone</div>
-          <div class="mw-row hl"><span>Повтор экрана</span><span class="mw-badge">AirPlay</span></div>
+          <div class="mw-title" data-i="u2_mw0">iPhone Control Center</div>
+          <div class="mw-row hl"><span data-i="u2_mw1">Screen Mirroring</span><span class="mw-badge">AirPlay</span></div>
           <div class="mw-row hl"><span>A-Camera</span><span>✓</span></div>
-          <div class="mw-row"><span>Коронка</span><span>0.90× зум</span></div>
+          <div class="mw-row"><span data-i="u2_mw2">Crown</span><span data-i="u2_mw3">0.90× zoom</span></div>
         </div>
-        <h3>Повтор экрана → A-Camera</h3>
-        <p>Смахните Пункт управления на iPhone → <strong>Повтор экрана → A-Camera</strong>. На улице без роутера включите <strong>Режим модема</strong> на iPhone, <strong>подключите часы по Wi-Fi к этой точке доступа</strong> и затем включите Повтор экрана (трафик идёт локально, 0 МБ мобильных данных).</p>
+        <h3 data-i="u2_t">Screen Mirroring → A-Camera</h3>
+        <p data-ih="u2_p">Swipe iPhone Control Center → <strong>Screen Mirroring → A-Camera</strong>. Outdoors without a router: turn on <strong>Personal Hotspot</strong> on iPhone, <strong>connect your watch to that Wi-Fi hotspot</strong>, and then start Screen Mirroring (local stream, 0 MB cellular data).</p>
       </div>
 
       <div class="step-card">
-        <div class="step-num">3 · Режим поверх экрана</div>
+        <div class="step-num" data-i="u3_num">3 · Floating Overlay Mode</div>
         <div class="mini-watch">
-          <div class="mw-title">Поверх любого экрана</div>
-          <div class="mw-row hl"><span>Плавающая 📷</span><span class="mw-badge">Тап</span></div>
-          <div class="mw-row hl"><span>Мини-превью</span><span class="mw-badge">Удерж.</span></div>
-          <div class="mw-row"><span>Перетащить</span><span>По краю</span></div>
+          <div class="mw-title" data-i="u3_mw0">Over Any Screen</div>
+          <div class="mw-row hl"><span data-i="u3_mw1">Floating 📷</span><span class="mw-badge" data-i="u3_mw2">Tap</span></div>
+          <div class="mw-row hl"><span data-i="u3_mw3">Mini Preview</span><span class="mw-badge" data-i="u3_mw4">Hold</span></div>
+          <div class="mw-row"><span data-i="u3_mw5">Drag</span><span data-i="u3_mw6">Along edge</span></div>
         </div>
-        <h3>Плавающая кнопка поверх экрана</h3>
-        <p>Когда A-Camera свёрнута (например, поверх тренировки или циферблата), на экране остаётся перетаскиваемая кнопка <strong>📷</strong>. <strong>Короткий тап</strong> — мгновенный спуск фото/видео, <strong>долгий тап (~0.5с)</strong> — разворачивает живой мини-видоискатель с таймером и кнопкой полного экрана.</p>
+        <h3 data-i="u3_t">Floating Button Over Any Screen</h3>
+        <p data-ih="u3_p">When A-Camera is minimized (over a workout, watch face, or any app), a draggable <strong>📷</strong> button stays on screen. <strong>Short tap</strong> = instant photo/video shutter, <strong>long press (~0.5s)</strong> = expands a live mini-viewfinder with timer and full-screen button.</p>
       </div>
 
       <div class="step-card">
-        <div class="step-num">4 · Обновления и быстрый выход</div>
+        <div class="step-num" data-i="u4_num">4 · Self-Updates &amp; Clean Exit</div>
         <div class="mini-watch">
-          <div class="mw-title">A-Camera → ☰ Меню</div>
-          <div class="mw-row hl"><span>Обновить до v0.4</span><span class="mw-badge">v2/v3</span></div>
-          <div class="mw-row"><span>Подпись APK</span><span class="mw-badge">OK</span></div>
-          <div class="mw-row"><span>Выход сверху</span><span style="color:#ff7a85;font-weight:800">✕ 0%</span></div>
+          <div class="mw-title" data-i="u4_mw0">A-Camera → ☰ Menu</div>
+          <div class="mw-row hl"><span data-i="u4_mw1">Update v0.5</span><span class="mw-badge">v2/v3</span></div>
+          <div class="mw-row"><span data-i="u4_mw2">APK Signature</span><span class="mw-badge">OK</span></div>
+          <div class="mw-row"><span data-i="u4_mw3">Top exit</span><span style="color:#ff7a85;font-weight:800">✕ 0%</span></div>
         </div>
-        <h3>Обновления прямо с часов</h3>
-        <p>Новые версии проверяются и ставятся без ПК и iPhone через <strong>☰ → Проверить обновление</strong> (с проверкой подписи APK; если выключали отладку по Wi-Fi, включите её на 1 минуту). По окончании съёмки нажмите <strong>✕</strong> сверху — приложение полностью остановится с 0% расхода заряда.</p>
+        <h3 data-i="u4_t">Updates Straight From the Watch</h3>
+        <p data-ih="u4_p">Check and install new versions without a PC or iPhone via <strong>☰ → Check for update</strong> (APK signature verified; if you disabled Wi-Fi Debugging, enable it for 1 minute first). When done shooting, tap <strong>✕</strong> at the top for 0% idle battery drain.</p>
       </div>
     </div>
   </section>
 
   <section id="faq">
-    <h2>Частые вопросы</h2>
+    <h2 data-i="faq_h2">Frequently Asked Questions</h2>
     <details>
-      <summary>Почему на iPhone ничего не нужно устанавливать?</summary>
-      <p>A-Camera использует два встроенных стандарта iOS: <strong>AirPlay (Повтор экрана)</strong> для передачи картинки и <strong>BLE HID (Volume Up)</strong> для спуска родной Камеры iPhone. Всё работает штатно, без джейлбрейка и сторонних приложений.</p>
+      <summary data-i="q1">Why don't I need to install any app on iPhone?</summary>
+      <p data-ih="a1">A-Camera uses two built-in iOS standards: <strong>AirPlay (Screen Mirroring)</strong> for live video and <strong>BLE HID (Volume Up)</strong> to trigger the native iPhone Camera. Everything works natively with zero jailbreak and zero companion apps.</p>
     </details>
     <details>
-      <summary>Спуск не щёлкает в самый первый раз — что сделать?</summary>
-      <p>iOS кэширует список Bluetooth-служб часов при подключении. Просто выключите и снова включите Bluetooth на iPhone ровно один раз — iOS подхватит HID-службу A-Camera и запомнит её. В дальнейшем переподключать ничего не понадобится.</p>
+      <summary data-i="q2">The shutter didn't click on the very first try — what should I do?</summary>
+      <p data-ih="a2">iOS caches a watch's Bluetooth service list upon pairing. Simply turn Bluetooth OFF and ON once on your iPhone — iOS discovers A-Camera's HID service and remembers it from then on.</p>
     </details>
     <details>
-      <summary>Как снимать на улице, где нет Wi-Fi роутера?</summary>
-      <p>Для живого превью включите <strong>Режим модема</strong> на iPhone и подключите часы по Wi-Fi к точке доступа iPhone (в дальнейшем часы будут подключаться к ней автоматически; трафик идёт локально, сотовые мегабайты не расходуются). Если превью не нужно — кнопка спуска и плавающий оверлей работают по чистому Bluetooth вообще без Wi-Fi.</p>
+      <summary data-i="q3">How do I shoot outdoors with no Wi-Fi router?</summary>
+      <p data-ih="a3">For live preview, enable <strong>Personal Hotspot</strong> on iPhone and connect your watch to that hotspot via Wi-Fi (after the first time, the watch reconnects automatically; traffic stays local with 0 MB mobile data used). If you don't need preview, the shutter and floating button work over pure Bluetooth with Wi-Fi off.</p>
     </details>
     <details>
-      <summary>Как пользоваться плавающей кнопкой во время тренировки?</summary>
-      <p>Оверлей включён по умолчанию. Когда вы сворачиваете A-Camera и открываете тренировку, с краю экрана появляется круглая кнопка <strong>📷</strong> (её можно перетащить в любое место). <strong>Короткий тап</strong> — мгновенный спуск; <strong>долгий тап (~0.5с)</strong> — открывает живой мини-видоискатель с таймером прямо поверх тренировки.</p>
+      <summary data-i="q4">How does the floating button work over workouts or other screens?</summary>
+      <p data-ih="a4">Floating overlay is enabled by default. Minimize A-Camera (for example into an active workout) and a draggable <strong>📷</strong> button stays on screen. <strong>Short tap</strong> snaps immediately; <strong>long press (~0.5s)</strong> opens a live mini-viewfinder with timer right over your current screen.</p>
     </details>
     <details>
-      <summary>Сильно ли A-Camera сажает батарею часов?</summary>
-      <p>Во время активного AirPlay-видеопотока работает Wi-Fi и аппаратный декодер (поток оптимизирован до 384×682 @ 15 fps). Когда закончили снимать — просто нажмите красный крестик <strong>✕</strong> сверху на главном экране: сервис, AirPlay, BLE и оверлей полностью остановятся с <strong>0% расхода в простое</strong>.</p>
+      <summary data-i="q5">Does A-Camera drain the watch battery?</summary>
+      <p data-ih="a5">Active AirPlay streaming uses Wi-Fi and hardware H.264 decoding (optimized to 384×682 @ 15 fps). When finished shooting, tap the red <strong>✕</strong> at the top of the main screen: the service, AirPlay, BLE, and overlay shut down completely for <strong>0% idle drain</strong>.</p>
     </details>
     <details>
-      <summary>Как обновлять A-Camera прямо с часов без ПК и iPhone?</summary>
-      <p>Откройте на часах <strong>A-Camera → ☰ → Проверить обновление</strong>. Приложение проверит последний релиз на GitHub, скачает APK, проверит криптографическую подпись (v2/v3 SHA-256) и обновит само себя. После установки «Отладку по Wi-Fi» можно выключить ради экономии батареи — просто включите её на 1 минуту, когда выйдет новая версия.</p>
+      <summary data-i="q6">How do I update A-Camera directly from the watch?</summary>
+      <p data-ih="a6">Open <strong>A-Camera → ☰ → Check for update</strong> on the watch. It checks GitHub Releases, downloads the APK, verifies the v2/v3 signing certificate SHA-256, and updates itself cleanly. If you turned off Wi-Fi Debugging to save battery, simply turn it on for 1 minute before updating.</p>
     </details>
   </section>
 
   <section>
-    <h2>Другие наши открытые проекты для часов</h2>
+    <h2 data-i="sisters_h2">Other Open-Source Watch Projects by Us</h2>
     <div class="sisters">
       <a class="sister-card" href="https://ortailss.github.io/mir-wallet-hw3/" target="_blank" rel="noopener">
-        <strong>💳 M-Кошелёк</strong>
-        <p>Бесконтактная оплата Mir Pay (работает даже с iPhone!) + офлайн скидочные карты 30+ сетей РФ с одной кнопки часов.</p>
+        <strong data-i="sis_mw_t">💳 M-Wallet (M-Кошелёк)</strong>
+        <p data-i="sis_mw_p">Contactless Mir Pay (works even with iPhone!) + offline loyalty barcode cards for 30+ retail chains straight from one watch button.</p>
       </a>
       <a class="sister-card" href="https://ortailss.github.io/w-music/" target="_blank" rel="noopener">
-        <strong>🎵 W-Music</strong>
-        <p>Автономный офлайн-плеер для часов: Яндекс Музыка («Моя волна», плейлисты), Navidrome / Subsonic, SoundCloud и MP3 по Wi-Fi.</p>
+        <strong data-i="sis_wm_t">🎵 W-Music</strong>
+        <p data-i="sis_wm_p">Standalone 5-language offline smartwatch music player: Yandex Music (My Wave, playlists), Navidrome / Subsonic, SoundCloud &amp; Wi-Fi MP3 folders.</p>
       </a>
     </div>
   </section>
 
   <footer>
-    <span>A-Camera • Открытый исходный код (<a href="https://github.com/ortailss/a-camera/blob/main/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>) • Ядро AirPlay на базе <a href="https://github.com/FDH2/UxPlay" target="_blank" rel="noopener">UxPlay</a> &amp; <a href="https://github.com/jqssun/android-airplay-server" target="_blank" rel="noopener">android-airplay-server</a></span>
-    <span><a href="https://github.com/ortailss/a-camera/issues" target="_blank" rel="noopener">Сообщить о баге / предложить идею</a></span>
+    <span data-ih="foot_l">A-Camera • Open-source (<a href="https://github.com/ortailss/a-camera/blob/main/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>) • AirPlay core based on <a href="https://github.com/FDH2/UxPlay" target="_blank" rel="noopener">UxPlay</a> &amp; <a href="https://github.com/jqssun/android-airplay-server" target="_blank" rel="noopener">android-airplay-server</a></span>
+    <span><a href="https://github.com/ortailss/a-camera/issues" target="_blank" rel="noopener" data-i="foot_r">Report a bug / request a feature</a></span>
   </footer>
 </div>
 
 <script>
 (function(){
-  // Interactive Watch Mockup
+  const I18N = {
+    en: {
+      title: "A-Camera — iPhone Camera Remote & Live Viewfinder for Huawei Watch 3 / 4",
+      nav_feat: "Features", nav_compat: "Compatibility", nav_guide: "Guide", nav_install: "Install", nav_faq: "FAQ",
+      hero_pill: "Huawei Watch 3 / 4 (HarmonyOS 2–4) • For iPhone • 5 Languages",
+      hero_h1: "Control the <em>native iPhone Camera</em> right from your watch",
+      hero_lead: "Live AirPlay viewfinder, instant Bluetooth photo &amp; video shutter, timer, intervalometer, and a <strong>floating button over any watch screen</strong>.",
+      hero_note: "<strong>0 apps on iPhone:</strong> works with Apple's built-in Camera (0.5x / 1x / 3x, 4K60, HDR, ProRAW) and Screen Mirroring — over home Wi-Fi or <strong>outdoors via Personal Hotspot</strong>.",
+      cta_install: "1-Line Install", cta_apk: "Download APK (v0.5.0)",
+      trust1: "<b>✓</b>Open-source (GPLv3)", trust2: "<b>✓</b>SHA-256 &amp; APK cert verified", trust3: "<b>✓</b>Zero cloud, zero ads",
+      wo_tag: "Outdoor Run", wo_hr: "Heart Rate (bpm)", wo_pace: "5'12\"  |  4.20 km",
+      tab_vf: "📷 Viewfinder", tab_wo: "🏃 Floating Overlay", crown_lbl: "Crown:",
+      zoom_fit: "Full screen", zoom_fill: "Fill circle", sec: "s",
+      feat_h2: "Why A-Camera beats generic remotes", feat_sub: "Built for real shoots at the gym, outdoors, and on trips — zero clutter, zero iPhone companion apps.",
+      f1_t: "100% Native iPhone Camera", f1_p: "No crippled third-party camera apps: shoot with Apple's native Camera (Ultra-Wide, Telephoto, HDR, ProRAW, 4K60) straight to Photos.",
+      f2_t: "Floating Button Over Any Screen", f2_p: "Draggable 📷 button floats over workouts, watch faces, or other apps. Short tap = instant shutter, long press = live mini-viewfinder.",
+      f3_t: "Outdoors Without a Wi-Fi Router", f3_p: "Turn on Personal Hotspot on iPhone and connect your watch to it via Wi-Fi — AirPlay streams locally with 0 MB cellular data. Shutter-only uses pure Bluetooth.",
+      f4_t: "Rotary Crown = Smooth Zoom", f4_p: "Starts at the sweet spot 0.90×. Turn the watch crown smoothly from Full Screen (see all lenses & modes) to Fill Circle with zero black bars.",
+      f5_t: "Timer, Burst & Intervalometer", f5_p: "3s / 5s / 10s countdown with haptic ticks, endless 5s intervalometer (∞5s), and press-and-hold shutter for Burst photos or QuickTake video.",
+      f6_t: "5 Languages & Battery Friendly", f6_p: "Instant language switch (EN/RU/中文/ES/DE), muted AirPlay audio so earbuds keep playing music, and top ✕ button for clean 0% idle drain.",
+      compat_h2: "Is your watch supported?", compat_sub: "Pick your smartwatch model to see compatibility status right away.",
+      chip_wear: "Wear OS (Galaxy Watch, Pixel, OnePlus...)",
+      compat: {
+        hw3: ['ok', '<strong>✓ Full support (verified on real hardware)!</strong> Huawei Watch 3 / 3 Pro / 3 Pro New (HarmonyOS 2–4) work great: 1-line install from iPhone or PC, live AirPlay viewfinder, BLE shutter, and floating overlay.'],
+        hw4: ['warn', '<strong>✓ Platform-compatible (feedback welcome):</strong> Huawei Watch 4 / 4 Pro run HarmonyOS 3–4 with the same Android subsystem and iPhone pairing. If you test on Watch 4, let us know in GitHub Issues!'],
+        gt: ['no', '<strong>✗ Not supported:</strong> Huawei Watch GT 2–6, Watch Fit, and Ultimate 1 run closed LiteOS (RTOS) and cannot install Android APKs.'],
+        hw5: ['no', '<strong>✗ Not supported:</strong> Huawei Watch 5 / Ultimate 2 (HarmonyOS 5 NEXT) removed the Android APK subsystem.'],
+        wear: ['no', '<strong>✗ Not supported:</strong> Wear OS 3 / 4 / 5 watches (Galaxy Watch, Pixel Watch, OnePlus, etc.) cannot pair with iPhone at all.'],
+        other: ['no', '<strong>✗ Not supported:</strong> Apple Watch already has built-in Camera Remote, while Garmin and Amazfit do not run Android APKs.']
+      },
+      prep_h2: "Step 1. Prepare your watch (30 seconds)", prep_sub: "Exact Huawei Watch 3 / 4 menus are highlighted below — you only need to do this once before installing.",
+      p1_num: "1 · Connect Watch to Wi-Fi", p1_mw0: "Settings → Wi-Fi", p1_mw1: "Your Wi-Fi", p1_mw2: "Or iPhone Hotspot", p1_t: "Same Wi-Fi Network",
+      p1_p: "Connect your watch to the same Wi-Fi network as your iPhone or PC. Installing away from home? Enable <strong>Personal Hotspot</strong> on iPhone and connect the watch to it.",
+      p2_num: "2 · Developer Options", p2_mw0: "Settings → About", p2_mw1: "Model", p2_mw2: "Build number", p2_mw3: "7× tap", p2_mw4: "Serial", p2_t: "Tap Build Number 7 Times",
+      p2_p: "Open <strong>Settings → About</strong> and tap <strong>Build number / Software version</strong> 7 times in a row until \"You are now a developer\" appears.",
+      p3_num: "3 · Debug Over Wi-Fi", p3_mw0: "Developer options", p3_mw1: "HDC debugging", p3_mw2: "Debug over Wi-Fi", p3_t: "Enable HDC & Wi-Fi Debugging",
+      p3_p: "Go back to <strong>Settings → Developer options</strong> and turn both toggles ON. Your watch IP appears below — no need to type it, the installer auto-discovers your watch.",
+      p4_num: "4 · Allow Debugging", p4_mw0: "Allow debugging?", p4_mw1: "Always allow", p4_t: "Accept Prompt on Watch",
+      p4_p: "Keep the watch screen awake during installation. When prompted, check <strong>\"Always allow\" → OK</strong>. Afterwards you can turn off Wi-Fi Debugging to save battery — just toggle it on for 1 minute whenever you update from the watch.",
+      inst_h2: "Step 2. 1-Line Install (No Bugjaeger Needed)", inst_sub: "Pick your device — the script auto-discovers your watch over Wi-Fi, verifies SHA-256 & APK v2/v3 signing cert, installs A-Camera, and grants overlay & self-update permissions.",
+      os_iphone: "iPhone (No PC)",
+      inst_iphone: "Install free <a href=\"https://apps.apple.com/app/a-shell-mini/id1543537943\" target=\"_blank\" rel=\"noopener\"><strong>a-Shell mini</strong></a> from the App Store, disable VPN (and allow <strong>Local Network</strong> in iPhone Settings → a-Shell mini), paste this line, and hit Enter:",
+      inst_win: "Open <strong>PowerShell</strong> (Win + X → Terminal / PowerShell) and paste 1 line (zero pre-installed tools required):",
+      inst_mac: "Open <strong>Terminal</strong> on macOS or Linux and paste 1 line:",
+      copy_btn: "📋 Copy command", copied: "✓ Copied!",
+      use_h2: "Step 3. First Shot, Floating Overlay & Updates", use_sub: "A-Camera launches automatically right after install. Taking photos takes 3 seconds — indoors, outdoors, or over any screen.",
+      u1_num: "1 · Bluetooth Shutter", u1_mw0: "iPhone → Camera", u1_mw1: "● BT · Ready", u1_mw2: "Tap", u1_mw3: "Photo / Video", u1_mw4: "Hold", u1_t: "Native iPhone Camera",
+      u1_p: "Open the <strong>Camera</strong> app on iPhone and tap the large white shutter button inside the <strong>A-Camera</strong> app on your watch. <strong>If the shutter didn't fire the very first time</strong> — toggle Bluetooth OFF and ON once on iPhone so iOS caches the watch's HID service.",
+      u2_num: "2 · Live Preview (Indoors & Outdoors)", u2_mw0: "iPhone Control Center", u2_mw1: "Screen Mirroring", u2_mw2: "Crown", u2_mw3: "0.90× zoom", u2_t: "Screen Mirroring → A-Camera",
+      u2_p: "Swipe iPhone Control Center → <strong>Screen Mirroring → A-Camera</strong>. Outdoors without a router: turn on <strong>Personal Hotspot</strong> on iPhone, <strong>connect your watch to that Wi-Fi hotspot</strong>, and then start Screen Mirroring (local stream, 0 MB cellular data).",
+      u3_num: "3 · Floating Overlay Mode", u3_mw0: "Over Any Screen", u3_mw1: "Floating 📷", u3_mw2: "Tap", u3_mw3: "Mini Preview", u3_mw4: "Hold", u3_mw5: "Drag", u3_mw6: "Along edge", u3_t: "Floating Button Over Any Screen",
+      u3_p: "When A-Camera is minimized (over a workout, watch face, or any app), a draggable <strong>📷</strong> button stays on screen. <strong>Short tap</strong> = instant photo/video shutter, <strong>long press (~0.5s)</strong> = expands a live mini-viewfinder with timer and full-screen button.",
+      u4_num: "4 · Self-Updates & Clean Exit", u4_mw0: "A-Camera → ☰ Menu", u4_mw1: "Update v0.5", u4_mw2: "APK Signature", u4_mw3: "Top exit", u4_t: "Updates Straight From the Watch",
+      u4_p: "Check and install new versions without a PC or iPhone via <strong>☰ → Check for update</strong> (APK signature verified; if you disabled Wi-Fi Debugging, enable it for 1 minute first). When done shooting, tap <strong>✕</strong> at the top for 0% idle battery drain.",
+      faq_h2: "Frequently Asked Questions",
+      q1: "Why don't I need to install any app on iPhone?", a1: "A-Camera uses two built-in iOS standards: <strong>AirPlay (Screen Mirroring)</strong> for live video and <strong>BLE HID (Volume Up)</strong> to trigger the native iPhone Camera. Everything works natively with zero jailbreak and zero companion apps.",
+      q2: "The shutter didn't click on the very first try — what should I do?", a2: "iOS caches a watch's Bluetooth service list upon pairing. Simply turn Bluetooth OFF and ON once on your iPhone — iOS discovers A-Camera's HID service and remembers it from then on.",
+      q3: "How do I shoot outdoors with no Wi-Fi router?", a3: "For live preview, enable <strong>Personal Hotspot</strong> on iPhone and connect your watch to that hotspot via Wi-Fi (after the first time, the watch reconnects automatically; traffic stays local with 0 MB mobile data used). If you don't need preview, the shutter and floating button work over pure Bluetooth with Wi-Fi off.",
+      q4: "How does the floating button work over workouts or other screens?", a4: "Floating overlay is enabled by default. Minimize A-Camera (for example into an active workout) and a draggable <strong>📷</strong> button stays on screen. <strong>Short tap</strong> snaps immediately; <strong>long press (~0.5s)</strong> opens a live mini-viewfinder with timer right over your current screen.",
+      q5: "Does A-Camera drain the watch battery?", a5: "Active AirPlay streaming uses Wi-Fi and hardware H.264 decoding (optimized to 384×682 @ 15 fps). When finished shooting, tap the red <strong>✕</strong> at the top of the main screen: the service, AirPlay, BLE, and overlay shut down completely for <strong>0% idle drain</strong>.",
+      q6: "How do I update A-Camera directly from the watch?", a6: "Open <strong>A-Camera → ☰ → Check for update</strong> on the watch. It checks GitHub Releases, downloads the APK, verifies the v2/v3 signing certificate SHA-256, and updates itself cleanly. If you turned off Wi-Fi Debugging to save battery, simply turn it on for 1 minute before updating.",
+      sisters_h2: "Other Open-Source Watch Projects by Us",
+      sis_mw_t: "💳 M-Wallet (M-Кошелёк)", sis_mw_p: "Contactless Mir Pay (works even with iPhone!) + offline loyalty barcode cards for 30+ retail chains straight from one watch button.",
+      sis_wm_t: "🎵 W-Music", sis_wm_p: "Standalone 5-language offline smartwatch music player: Yandex Music (My Wave, playlists), Navidrome / Subsonic, SoundCloud & Wi-Fi MP3 folders.",
+      foot_l: "A-Camera • Open-source (<a href=\"https://github.com/ortailss/a-camera/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">GPL-3.0</a>) • AirPlay core based on <a href=\"https://github.com/FDH2/UxPlay\" target=\"_blank\" rel=\"noopener\">UxPlay</a> &amp; <a href=\"https://github.com/jqssun/android-airplay-server\" target=\"_blank\" rel=\"noopener\">android-airplay-server</a>",
+      foot_r: "Report a bug / request a feature"
+    },
+    ru: {
+      title: "A-Camera — управление камерой iPhone с Huawei Watch 3 / 4",
+      nav_feat: "Возможности", nav_compat: "Совместимость", nav_guide: "Инструкция", nav_install: "Установка", nav_faq: "FAQ",
+      hero_pill: "Huawei Watch 3 / 4 (HarmonyOS 2–4) • Для iPhone • 5 языков",
+      hero_h1: "Управляйте <em>родной камерой</em> iPhone прямо с часов",
+      hero_lead: "Живой видоискатель AirPlay, мгновенный Bluetooth-спуск фото и видео, таймер, интервалометр и <strong>плавающая кнопка поверх любых экранов часов</strong>.",
+      hero_note: "<strong>0 приложений на iPhone:</strong> работает со штатной «Камерой» Apple (0.5x / 1x / 3x, 4K60, HDR, ProRAW) и встроенным «Повтором экрана» — дома по Wi-Fi и <strong>на улице через Режим модема</strong>.",
+      cta_install: "Установить в 1 команду", cta_apk: "Скачать APK (v0.5.0)",
+      trust1: "<b>✓</b>Открытый код (GPLv3)", trust2: "<b>✓</b>Проверка SHA-256 и подписи", trust3: "<b>✓</b>Без облаков и рекламы",
+      wo_tag: "Бег на улице", wo_hr: "Пульс (уд./мин)", wo_pace: "5'12\"  |  4,20 км",
+      tab_vf: "📷 Видоискатель", tab_wo: "🏃 Поверх экрана", crown_lbl: "Коронка:",
+      zoom_fit: "Весь экран", zoom_fill: "Во весь круг", sec: "с",
+      feat_h2: "Почему A-Camera удобнее обычных пультов", feat_sub: "Сделано для реальных съёмок в зале, на пробежке и в поездках — без лишних экранов и софта на iPhone.",
+      f1_t: "100% родная «Камера» iPhone", f1_p: "Никаких сторонних камер с обрезанным качеством: снимаете в родном приложении Apple (ширик, телевик, HDR, ProRAW, 4K60) — фото и видео сразу в «Фото».",
+      f2_t: "Плавающая кнопка поверх экрана", f2_p: "Перетаскиваемая кнопка 📷 остаётся поверх тренировки, циферблата или других экранов. Короткий тап — мгновенный спуск, долгий тап — живой мини-видоискатель.",
+      f3_t: "На улице без Wi-Fi роутера", f3_p: "Включите Режим модема на iPhone и подключите часы к точке доступа по Wi-Fi — превью AirPlay пойдёт локально с 0 МБ сотового трафика. Без превью спуск работает по чистому Bluetooth.",
+      f4_t: "Коронка = плавный масштаб", f4_p: "Стартует в идеальном масштабе 0.90×. Крутите коронку от «Весь экран» (видны режимы и линзы) до «Во весь круг» без чёрных полос.",
+      f5_t: "Таймер, серия и интервалометр", f5_p: "Задержка 3с / 5с / 10с с вибрацией, бесконечная съёмка каждые 5с (∞5с), удержание спуска для серии Burst в фото и QuickTake-записи в видео.",
+      f6_t: "5 языков и бережный расход", f6_p: "Мгновенный выбор языка (RU/EN/中文/ES/DE), отключённый звук AirPlay (музыка в наушниках играет дальше) и кнопка ✕ сверху для выхода (0% в простое).",
+      compat_h2: "Подойдут ли ваши часы?", compat_sub: "Выберите модель часов — сразу покажем статус совместимости и способ установки.",
+      chip_wear: "Wear OS (Galaxy Watch, Pixel, OnePlus и др.)",
+      compat: {
+        hw3: ['ok', '<strong>✓ Полная поддержка (проверено вживую)!</strong> Huawei Watch 3 / 3 Pro / 3 Pro New (HarmonyOS 2–4) работают идеально: установка в 1 команду прямо с iPhone или ПК, живой видоискатель AirPlay, BLE-спуск и плавающая кнопка поверх экрана.'],
+        hw4: ['warn', '<strong>✓ Совместимо по платформе (ждём живой отзыв):</strong> Huawei Watch 4 / 4 Pro работают на HarmonyOS 3–4 с той же Android-подсистемой и связкой с iPhone. Если проверите на Watch 4 — напишите в Issues на GitHub!'],
+        gt: ['no', '<strong>✗ Не поддерживается:</strong> часы Huawei Watch GT 2–6, Watch Fit и Ultimate 1 работают на закрытой LiteOS (RTOS), куда невозможно устанавливать Android APK.'],
+        hw5: ['no', '<strong>✗ Не поддерживается:</strong> в Huawei Watch 5 / Ultimate 2 (HarmonyOS 5 NEXT) убрана Android-подсистема, поэтому установка APK недоступна.'],
+        wear: ['no', '<strong>✗ Не поддерживается:</strong> часы на Wear OS 3 / 4 / 5 (Galaxy Watch, Pixel Watch, OnePlus и др.) вообще не подключаются к iPhone.'],
+        other: ['no', '<strong>✗ Не поддерживается:</strong> для Apple Watch есть встроенное приложение «Камера», а Garmin и Amazfit не поддерживают установку Android APK.']
+      },
+      prep_h2: "Шаг 1. Подготовьте часы (30 секунд)", prep_sub: "На макетах подсвечены точные пункты на Huawei Watch 3 / 4 — достаточно сделать один раз перед установкой.",
+      p1_num: "1 · Подключите Wi-Fi на часах", p1_mw0: "Настройки → Wi-Fi", p1_mw1: "Ваш Wi-Fi", p1_mw2: "Или модем iPhone", p1_t: "Общая сеть Wi-Fi",
+      p1_p: "Подключите часы к той же Wi-Fi сети, где ваш iPhone или ПК. Если ставите с iPhone вне дома — включите на iPhone <strong>Режим модема</strong> и подключите часы к нему.",
+      p2_num: "2 · Режим разработчика", p2_mw0: "Настройки → Сведения", p2_mw1: "Модель", p2_mw2: "Версия ПО", p2_mw3: "7× тап", p2_mw4: "Серийный №", p2_t: "Нажмите 7 раз по «Версия ПО»",
+      p2_p: "Откройте <strong>Настройки → Сведения</strong> и нажмите 7 раз подряд по пункту «Версия ПО / Номер сборки», пока не появится сообщение «Вы стали разработчиком».",
+      p3_num: "3 · Отладка по Wi-Fi", p3_mw0: "Для разработчиков", p3_mw1: "Отладка по HDC", p3_mw2: "Отладка по Wi-Fi", p3_t: "Включите HDC и Отладку по Wi-Fi",
+      p3_p: "Вернитесь в <strong>Настройки → Для разработчиков</strong> и включите оба тумблера. Ниже появится локальный IP-адрес часов — запоминать его не обязательно, установщик найдёт часы сам.",
+      p4_num: "4 · Разрешите подключение", p4_mw0: "Разрешить отладку?", p4_mw1: "Всегда разрешать", p4_t: "Подтвердите запрос на экране",
+      p4_p: "Держите экран часов включённым во время установки. Когда появится окно отладки — поставьте <strong>«Всегда разрешать» → ОК</strong>. После установки отладку по Wi-Fi можно выключить ради батареи — а когда захотите обновиться прямо с часов, просто включите её на 1 минуту.",
+      inst_h2: "Шаг 2. Установка в 1 команду (без Bugjaeger)", inst_sub: "Выберите устройство — скрипт сам найдёт часы в Wi-Fi, проверит SHA-256 и подпись APK v2/v3, установит A-Camera и выдаст права на оверлей и автообновления.",
+      os_iphone: "iPhone (без ПК)",
+      inst_iphone: "Поставьте бесплатный <a href=\"https://apps.apple.com/app/a-shell-mini/id1543537943\" target=\"_blank\" rel=\"noopener\"><strong>a-Shell mini</strong></a> из App Store, выключите VPN (и проверьте, что в <em>Настройках iPhone → a-Shell mini</em> разрешена <strong>Локальная сеть</strong>), вставьте команду и нажмите Enter:",
+      inst_win: "Откройте <strong>PowerShell</strong> (Win + X → Терминал / PowerShell) и вставьте 1 строку (ничего доустанавливать не нужно):",
+      inst_mac: "Откройте <strong>Терминал</strong> на macOS или Linux и вставьте команду:",
+      copy_btn: "📋 Скопировать команду", copied: "✓ Скопировано!",
+      use_h2: "Шаг 3. Первая съёмка, режим поверх экрана и обновления", use_sub: "После установки A-Camera запустится сама. Дальше всё занимает 3 секунды — дома, на улице и поверх любых экранов часов.",
+      u1_num: "1 · Спуск по Bluetooth", u1_mw0: "iPhone → Камера", u1_mw1: "● BT · Готов", u1_mw2: "Тап", u1_mw3: "Фото / Видео", u1_mw4: "Удержание", u1_t: "Родная Камера iPhone",
+      u1_p: "Откройте «Камеру» на iPhone и нажмите большую белую кнопку спуска в приложении <strong>A-Camera</strong> на часах. <strong>Если в самый первый раз затвор не сработал</strong> — 1 раз выключите и включите Bluetooth на iPhone, чтобы iOS запомнила HID-службу часов.",
+      u2_num: "2 · Живое превью (дом и улица)", u2_mw0: "Пункт управления iPhone", u2_mw1: "Повтор экрана", u2_mw2: "Коронка", u2_mw3: "0.90× зум", u2_t: "Повтор экрана → A-Camera",
+      u2_p: "Смахните Пункт управления на iPhone → <strong>Повтор экрана → A-Camera</strong>. На улице без роутера включите <strong>Режим модема</strong> на iPhone, <strong>подключите часы по Wi-Fi к этой точке доступа</strong> и затем включите Повтор экрана (трафик идёт локально, 0 МБ мобильных данных).",
+      u3_num: "3 · Режим поверх экрана", u3_mw0: "Поверх любого экрана", u3_mw1: "Плавающая 📷", u3_mw2: "Тап", u3_mw3: "Мини-превью", u3_mw4: "Удерж.", u3_mw5: "Перетащить", u3_mw6: "По краю", u3_t: "Плавающая кнопка поверх экрана",
+      u3_p: "Когда A-Camera свёрнута (например, поверх тренировки или циферблата), на экране остаётся перетаскиваемая кнопка <strong>📷</strong>. <strong>Короткий тап</strong> — мгновенный спуск фото/видео, <strong>долгий тап (~0.5с)</strong> — разворачивает живой мини-видоискатель с таймером и кнопкой полного экрана.",
+      u4_num: "4 · Обновления и быстрый выход", u4_mw0: "A-Camera → ☰ Меню", u4_mw1: "Обновить v0.5", u4_mw2: "Подпись APK", u4_mw3: "Выход сверху", u4_t: "Обновления прямо с часов",
+      u4_p: "Новые версии проверяются и ставятся без ПК и iPhone через <strong>☰ → Проверить обновление</strong> (с проверкой подписи APK; если выключали отладку по Wi-Fi, включите её на 1 минуту). По окончании съёмки нажмите <strong>✕</strong> сверху — приложение полностью остановится с 0% расхода заряда.",
+      faq_h2: "Частые вопросы",
+      q1: "Почему на iPhone ничего не нужно устанавливать?", a1: "A-Camera использует два встроенных стандарта iOS: <strong>AirPlay (Повтор экрана)</strong> для передачи картинки и <strong>BLE HID (Volume Up)</strong> для спуска родной Камеры iPhone. Всё работает штатно, без джейлбрейка и сторонних приложений.",
+      q2: "Спуск не щёлкает в самый первый раз — что сделать?", a2: "iOS кэширует список Bluetooth-служб часов при подключении. Просто выключите и снова включите Bluetooth на iPhone ровно один раз — iOS подхватит HID-службу A-Camera и запомнит её. В дальнейшем переподключать ничего не понадобится.",
+      q3: "Как снимать на улице, где нет Wi-Fi роутера?", a3: "Для живого превью включите <strong>Режим модема</strong> на iPhone и подключите часы по Wi-Fi к точке доступа iPhone (в дальнейшем часы будут подключаться к ней автоматически; трафик идёт локально, сотовые мегабайты не расходуются). Если превью не нужно — кнопка спуска и плавающий оверлей работают по чистому Bluetooth вообще без Wi-Fi.",
+      q4: "Как пользоваться плавающей кнопкой поверх тренировки или других экранов?", a4: "Оверлей включён по умолчанию. Сверните A-Camera (например, в активную тренировку), и с краю экрана останется круглая перетаскиваемая кнопка <strong>📷</strong>. <strong>Короткий тап</strong> — мгновенный спуск; <strong>долгий тап (~0.5с)</strong> — открывает живой мини-видоискатель с таймером прямо поверх экрана.",
+      q5: "Сильно ли A-Camera сажает батарею часов?", a5: "Во время активного AirPlay-видеопотока работает Wi-Fi и аппаратный декодер (поток оптимизирован до 384×682 @ 15 fps). Когда закончили снимать — просто нажмите красный крестик <strong>✕</strong> сверху на главном экране: сервис, AirPlay, BLE и оверлей полностью остановятся с <strong>0% расхода в простое</strong>.",
+      q6: "Как обновлять A-Camera прямо с часов без ПК и iPhone?", a6: "Откройте на часах <strong>A-Camera → ☰ → Проверить обновление</strong>. Приложение проверит последний релиз на GitHub, скачает APK, проверит криптографическую подпись (v2/v3 SHA-256) и обновит само себя. После установки «Отладку по Wi-Fi» можно выключить ради экономии батареи — просто включите её на 1 минуту, когда выйдет новая версия.",
+      sisters_h2: "Другие наши открытые проекты для часов",
+      sis_mw_t: "💳 M-Кошелёк", sis_mw_p: "Бесконтактная оплата Mir Pay (работает даже с iPhone!) + офлайн скидочные карты 30+ сетей РФ с одной кнопки часов.",
+      sis_wm_t: "🎵 W-Music", sis_wm_p: "Автономный офлайн-плеер для часов (5 языков): Яндекс Музыка («Моя волна», плейлисты), Navidrome / Subsonic, SoundCloud и папки MP3 по Wi-Fi.",
+      foot_l: "A-Camera • Открытый исходный код (<a href=\"https://github.com/ortailss/a-camera/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">GPL-3.0</a>) • Ядро AirPlay на базе <a href=\"https://github.com/FDH2/UxPlay\" target=\"_blank\" rel=\"noopener\">UxPlay</a> &amp; <a href=\"https://github.com/jqssun/android-airplay-server\" target=\"_blank\" rel=\"noopener\">android-airplay-server</a>",
+      foot_r: "Сообщить о баге / предложить идею"
+    },
+    zh: {
+      title: "A-Camera — 用华为手表 Watch 3 / 4 控制 iPhone 原生相机",
+      nav_feat: "功能特点", nav_compat: "手表兼容", nav_guide: "使用教程", nav_install: "一键安装", nav_faq: "常见问题",
+      hero_pill: "华为 Watch 3 / 4 (HarmonyOS 2–4) • 适配 iPhone • 5 种语言",
+      hero_h1: "在手表上直接控制 <em>iPhone 原生相机</em>",
+      hero_lead: "AirPlay 实时取景、蓝牙零延迟拍照录像、倒计时、间隔连拍，以及<strong>任意界面悬浮拍照按钮</strong>。",
+      hero_note: "<strong>iPhone 零安装：</strong>直接搭配苹果原生「相机」(0.5x / 1x / 3x、4K60、HDR、ProRAW) 和「屏幕镜像」使用，支持家庭 Wi-Fi 与<strong>户外个人热点</strong>。",
+      cta_install: "一行命令安装", cta_apk: "下载 APK (v0.5.0)",
+      trust1: "<b>✓</b>完全开源 (GPLv3)", trust2: "<b>✓</b>SHA-256 与签名校验", trust3: "<b>✓</b>无云端无广告",
+      wo_tag: "户外跑步", wo_hr: "心率 (次/分)", wo_pace: "5'12\"  |  4.20 公里",
+      tab_vf: "📷 实时取景", tab_wo: "🏃 悬浮模式", crown_lbl: "表冠缩放:",
+      zoom_fit: "完整画面", zoom_fill: "铺满屏幕", sec: "秒",
+      feat_h2: "为什么 A-Camera 比普通遥控更好用", feat_sub: "为健身、跑步与旅行实拍打造，iPhone 无需安装任何第三方 App。",
+      f1_t: "100% 原生 iPhone 相机", f1_p: "不压缩画质：直接调用苹果原生相机（超广角、长焦、HDR、ProRAW、4K60），照片视频直存相册。",
+      f2_t: "悬浮按钮覆盖任意界面", f2_p: "可拖动 📷 按钮悬浮在运动记录或表盘之上。短按即刻拍照，长按展开实时迷你取景窗。",
+      f3_t: "户外无路由器也能预览", f3_p: "打开 iPhone 个人热点并让手表连上该 Wi-Fi 热点，AirPlay 局域网传输 0 MB 流量；纯蓝牙快门更无需 Wi-Fi。",
+      f4_t: "表冠顺滑缩放预览", f4_p: "默认 0.90× 黄金比例，旋转表冠在「完整画面」与「铺满圆形表盘」间无级缩放。",
+      f5_t: "倒计时、连拍与间隔拍", f5_p: "支持 3/5/10 秒震动倒计时、每 5 秒无限间隔拍 (∞5秒)，长按快门触发连拍或 QuickTake 录像。",
+      f6_t: "5 种语言与省电设计", f6_p: "内置中/英/俄/西/德即时切换，AirPlay 静音不打断耳机音乐，顶部 ✕ 一键彻底退出（待机 0% 耗电）。",
+      compat_h2: "我的手表支持吗？", compat_sub: "点击你的手表型号查看兼容性。",
+      chip_wear: "Wear OS (三星 Galaxy Watch、Pixel 等)",
+      compat: {
+        hw3: ['ok', '<strong>✓ 完整支持（真机实测通过）！</strong> 华为 Watch 3 / 3 Pro / 3 Pro New (HarmonyOS 2–4) 完美运行：一行命令安装、AirPlay 取景、蓝牙快门与悬浮窗。'],
+        hw4: ['warn', '<strong>✓ 平台兼容（欢迎实测反馈）：</strong> 华为 Watch 4 / 4 Pro 同属 HarmonyOS 3–4 安卓子系统且支持配对 iPhone，欢迎在 GitHub Issues 分享测试结果！'],
+        gt: ['no', '<strong>✗ 不支持：</strong> 华为 Watch GT 2–6、Fit 与 Ultimate 1 为封闭 LiteOS 系统，无法安装 APK。'],
+        hw5: ['no', '<strong>✗ 不支持：</strong> 华为 Watch 5 / Ultimate 2 (HarmonyOS 5 NEXT) 已移除安卓 APK 子系统。'],
+        wear: ['no', '<strong>✗ 不支持：</strong> Wear OS 3 / 4 / 5 手表无法与 iPhone 配对使用。'],
+        other: ['no', '<strong>✗ 不支持：</strong> Apple Watch 已内置相机遥控，Garmin / Amazfit 不支持安装安卓 APK。']
+      },
+      prep_h2: "第 1 步：准备手表（30 秒）", prep_sub: "按下方华为 Watch 3 / 4 菜单高亮项开启即可，仅需首次设置。",
+      p1_num: "1 · 手表连接 Wi-Fi", p1_mw0: "设置 → WLAN", p1_mw1: "你的 Wi-Fi", p1_mw2: "或 iPhone 热点", p1_t: "同一 Wi-Fi 网络",
+      p1_p: "将手表连到与 iPhone 或电脑相同的 Wi-Fi。在户外用 iPhone 安装时，可打开 iPhone <strong>个人热点</strong>并让手表连接。",
+      p2_num: "2 · 开启开发者模式", p2_mw0: "设置 → 关于", p2_mw1: "型号", p2_mw2: "版本号", p2_mw3: "连点 7 次", p2_mw4: "序列号", p2_t: "连续点击「版本号」7 次",
+      p2_p: "进入 <strong>设置 → 关于</strong>，连续点击「版本号 / 软件版本」7 次，直到提示已处于开发者模式。",
+      p3_num: "3 · 开启 Wi-Fi 调试", p3_mw0: "开发人员选项", p3_mw1: "HDC 调试", p3_mw2: "通过 Wi-Fi 调试", p3_t: "打开 HDC 与 Wi-Fi 调试",
+      p3_p: "返回 <strong>设置 → 开发人员选项</strong>，开启这两个开关。安装脚本会自动搜索局域网内的手表，无需手动记 IP。",
+      p4_num: "4 · 允许调试授权", p4_mw0: "允许调试吗？", p4_mw1: "一律允许", p4_t: "在手表屏幕上点击确定",
+      p4_p: "安装时保持手表亮屏，弹窗时勾选<strong>「一律允许」→ 确定</strong>。安装后可关闭 Wi-Fi 调试省电，以后在手表内更新时再临时打开 1 分钟即可。",
+      inst_h2: "第 2 步：一行命令安装（无需 Bugjaeger）", inst_sub: "选择你的设备：脚本会自动发现手表、校验 SHA-256 与 APK v2/v3 签名、完成安装并自动授予悬浮窗和更新权限。",
+      os_iphone: "iPhone (免电脑)",
+      inst_iphone: "在 App Store 安装免费的 <a href=\"https://apps.apple.com/app/a-shell-mini/id1543537943\" target=\"_blank\" rel=\"noopener\"><strong>a-Shell mini</strong></a>，关闭 VPN（在 iPhone 设置 → a-Shell mini 中允许<strong>本地网络</strong>），粘贴下方命令回车：",
+      inst_win: "打开 <strong>PowerShell</strong>（Win + X → 终端 / PowerShell），粘贴这一行即可（无需预装任何工具）：",
+      inst_mac: "在 macOS 或 Linux 打开<strong>终端</strong>并粘贴下方命令：",
+      copy_btn: "📋 复制命令", copied: "✓ 已复制!",
+      use_h2: "第 3 步：首次拍摄、悬浮模式与手表内更新", use_sub: "安装完 A-Camera 会自动启动，室内户外或运动途中 3 秒即可开拍。",
+      u1_num: "1 · 蓝牙快门", u1_mw0: "iPhone → 相机", u1_mw1: "● BT · 就绪", u1_mw2: "点按", u1_mw3: "拍照 / 录像", u1_mw4: "长按", u1_t: "iPhone 原生相机",
+      u1_p: "打开 iPhone「相机」，然后点击手表上 <strong>A-Camera</strong> 应用里的白色大快门按钮。<strong>如果首次未触发快门</strong>，在 iPhone 上开关一次蓝牙，iOS 即会记住手表的 HID 快门服务。",
+      u2_num: "2 · 实时预览（室内与户外）", u2_mw0: "iPhone 控制中心", u2_mw1: "屏幕镜像", u2_mw2: "表冠", u2_mw3: "0.90× 缩放", u2_t: "屏幕镜像 → A-Camera",
+      u2_p: "下拉 iPhone 控制中心 → <strong>屏幕镜像 → A-Camera</strong>。户外无路由器时：先打开 iPhone <strong>个人热点</strong>，<strong>让手表连上该 Wi-Fi 热点</strong>，再开启屏幕镜像（纯局域网传输，消耗 0 MB 流量）。",
+      u3_num: "3 · 悬浮覆盖模式", u3_mw0: "任意界面悬浮", u3_mw1: "悬浮 📷", u3_mw2: "短按", u3_mw3: "迷你取景", u3_mw4: "长按", u3_mw5: "拖动", u3_mw6: "贴边停靠", u3_t: "任意界面悬浮拍照按钮",
+      u3_p: "最小化 A-Camera 后（例如切回运动界面或表盘），屏幕上会保留可拖动的 <strong>📷</strong> 悬浮按钮。<strong>短按</strong>瞬间拍照/录像，<strong>长按 (~0.5秒)</strong> 展开带倒计时和全屏按钮的实时迷你取景器。",
+      u4_num: "4 · 手表直更与彻底退出", u4_mw0: "A-Camera → ☰ 菜单", u4_mw1: "更新 v0.5", u4_mw2: "APK 签名", u4_mw3: "顶部退出", u4_t: "直接在手表上更新",
+      u4_p: "无需电脑或手机，进入 <strong>☰ → 检查更新</strong> 即可校验证书签名并自动更新（若关闭过 Wi-Fi 调试请临时打开 1 分钟）。拍完点击顶部 <strong>✕</strong> 彻底退出，待机 0% 耗电。",
+      faq_h2: "常见问题",
+      q1: "为什么 iPhone 上不需要装任何 App？", a1: "A-Camera 完全基于 iOS 原生标准：用 <strong>AirPlay 屏幕镜像</strong>传画面，用 <strong>BLE HID 音量+</strong> 触发原生相机快门，无需越狱、无需第三方 App。",
+      q2: "第一次按快门没反应怎么办？", a2: "iOS 会缓存已配对手表的蓝牙服务列表。只需在 iPhone 上关闭再打开一次蓝牙，iOS 就会识别并记住 A-Camera 的 HID 服务，之后无需再操作。",
+      q3: "户外没有 Wi-Fi 路由器怎么用实时预览？", a3: "打开 iPhone <strong>个人热点</strong>并让手表连接该热点即可（首次连过后下次会自动连接，画面纯本地传输，不耗蜂窝流量）。不需要预览时，纯蓝牙快门无需 Wi-Fi。",
+      q4: "悬浮按钮怎么在运动界面里使用？", a4: "悬浮功能默认开启。切到运动或表盘界面后，边缘会显示可拖动的 <strong>📷</strong> 按钮：<strong>短按</strong>直接拍照/录像，<strong>长按 (~0.5秒)</strong> 弹出迷你实时取景框。",
+      q5: "A-Camera 耗电吗？", a5: "AirPlay 串流已优化为 384×682 @ 15 fps 硬件解码。拍完点击主界面顶部的红色 <strong>✕</strong>，服务、AirPlay、蓝牙与悬浮窗全部停止，待机 <strong>0% 耗电</strong>。",
+      q6: "如何直接在手表上升级新版本？", a6: "在手表打开 <strong>A-Camera → ☰ → 检查更新</strong>，应用会从 GitHub 下载新版本并校验 APK v2/v3 签名后自动安装。若此前关闭了 Wi-Fi 调试，更新前临时打开 1 分钟即可。",
+      sisters_h2: "我们的其他开源手表项目",
+      sis_mw_t: "💳 M-Wallet (M-Кошелёк)", sis_mw_p: "华为手表非接触 Mir Pay 支付（支持 iPhone）+ 离线会员条码卡。",
+      sis_wm_t: "🎵 W-Music", sis_wm_p: "5 语言独立离线手表音乐播放器：支持 Yandex Music、Navidrome / Subsonic、SoundCloud 与 Wi-Fi 上传 MP3 文件夹。",
+      foot_l: "A-Camera • 开源许可 (<a href=\"https://github.com/ortailss/a-camera/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">GPL-3.0</a>) • AirPlay 核心基于 <a href=\"https://github.com/FDH2/UxPlay\" target=\"_blank\" rel=\"noopener\">UxPlay</a> &amp; <a href=\"https://github.com/jqssun/android-airplay-server\" target=\"_blank\" rel=\"noopener\">android-airplay-server</a>",
+      foot_r: "反馈 Bug / 提建议"
+    },
+    es: {
+      title: "A-Camera — Control de Cámara iPhone desde Huawei Watch 3 / 4",
+      nav_feat: "Funciones", nav_compat: "Compatibilidad", nav_guide: "Guía", nav_install: "Instalar", nav_faq: "FAQ",
+      hero_pill: "Huawei Watch 3 / 4 (HarmonyOS 2–4) • Para iPhone • 5 Idiomas",
+      hero_h1: "Controla la <em>Cámara nativa del iPhone</em> desde tu reloj",
+      hero_lead: "Visor AirPlay en vivo, disparador Bluetooth instantáneo para foto y vídeo, temporizador, intervalómetro y <strong>botón flotante sobre cualquier pantalla</strong>.",
+      hero_note: "<strong>0 apps en iPhone:</strong> funciona con la Cámara nativa de Apple (0.5x / 1x / 3x, 4K60, HDR, ProRAW) y Duplicar pantalla — en casa por Wi-Fi o <strong>en exteriores con Punto de acceso</strong>.",
+      cta_install: "Instalar en 1 línea", cta_apk: "Descargar APK (v0.5.0)",
+      trust1: "<b>✓</b>Código abierto (GPLv3)", trust2: "<b>✓</b>SHA-256 y firma APK", trust3: "<b>✓</b>Sin nube ni anuncios",
+      wo_tag: "Carrera exterior", wo_hr: "Pulso (lpm)", wo_pace: "5'12\"  |  4,20 km",
+      tab_vf: "📷 Visor", tab_wo: "🏃 Botón flotante", crown_lbl: "Corona:",
+      zoom_fit: "Pantalla", zoom_fill: "Llenar", sec: "s",
+      feat_h2: "Por qué A-Camera supera a otros disparadores", feat_sub: "Diseñado para fotos reales en el gimnasio, exteriores y viajes — sin instalar nada en tu iPhone.",
+      f1_t: "100% Cámara nativa de iPhone", f1_p: "Sin apps recortadas: dispara con la Cámara de Apple (gran angular, teleobjetivo, HDR, ProRAW, 4K60) directo a Fotos.",
+      f2_t: "Botón flotante sobre cualquier pantalla", f2_p: "El botón 📷 arrastrable flota sobre entrenamientos o la esfera. Toque corto = disparo, pulsación larga = mini-visor en vivo.",
+      f3_t: "En exteriores sin router Wi-Fi", f3_p: "Activa el Punto de acceso en iPhone y conecta tu reloj a esa red Wi-Fi — AirPlay fluye localmente con 0 MB de datos móviles. El disparo solo usa Bluetooth.",
+      f4_t: "Corona giratoria = Zoom suave", f4_p: "Arranca en 0.90× ideal. Gira la corona suavemente de Pantalla completa hasta Llenar el círculo sin bordes negros.",
+      f5_t: "Temporizador, Ráfaga e Intervalos", f5_p: "Cuenta atrás 3s / 5s / 10s con vibración, intervalómetro infinito (∞5s) y pulsación larga para Ráfaga o QuickTake.",
+      f6_t: "5 idiomas y ahorro de batería", f6_p: "Cambio instantáneo de idioma (ES/EN/RU/中文/DE), audio AirPlay silenciado para no cortar tu música y botón ✕ superior (0% en reposo).",
+      compat_h2: "¿Es compatible tu reloj?", compat_sub: "Elige tu modelo para ver la compatibilidad al instante.",
+      chip_wear: "Wear OS (Galaxy Watch, Pixel, OnePlus...)",
+      compat: {
+        hw3: ['ok', '<strong>✓ Soporte completo (probado en vivo):</strong> Huawei Watch 3 / 3 Pro / 3 Pro New (HarmonyOS 2–4) funcionan al 100%: instalación en 1 línea, visor AirPlay, disparo BLE y botón flotante.'],
+        hw4: ['warn', '<strong>✓ Compatible por plataforma:</strong> Huawei Watch 4 / 4 Pro usan HarmonyOS 3–4 con el mismo subsistema Android y enlace iPhone. ¡Cuéntanos en GitHub Issues si lo pruebas!'],
+        gt: ['no', '<strong>✗ No compatible:</strong> Huawei Watch GT 2–6, Fit y Ultimate 1 usan LiteOS cerrado y no admiten APK.'],
+        hw5: ['no', '<strong>✗ No compatible:</strong> Huawei Watch 5 / Ultimate 2 (HarmonyOS 5 NEXT) eliminaron el subsistema Android APK.'],
+        wear: ['no', '<strong>✗ No compatible:</strong> los relojes Wear OS 3 / 4 / 5 no pueden emparejarse con iPhone.'],
+        other: ['no', '<strong>✗ No compatible:</strong> Apple Watch ya incluye control de cámara nativo; Garmin y Amazfit no admiten APK Android.']
+      },
+      prep_h2: "Paso 1. Prepara tu reloj (30 segundos)", prep_sub: "Los menús exactos de Huawei Watch 3 / 4 están resaltados abajo — solo se hace una vez.",
+      p1_num: "1 · Conecta Wi-Fi en el reloj", p1_mw0: "Ajustes → Wi-Fi", p1_mw1: "Tu Wi-Fi", p1_mw2: "O Hotspot iPhone", p1_t: "Misma red Wi-Fi",
+      p1_p: "Conecta el reloj al mismo Wi-Fi que tu iPhone o PC. Si instalas fuera de casa, activa el <strong>Punto de acceso</strong> en iPhone y conecta el reloj a él.",
+      p2_num: "2 · Opciones de desarrollador", p2_mw0: "Ajustes → Acerca de", p2_mw1: "Modelo", p2_mw2: "Compilación", p2_mw3: "7× toques", p2_mw4: "Serie", p2_t: "Pulsa 7 veces en Compilación",
+      p2_p: "Abre <strong>Ajustes → Acerca de</strong> y toca 7 veces seguidas en <strong>Número de compilación</strong> hasta activar el modo desarrollador.",
+      p3_num: "3 · Depuración por Wi-Fi", p3_mw0: "Desarrollador", p3_mw1: "Depuración HDC", p3_mw2: "Depuración Wi-Fi", p3_t: "Activa HDC y Depuración Wi-Fi",
+      p3_p: "Entra en <strong>Ajustes → Opciones de desarrollador</strong> y activa ambos interruptores. El instalador detectará la IP del reloj automáticamente.",
+      p4_num: "4 · Permitir depuración", p4_mw0: "¿Permitir depuración?", p4_mw1: "Permitir siempre", p4_t: "Acepta el aviso en el reloj",
+      p4_p: "Mantén la pantalla encendida durante la instalación y marca <strong>«Permitir siempre» → Aceptar</strong>. Después puedes apagar Depuración Wi-Fi para ahorrar batería y activarla 1 minuto cuando quieras actualizar desde el reloj.",
+      inst_h2: "Paso 2. Instalación en 1 línea (sin Bugjaeger)", inst_sub: "Elige tu dispositivo: el script encuentra el reloj por Wi-Fi, verifica SHA-256 y la firma APK v2/v3, instala A-Camera y concede los permisos.",
+      os_iphone: "iPhone (sin PC)",
+      inst_iphone: "Instala gratis <a href=\"https://apps.apple.com/app/a-shell-mini/id1543537943\" target=\"_blank\" rel=\"noopener\"><strong>a-Shell mini</strong></a> del App Store, desactiva la VPN (y permite <strong>Red local</strong> en Ajustes → a-Shell mini), pega el comando y pulsa Enter:",
+      inst_win: "Abre <strong>PowerShell</strong> (Win + X → Terminal / PowerShell) y pega esta línea (no necesitas instalar nada más):",
+      inst_mac: "Abre <strong>Terminal</strong> en macOS o Linux y pega esta línea:",
+      copy_btn: "📋 Copiar comando", copied: "✓ ¡Copiado!",
+      use_h2: "Paso 3. Primer disparo, botón flotante y actualizaciones", use_sub: "A-Camera se abre sola al terminar. Todo listo en 3 segundos en casa, fuera o sobre cualquier pantalla.",
+      u1_num: "1 · Disparo Bluetooth", u1_mw0: "iPhone → Cámara", u1_mw1: "● BT · Listo", u1_mw2: "Toque", u1_mw3: "Foto / Vídeo", u1_mw4: "Mantener", u1_t: "Cámara nativa del iPhone",
+      u1_p: "Abre la app <strong>Cámara</strong> en el iPhone y pulsa el gran botón blanco de disparo dentro de <strong>A-Camera</strong> en el reloj. <strong>Si no dispara la primera vez</strong>, apaga y enciende Bluetooth una vez en el iPhone para que iOS guarde el servicio HID.",
+      u2_num: "2 · Vista en vivo (casa y calle)", u2_mw0: "Centro de control", u2_mw1: "Duplicar pantalla", u2_mw2: "Corona", u2_mw3: "0.90× zoom", u2_t: "Duplicar pantalla → A-Camera",
+      u2_p: "Abre el Centro de control del iPhone → <strong>Duplicar pantalla → A-Camera</strong>. En exteriores sin router: activa <strong>Punto de acceso</strong> en iPhone, <strong>conecta el reloj a ese Wi-Fi</strong> y luego activa Duplicar pantalla (tráfico local, 0 MB de datos móviles).",
+      u3_num: "3 · Modo sobre pantalla", u3_mw0: "Sobre cualquier app", u3_mw1: "Botón 📷", u3_mw2: "Toque", u3_mw3: "Mini visor", u3_mw4: "Mant.", u3_mw5: "Arrastrar", u3_mw6: "Al borde", u3_t: "Botón flotante sobre cualquier pantalla",
+      u3_p: "Al minimizar A-Camera (sobre un entrenamiento o esfera), queda un botón <strong>📷</strong> arrastrable. <strong>Toque corto</strong> = disparo instantáneo, <strong>pulsación larga (~0.5s)</strong> = abre el mini-visor en vivo con temporizador y pantalla completa.",
+      u4_num: "4 · Actualizaciones y salida limpia", u4_mw0: "A-Camera → ☰ Menú", u4_mw1: "Actualizar v0.5", u4_mw2: "Firma APK", u4_mw3: "Salir arriba", u4_t: "Actualiza directo desde el reloj",
+      u4_p: "Comprueba e instala nuevas versiones sin PC desde <strong>☰ → Buscar actualización</strong> (con firma APK verificada; activa Depuración Wi-Fi 1 minuto si la apagaste). Al terminar, pulsa <strong>✕</strong> arriba para 0% de consumo.",
+      faq_h2: "Preguntas frecuentes",
+      q1: "¿Por qué no hace falta instalar ninguna app en el iPhone?", a1: "A-Camera usa dos estándares nativos de iOS: <strong>AirPlay (Duplicar pantalla)</strong> para el vídeo y <strong>BLE HID (Subir volumen)</strong> para disparar la Cámara nativa, sin jailbreak ni apps extra.",
+      q2: "El disparador no funcionó la primera vez, ¿qué hago?", a2: "iOS guarda en caché los servicios Bluetooth al emparejar. Apaga y vuelve a encender Bluetooth una sola vez en el iPhone para que detecte y recuerde el servicio HID de A-Camera.",
+      q3: "¿Cómo hago fotos en la calle sin router Wi-Fi?", a3: "Para vista en vivo activa el <strong>Punto de acceso</strong> en el iPhone y conecta tu reloj a esa red Wi-Fi (después se conectará solo; 0 MB de datos móviles). Sin vista previa, el disparo funciona solo por Bluetooth.",
+      q4: "¿Cómo funciona el botón flotante durante un entrenamiento?", a4: "Está activo por defecto. Al minimizar A-Camera aparece el botón arrastrable <strong>📷</strong>: <strong>toque corto</strong> dispara al instante; <strong>pulsación larga (~0.5s)</strong> abre el mini-visor con temporizador sobre el entrenamiento.",
+      q5: "¿Consume mucha batería del reloj?", a5: "El vídeo AirPlay está optimizado a 384×682 @ 15 fps con decodificación por hardware. Al terminar, toca la <strong>✕</strong> roja arriba: todo se detiene por completo con <strong>0% de consumo en reposo</strong>.",
+      q6: "¿Cómo actualizo A-Camera desde el propio reloj?", a6: "Abre <strong>A-Camera → ☰ → Buscar actualización</strong>. Descarga el APK desde GitHub, verifica la firma criptográfica v2/v3 SHA-256 y se actualiza sola (si apagaste Depuración Wi-Fi, actívala 1 minuto antes).",
+      sisters_h2: "Otros proyectos open-source nuestros",
+      sis_mw_t: "💳 M-Wallet (M-Кошелёк)", sis_mw_p: "Pagos contactless Mir Pay (incluso con iPhone) + tarjetas de fidelidad offline desde un botón del reloj.",
+      sis_wm_t: "🎵 W-Music", sis_wm_p: "Reproductor offline independiente en 5 idiomas: Yandex Music, Navidrome / Subsonic, SoundCloud y carpetas MP3 por Wi-Fi.",
+      foot_l: "A-Camera • Código abierto (<a href=\"https://github.com/ortailss/a-camera/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">GPL-3.0</a>) • Motor AirPlay basado en <a href=\"https://github.com/FDH2/UxPlay\" target=\"_blank\" rel=\"noopener\">UxPlay</a> y <a href=\"https://github.com/jqssun/android-airplay-server\" target=\"_blank\" rel=\"noopener\">android-airplay-server</a>",
+      foot_r: "Reportar error / sugerir mejora"
+    },
+    de: {
+      title: "A-Camera — iPhone-Kamera-Fernauslöser & Live-Sucher für Huawei Watch 3 / 4",
+      nav_feat: "Funktionen", nav_compat: "Kompatibilität", nav_guide: "Anleitung", nav_install: "Installieren", nav_faq: "FAQ",
+      hero_pill: "Huawei Watch 3 / 4 (HarmonyOS 2–4) • Für iPhone • 5 Sprachen",
+      hero_h1: "Steuere die <em>native iPhone-Kamera</em> direkt von deiner Uhr",
+      hero_lead: "Live-AirPlay-Sucher, sofortiger Bluetooth-Auslöser für Foto &amp; Video, Timer, Intervall und <strong>schwebender Button über jedem Bildschirm</strong>.",
+      hero_note: "<strong>0 Apps auf dem iPhone:</strong> läuft mit Apples nativer Kamera (0.5x / 1x / 3x, 4K60, HDR, ProRAW) und Bildschirmsynchronisierung — im Heim-WLAN oder <strong>unterwegs per Persönlichem Hotspot</strong>.",
+      cta_install: "1-Zeilen-Installation", cta_apk: "APK laden (v0.5.0)",
+      trust1: "<b>✓</b>Open-Source (GPLv3)", trust2: "<b>✓</b>SHA-256 &amp; APK-Signatur", trust3: "<b>✓</b>Keine Cloud, keine Werbung",
+      wo_tag: "Laufen draußen", wo_hr: "Puls (S/min)", wo_pace: "5'12\"  |  4,20 km",
+      tab_vf: "📷 Sucher", tab_wo: "🏃 Overlay-Button", crown_lbl: "Krone:",
+      zoom_fit: "Vollbild", zoom_fill: "Ausfüllen", sec: "s",
+      feat_h2: "Warum A-Camera besser ist als einfache Auslöser", feat_sub: "Gebaut für echte Aufnahmen im Studio, beim Sport und unterwegs — ganz ohne iPhone-App.",
+      f1_t: "100% native iPhone-Kamera", f1_p: "Keine eingeschränkte Drittanbieter-Kamera: nutze Apples native Kamera (Ultraweitwinkel, Tele, HDR, ProRAW, 4K60) direkt in Fotos.",
+      f2_t: "Schwebender Button überall", f2_p: "Der verschiebbare 📷-Button bleibt über Workouts oder Zifferblättern. Kurz tippen = Auslöser, lang drücken = Live-Mini-Sucher.",
+      f3_t: "Draußen ohne WLAN-Router", f3_p: "Aktiviere den Persönlichen Hotspot am iPhone und verbinde die Uhr per WLAN damit — AirPlay läuft lokal mit 0 MB Mobilfunkdaten. Nur Auslöser nutzt reines Bluetooth.",
+      f4_t: "Drehkrone = Sanfter Zoom", f4_p: "Startet bei idealen 0.90×. Drehe die Krone stufenlos von Vollbild (alle Modi sichtbar) bis komplett ausgefülltem Kreis.",
+      f5_t: "Timer, Serie & Intervall", f5_p: "3s / 5s / 10s Countdown mit Vibration, Endlos-Intervall alle 5s (∞5s) und Gedrückthalten für Serienbilder oder QuickTake.",
+      f6_t: "5 Sprachen & Akkuschonend", f6_p: "Sofortiger Sprachwechsel (DE/EN/RU/中文/ES), stummes AirPlay (Kopfhörer-Musik läuft weiter) und rotes ✕ oben für 0% Ruheverbrauch.",
+      compat_h2: "Wird deine Uhr unterstützt?", compat_sub: "Wähle dein Modell für den sofortigen Kompatibilitäts-Check.",
+      chip_wear: "Wear OS (Galaxy Watch, Pixel, OnePlus...)",
+      compat: {
+        hw3: ['ok', '<strong>✓ Volle Unterstützung (live getestet)!</strong> Huawei Watch 3 / 3 Pro / 3 Pro New (HarmonyOS 2–4) laufen perfekt: 1-Zeilen-Setup, AirPlay-Sucher, BLE-Auslöser &amp; Overlay.'],
+        hw4: ['warn', '<strong>✓ Plattform-kompatibel:</strong> Huawei Watch 4 / 4 Pro nutzen HarmonyOS 3–4 mit demselben Android-Subsystem und iPhone-Kopplung. Feedback in GitHub Issues willkommen!'],
+        gt: ['no', '<strong>✗ Nicht unterstützt:</strong> Huawei Watch GT 2–6, Fit und Ultimate 1 nutzen geschlossenes LiteOS ohne APK-Unterstützung.'],
+        hw5: ['no', '<strong>✗ Nicht unterstützt:</strong> Huawei Watch 5 / Ultimate 2 (HarmonyOS 5 NEXT) haben kein Android-APK-Subsystem mehr.'],
+        wear: ['no', '<strong>✗ Nicht unterstützt:</strong> Wear OS 3 / 4 / 5 Uhren lassen sich nicht mit dem iPhone koppeln.'],
+        other: ['no', '<strong>✗ Nicht unterstützt:</strong> Apple Watch hat bereits eine native Kamera-App; Garmin &amp; Amazfit unterstützen keine Android-APKs.']
+      },
+      prep_h2: "Schritt 1. Uhr vorbereiten (30 Sekunden)", prep_sub: "Die genauen Huawei Watch 3 / 4 Menüs sind markiert — nur einmal vor der Installation nötig.",
+      p1_num: "1 · Uhr mit WLAN verbinden", p1_mw0: "Einstellungen → WLAN", p1_mw1: "Dein WLAN", p1_mw2: "Oder iPhone-Hotspot", p1_t: "Gleiches WLAN-Netz",
+      p1_p: "Verbinde die Uhr mit demselben WLAN wie dein iPhone oder PC. Unterwegs ohne Router? Schalte den <strong>Persönlichen Hotspot</strong> am iPhone ein und verbinde die Uhr damit.",
+      p2_num: "2 · Entwickleroptionen", p2_mw0: "Einstellungen → Info", p2_mw1: "Modell", p2_mw2: "Build-Nummer", p2_mw3: "7× tippen", p2_mw4: "Seriennr.", p2_t: "7× auf Build-Nummer tippen",
+      p2_p: "Öffne <strong>Einstellungen → Info</strong> und tippe 7× auf <strong>Build-Nummer / Softwareversion</strong>, bis die Entwickleroptionen aktiv sind.",
+      p3_num: "3 · WLAN-Debugging", p3_mw0: "Entwickleroptionen", p3_mw1: "HDC-Debugging", p3_mw2: "WLAN-Debugging", p3_t: "HDC & WLAN-Debugging aktivieren",
+      p3_p: "Gehe zu <strong>Einstellungen → Entwickleroptionen</strong> und aktiviere beide Schalter. Der Installer findet die Uhr im WLAN automatisch.",
+      p4_num: "4 · Debugging zulassen", p4_mw0: "Debugging zulassen?", p4_mw1: "Immer zulassen", p4_t: "Abfrage auf der Uhr bestätigen",
+      p4_p: "Halte das Display während der Installation wach und wähle <strong>«Immer zulassen» → OK</strong>. Danach kannst du WLAN-Debugging für längere Akkulaufzeit ausschalten — für Updates direkt auf der Uhr einfach 1 Minute einschalten.",
+      inst_h2: "Schritt 2. 1-Zeilen-Installation (ohne Bugjaeger)", inst_sub: "Wähle dein Gerät — das Skript findet die Uhr im WLAN, prüft SHA-256 & APK-v2/v3-Signatur, installiert A-Camera und setzt alle Rechte.",
+      os_iphone: "iPhone (ohne PC)",
+      inst_iphone: "Installiere das kostenlose <a href=\"https://apps.apple.com/app/a-shell-mini/id1543537943\" target=\"_blank\" rel=\"noopener\"><strong>a-Shell mini</strong></a> aus dem App Store, schalte VPN aus (und erlaube <strong>Lokales Netzwerk</strong> in iPhone-Einstellungen → a-Shell mini), füge den Befehl ein und drücke Enter:",
+      inst_win: "Öffne <strong>PowerShell</strong> (Win + X → Terminal / PowerShell) und füge diese 1 Zeile ein (keine Vorinstallation nötig):",
+      inst_mac: "Öffne das <strong>Terminal</strong> unter macOS oder Linux und füge diese Zeile ein:",
+      copy_btn: "📋 Befehl kopieren", copied: "✓ Kopiert!",
+      use_h2: "Schritt 3. Erstes Foto, Overlay-Modus & Updates", use_sub: "A-Camera startet automatisch. In 3 Sekunden startklar — drinnen, draußen und über jedem Bildschirm.",
+      u1_num: "1 · Bluetooth-Auslöser", u1_mw0: "iPhone → Kamera", u1_mw1: "● BT · Bereit", u1_mw2: "Tippen", u1_mw3: "Foto / Video", u1_mw4: "Halten", u1_t: "Native iPhone-Kamera",
+      u1_p: "Öffne die <strong>Kamera</strong> am iPhone und tippe auf den großen weißen Auslöser in der <strong>A-Camera</strong>-App auf der Uhr. <strong>Falls es beim allerersten Mal nicht auslöst</strong>: Bluetooth am iPhone einmal AUS und wieder EIN schalten, damit iOS den HID-Dienst speichert.",
+      u2_num: "2 · Live-Vorschau (Drinnen & Draußen)", u2_mw0: "iPhone Kontrollzentrum", u2_mw1: "Bildschirmsync", u2_mw2: "Krone", u2_mw3: "0.90× Zoom", u2_t: "Bildschirmsync → A-Camera",
+      u2_p: "Öffne am iPhone das Kontrollzentrum → <strong>Bildschirmsynchronisierung → A-Camera</strong>. Draußen ohne Router: <strong>Persönlichen Hotspot</strong> am iPhone einschalten, <strong>Uhr per WLAN mit dem Hotspot verbinden</strong> und dann Bildschirmsync starten (lokal, 0 MB Datenvolumen).",
+      u3_num: "3 · Overlay-Modus", u3_mw0: "Über jeder App", u3_mw1: "Button 📷", u3_mw2: "Tippen", u3_mw3: "Mini-Sucher", u3_mw4: "Halten", u3_mw5: "Ziehen", u3_mw6: "Am Rand", u3_t: "Schwebender Button über jedem Bildschirm",
+      u3_p: "Wenn A-Camera minimiert ist (z. B. über einem Workout oder Zifferblatt), bleibt der verschiebbare <strong>📷</strong>-Button sichtbar. <strong>Kurz tippen</strong> = sofort auslösen, <strong>lang drücken (~0,5s)</strong> = Live-Mini-Sucher mit Timer und Vollbild-Button.",
+      u4_num: "4 · Direkt-Updates & Beenden", u4_mw0: "A-Camera → ☰ Menü", u4_mw1: "Update v0.5", u4_mw2: "APK-Signatur", u4_mw3: "Beenden oben", u4_t: "Updates direkt auf der Uhr",
+      u4_p: "Neue Versionen ohne PC über <strong>☰ → Update prüfen</strong> laden und installieren (mit APK-Signaturprüfung; WLAN-Debugging ggf. kurz für 1 Minute aktivieren). Zum Beenden oben <strong>✕</strong> tippen — 0% Ruheverbrauch.",
+      faq_h2: "Häufige Fragen",
+      q1: "Warum muss auf dem iPhone keine App installiert werden?", a1: "A-Camera nutzt zwei eingebaute iOS-Standards: <strong>AirPlay (Bildschirmsynchronisierung)</strong> für das Bild und <strong>BLE HID (Lauter)</strong> als Auslöser der nativen Kamera — ganz ohne Jailbreak oder Begleit-App.",
+      q2: "Der Auslöser reagiert beim ersten Start nicht — was tun?", a2: "iOS speichert Bluetooth-Dienste beim Koppeln zwischen. Schalte Bluetooth am iPhone einmal aus und wieder ein — danach erkennt und merkt sich iOS den HID-Dienst dauerhaft.",
+      q3: "Wie funktioniert die Vorschau draußen ohne WLAN-Router?", a3: "Aktiviere den <strong>Persönlichen Hotspot</strong> am iPhone und verbinde deine Uhr per WLAN damit (danach verbindet sie sich automatisch; lokaler Stream mit 0 MB mobilem Datenverbrauch). Ohne Vorschau reicht reines Bluetooth.",
+      q4: "Wie nutze ich den schwebenden Button während eines Workouts?", a4: "Das Overlay ist standardmäßig aktiv. Minimiere A-Camera ins Workout: der verschiebbare <strong>📷</strong>-Button bleibt am Rand. <strong>Kurz tippen</strong> löst sofort aus; <strong>lang drücken (~0,5s)</strong> öffnet den Live-Mini-Sucher mit Timer.",
+      q5: "Verbraucht A-Camera viel Uhr-Akku?", a5: "Aktives AirPlay-Streaming ist auf 384×682 @ 15 fps Hardware-Dekodierung optimiert. Tippe nach dem Fotografieren einfach auf das rote <strong>✕</strong> oben: Dienst, AirPlay, BLE und Overlay stoppen komplett mit <strong>0% Ruheverbrauch</strong>.",
+      q6: "Wie aktualisiere ich A-Camera direkt auf der Uhr?", a6: "Öffne <strong>A-Camera → ☰ → Update prüfen</strong>. Die App prüft GitHub Releases, lädt die APK, verifiziert das v2/v3-Zertifikat per SHA-256 und aktualisiert sich selbst (WLAN-Debugging ggf. 1 Minute aktivieren).",
+      sisters_h2: "Weitere Open-Source-Uhrprojekte von uns",
+      sis_mw_t: "💳 M-Wallet (M-Кошелёк)", sis_mw_p: "Kontaktloses Mir Pay (auch mit iPhone!) + Offline-Kundenkarten direkt per Knopfdruck auf der Uhr.",
+      sis_wm_t: "🎵 W-Music", sis_wm_p: "Eigenständiger Offline-Musikplayer in 5 Sprachen: Yandex Music, Navidrome / Subsonic, SoundCloud &amp; WLAN-MP3-Ordner.",
+      foot_l: "A-Camera • Open-Source (<a href=\"https://github.com/ortailss/a-camera/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">GPL-3.0</a>) • AirPlay-Kern basiert auf <a href=\"https://github.com/FDH2/UxPlay\" target=\"_blank\" rel=\"noopener\">UxPlay</a> &amp; <a href=\"https://github.com/jqssun/android-airplay-server\" target=\"_blank\" rel=\"noopener\">android-airplay-server</a>",
+      foot_r: "Bug melden / Idee vorschlagen"
+    }
+  };
+
+  let curLang = 'en';
+  let curCompatId = 'hw3';
+  const timerNums = [0, 3, 5, 10, -5];
+  let tIdx = 0;
+
   const sceneVf = document.getElementById('sceneViewfinder');
   const sceneWo = document.getElementById('sceneWorkout');
   const zoomRow = document.getElementById('zoomRow');
@@ -694,36 +1041,64 @@
   const woBubble = document.getElementById('woBubble');
   const woMini = document.getElementById('woMini');
   const woMiniTimer = document.getElementById('woMiniTimer');
+  const compatRes = document.getElementById('compatResult');
 
-  const timers = ['0с','3с','5с','10с','∞5с'];
-  let tIdx = 0;
-
+  function fmtTimer(v){
+    const u = (I18N[curLang] && I18N[curLang].sec) || 's';
+    return v < 0 ? ('∞' + Math.abs(v) + u) : (v + u);
+  }
+  function renderTimer(){
+    const lbl = fmtTimer(timerNums[tIdx]);
+    simTimer.textContent = lbl;
+    woMiniTimer.textContent = lbl;
+  }
   function flash(){
     wfFlash.classList.add('on');
     setTimeout(()=>wfFlash.classList.remove('on'), 130);
   }
-
   function updateZoom(){
+    const d = I18N[curLang] || I18N.en;
     const v = (Number(simZoom.value) / 100);
-    simZoomVal.textContent = v <= 0.57 ? 'Весь экран' : (v >= 1.23 ? 'Во весь круг' : v.toFixed(2) + '×');
+    simZoomVal.textContent = v <= 0.57 ? d.zoom_fit : (v >= 1.23 ? d.zoom_fill : v.toFixed(2) + '×');
     wfPhoto.style.transform = 'scale(' + (0.65 + (v - 0.55) * 0.95).toFixed(2) + ')';
   }
-  simZoom.addEventListener('input', updateZoom);
-  updateZoom();
+  function renderCompat(){
+    const d = I18N[curLang] || I18N.en;
+    const [cls, html] = d.compat[curCompatId];
+    compatRes.className = 'compat-res ' + cls;
+    compatRes.innerHTML = html;
+  }
 
-  simTimer.addEventListener('click', ()=>{
-    tIdx = (tIdx + 1) % timers.length;
-    simTimer.textContent = timers[tIdx];
-    woMiniTimer.textContent = timers[tIdx];
+  function setLang(code){
+    curLang = I18N[code] ? code : 'en';
+    const d = I18N[curLang];
+    document.documentElement.lang = curLang;
+    document.title = d.title;
+    document.querySelectorAll('[data-i]').forEach(el=>{
+      const k = el.getAttribute('data-i');
+      if (d[k] !== undefined) el.textContent = d[k];
+    });
+    document.querySelectorAll('[data-ih]').forEach(el=>{
+      const k = el.getAttribute('data-ih');
+      if (d[k] !== undefined) el.innerHTML = d[k];
+    });
+    document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active', b.getAttribute('data-lang')===curLang));
+    renderTimer();
+    updateZoom();
+    renderCompat();
+    try { localStorage.setItem('acamera_site_lang', curLang); } catch(e){}
+  }
+
+  document.querySelectorAll('.lang-btn').forEach(b=>{
+    b.addEventListener('click', ()=>setLang(b.getAttribute('data-lang')));
   });
-  woMiniTimer.addEventListener('click', ()=>{
-    tIdx = (tIdx + 1) % timers.length;
-    simTimer.textContent = timers[tIdx];
-    woMiniTimer.textContent = timers[tIdx];
-  });
+  simZoom.addEventListener('input', updateZoom);
+
+  simTimer.addEventListener('click', ()=>{ tIdx = (tIdx + 1) % timerNums.length; renderTimer(); });
+  woMiniTimer.addEventListener('click', ()=>{ tIdx = (tIdx + 1) % timerNums.length; renderTimer(); });
 
   simShutter.addEventListener('click', ()=>{
-    if (timers[tIdx] === '0с') { flash(); return; }
+    if (timerNums[tIdx] === 0) { flash(); return; }
     let left = 3;
     wfCd.textContent = left;
     wfCd.style.display = 'flex';
@@ -753,27 +1128,15 @@
     document.querySelector('.mode-tab[data-mode="vf"]').click();
   });
 
-  // Compatibility selector
-  const compatData = {
-    hw3: ['ok', '<strong>✓ Полная поддержка (проверено вживую)!</strong> Huawei Watch 3 / 3 Pro / 3 Pro New (HarmonyOS 2–4) работают идеально: установка в 1 команду прямо с iPhone или ПК, живой видоискатель AirPlay, BLE-спуск и плавающая кнопка поверх тренировок.'],
-    hw4: ['warn', '<strong>✓ Совместимо по платформе (ждём живой отзыв):</strong> Huawei Watch 4 / 4 Pro работают на HarmonyOS 3–4 с той же Android-подсистемой и связкой с iPhone. Если проверите на Watch 4 — напишите в Issues на GitHub!'],
-    gt: ['no', '<strong>✗ Не поддерживается:</strong> часы Huawei Watch GT 2–6, Watch Fit и Ultimate 1 работают на закрытой LiteOS (RTOS), куда невозможно устанавливать Android APK.'],
-    hw5: ['no', '<strong>✗ Не поддерживается:</strong> в Huawei Watch 5 / Ultimate 2 (HarmonyOS 5 NEXT) убрана Android-подсистема, поэтому установка APK недоступна.'],
-    wear: ['no', '<strong>✗ Не поддерживается:</strong> часы на Wear OS 3 / 4 / 5 (Galaxy Watch, Pixel Watch, OnePlus и др.) вообще не подключаются к iPhone, а на старых Wear OS 2 приложение не тестировалось.'],
-    other: ['no', '<strong>✗ Не поддерживается:</strong> для Apple Watch есть встроенное приложение «Камера», а Garmin и Amazfit не поддерживают установку Android APK.']
-  };
-  const compatRes = document.getElementById('compatResult');
   document.querySelectorAll('#compatChips .chip').forEach(ch=>{
     ch.addEventListener('click', ()=>{
       document.querySelectorAll('#compatChips .chip').forEach(c=>c.classList.remove('active'));
       ch.classList.add('active');
-      const [cls, html] = compatData[ch.dataset.id];
-      compatRes.className = 'compat-res ' + cls;
-      compatRes.innerHTML = html;
+      curCompatId = ch.dataset.id;
+      renderCompat();
     });
   });
 
-  // OS Install Tabs
   document.querySelectorAll('#osTabs .os-tab').forEach(tab=>{
     tab.addEventListener('click', ()=>{
       document.querySelectorAll('#osTabs .os-tab').forEach(t=>t.classList.remove('active'));
@@ -783,17 +1146,29 @@
     });
   });
 
-  // Copy buttons
   document.querySelectorAll('.copy-btn').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       const txt = document.getElementById(btn.dataset.copy).textContent.trim();
       navigator.clipboard.writeText(txt).then(()=>{
-        const orig = btn.textContent;
-        btn.textContent = '✓ Скопировано!';
-        setTimeout(()=>btn.textContent = orig, 1600);
+        btn.textContent = (I18N[curLang] && I18N[curLang].copied) || '✓ OK!';
+        setTimeout(()=>{ btn.textContent = (I18N[curLang] && I18N[curLang].copy_btn) || 'Copy'; }, 1600);
       });
     });
   });
+
+  let saved = null;
+  try { saved = localStorage.getItem('acamera_site_lang'); } catch(e){}
+  const nav = (navigator.language || 'en').slice(0, 2).toLowerCase();
+  const initLang = saved && I18N[saved] ? saved : (I18N[nav] ? nav : 'en');
+  setLang(initLang);
+
+  // Auto-select OS tab by User-Agent
+  const ua = navigator.userAgent || '';
+  let osTab = 'iphone';
+  if (/Windows/i.test(ua)) osTab = 'win';
+  else if (/Macintosh|Linux/i.test(ua) && !/iPhone|iPad|iPod|Android/i.test(ua)) osTab = 'mac';
+  const osBtn = document.querySelector('#osTabs .os-tab[data-os="' + osTab + '"]');
+  if (osBtn) osBtn.click();
 })();
 </script>
 </body>

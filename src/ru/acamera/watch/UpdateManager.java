@@ -100,22 +100,22 @@ public final class UpdateManager {
 
     public static void downloadVerifyAndInstall(Context ctx, String apkUrl, StatusCallback cb) throws Exception {
         if (!INSTALL_LOCK.compareAndSet(false, true)) {
-            cb.onStatus("Обновление уже идёт...");
+            cb.onStatus(L10n.t("upd_in_progress"));
             return;
         }
         File localApk = null;
         try {
             boolean useLocalAdb = LocalAdbClient.isLocalAdbAvailable();
             if (!useLocalAdb && !hasSystemInstallUi(ctx)) {
-                cb.onStatus("Включите Отладку по Wi-Fi");
+                cb.onStatus(L10n.t("upd_enable_adb"));
                 return;
             }
 
             localApk = File.createTempFile("acamera_upd_", ".apk", ctx.getCacheDir());
-            cb.onStatus("Скачивание APK...");
+            cb.onStatus(L10n.t("upd_downloading"));
             downloadApkWithAllowlist(apkUrl, localApk);
 
-            cb.onStatus("Проверка подписи...");
+            cb.onStatus(L10n.t("upd_verifying"));
             verifyApkMatchesInstalledCert(ctx, localApk);
 
             if (useLocalAdb) {
@@ -400,11 +400,11 @@ public final class UpdateManager {
         PendingIntent pi = PendingIntent.getBroadcast(ctx, sessionId, recv, flags);
         session.commit(pi.getIntentSender());
         session.close();
-        cb.onStatus("Подтвердите установку");
+        cb.onStatus(L10n.t("upd_confirm"));
     }
 
     private static void installViaLocalAdb(Context ctx, File apkFile, StatusCallback cb) throws Exception {
-        cb.onStatus("Подключение к ADB...");
+        cb.onStatus(L10n.t("upd_adb_connect"));
         byte[] rnd = new byte[6];
         new SecureRandom().nextBytes(rnd);
         StringBuilder hex = new StringBuilder(12);
@@ -438,7 +438,7 @@ public final class UpdateManager {
             }
             // Delete local cache file BEFORE triggering process-replacing pm install
             try { apkFile.delete(); } catch (Throwable ignored) {}
-            cb.onStatus("Установка (~5 сек)...");
+            cb.onStatus(L10n.t("upd_installing"));
             adb.shell(detachedScript);
         }
     }

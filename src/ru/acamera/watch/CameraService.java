@@ -137,6 +137,7 @@ public final class CameraService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        L10n.init(this);
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         vibrator = (Vibrator) getSystemService(VIBRATOR_SERVICE);
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
@@ -146,7 +147,7 @@ public final class CameraService extends Service {
         timerMode = prefs.getInt(KEY_TIMER_MODE, 0);
 
         createNotificationChannel();
-        enterForeground("Готова • BLE + AirPlay");
+        enterForeground(L10n.t("notif_ready"));
 
         videoDecoder = new VideoDecoder();
         bleHid = new BleHidController(this, () -> {
@@ -262,9 +263,16 @@ public final class CameraService extends Service {
     }
 
     public static String formatTimerLabel(int mode) {
-        if (mode == 0) return "0с";
-        if (mode > 0) return mode + "с";
-        return "∞" + Math.abs(mode) + "с";
+        String u = L10n.t("sec_unit");
+        if (mode == 0) return "0" + u;
+        if (mode > 0) return mode + u;
+        return "∞" + Math.abs(mode) + u;
+    }
+
+    public void onLanguageChanged() {
+        updateForegroundStatus();
+        updateOverlayVisuals();
+        notifyUi();
     }
 
     public boolean isOverlayEnabled() { return overlayEnabled; }
@@ -542,7 +550,7 @@ public final class CameraService extends Service {
 
         // Hint label if AirPlay isn't streaming yet
         miniHintLabel = new TextView(this);
-        miniHintLabel.setText(isMirroringActive() ? "" : "AirPlay: A-Camera\n(или жми спуск)");
+        miniHintLabel.setText(isMirroringActive() ? "" : L10n.t("mini_hint"));
         miniHintLabel.setTextColor(Color.parseColor("#B0C4DE"));
         miniHintLabel.setTextSize(11f);
         miniHintLabel.setGravity(Gravity.CENTER);
@@ -687,7 +695,7 @@ public final class CameraService extends Service {
             if (bubbleInner != null) bubbleInner.invalidate();
             if (miniTimerBtn != null) miniTimerBtn.setText(formatTimerLabel(timerMode));
             if (miniHintLabel != null) {
-                miniHintLabel.setText(isMirroringActive() ? "" : "AirPlay: A-Camera\n(или жми спуск)");
+                miniHintLabel.setText(isMirroringActive() ? "" : L10n.t("mini_hint"));
             }
             if (miniCountdownLabel != null) {
                 if (countdownRemaining > 0) {
@@ -778,9 +786,9 @@ public final class CameraService extends Service {
 
     private void updateForegroundStatus() {
         String text;
-        if (isMirroringActive()) text = "Превью AirPlay активно";
-        else if (isAirPlayRunning()) text = "Ждёт Повтор экрана → A-Camera";
-        else text = "Только Bluetooth-спуск";
+        if (isMirroringActive()) text = L10n.t("notif_live");
+        else if (isAirPlayRunning()) text = L10n.t("notif_waiting");
+        else text = L10n.t("notif_ble_only");
         enterForeground(text);
     }
 

@@ -439,8 +439,8 @@ def download_and_verify_apk(custom_url=None) -> bytes:
     last_err = None
     for u in urls:
         try:
-            print(f"Загрузка APK: {u}")
-            req = urllib.request.Request(u, headers={"User-Agent": "ACameraInstaller/0.4"})
+            print(f"Downloading APK: {u}")
+            req = urllib.request.Request(u, headers={"User-Agent": "ACameraInstaller/0.5"})
             with urllib.request.urlopen(req, timeout=25) as resp:
                 parsed = urllib.parse.urlparse(resp.geturl())
                 final_host = (parsed.hostname or "").lower()
