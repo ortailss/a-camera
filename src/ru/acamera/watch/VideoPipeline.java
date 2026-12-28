@@ -9,6 +9,7 @@ import android.opengl.EGLSurface;
 import android.opengl.GLES11Ext;
 import android.opengl.GLES20;
 import android.opengl.Matrix;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.Surface;
 
@@ -113,9 +114,9 @@ public final class VideoPipeline {
             // When detaching a Surface, wait (bounded) so ACamVideoGL destroys EGLSurface
             // BEFORE caller calls surface.release(), preventing native EGL_BAD_SURFACE / SIGSEGV!
             if (surface == null && running && Thread.currentThread() != thread) {
-                long deadline = System.currentTimeMillis() + 450L;
+                long deadline = SystemClock.elapsedRealtime() + 450L;
                 while (displayDirty && running) {
-                    long rem = deadline - System.currentTimeMillis();
+                    long rem = deadline - SystemClock.elapsedRealtime();
                     if (rem <= 0L) break;
                     try { lock.wait(rem); } catch (InterruptedException ignored) { break; }
                 }

@@ -168,7 +168,7 @@ def parse_target(raw: str):
     if not (1 <= port <= 65535):
         raise ValueError("Некорректный порт ADB (1..65535)")
     ip = ipaddress.IPv4Address(host.strip())
-    if (not ip.is_private) or ip.is_unspecified or ip.is_loopback or ip.is_multicast or ip.is_reserved:
+    if (not ip.is_private) or ip.is_unspecified or ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_reserved:
         raise ValueError("Разрешены только локальные IP (192.168.x.x / 10.x.x.x / 172.16-31.x.x)")
     return str(ip), port
 
@@ -314,7 +314,8 @@ class ADB:
 
 def _is_private_host(host: str) -> bool:
     try:
-        return ipaddress.IPv4Address(host).is_private
+        ip = ipaddress.IPv4Address(host)
+        return ip.is_private and not (ip.is_loopback or ip.is_link_local or ip.is_unspecified or ip.is_multicast or ip.is_reserved)
     except Exception:
         return False
 
@@ -436,18 +437,30 @@ def download_and_verify_apk(custom_url=None) -> bytes:
         initial_private = _is_private_host((init_parsed.hostname or "").lower())
         if not initial_private and init_parsed.scheme != "https":
             raise RuntimeError("Для публичных URL разрешён только HTTPS")
+
+    def _validate_url(url_str: str) -> None:
+        parsed = urllib.parse.urlparse(url_str)
+        host = (parsed.hostname or "").lower()
+        is_dev_lan = bool(initial_private and _is_private_host(host))
+        if not is_dev_lan:
+            if parsed.scheme != "https" or host not in ALLOWED_PUBLIC_HOSTS:
+                raise RuntimeError(f"Заблокирован недоверенный URL: {parsed.scheme}://{host}")
+
+    class _StrictRedirectHandler(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            abs_url = urllib.parse.urljoin(req.full_url, newurl)
+            _validate_url(abs_url)
+            return super().redirect_request(req, fp, code, msg, headers, abs_url)
+
+    opener = urllib.request.build_opener(_StrictRedirectHandler)
     last_err = None
     for u in urls:
         try:
+            _validate_url(u)
             print(f"Downloading APK: {u}")
-            req = urllib.request.Request(u, headers={"User-Agent": "ACameraInstaller/0.5"})
-            with urllib.request.urlopen(req, timeout=25) as resp:
-                parsed = urllib.parse.urlparse(resp.geturl())
-                final_host = (parsed.hostname or "").lower()
-                is_dev_lan = bool(initial_private and _is_private_host(final_host))
-                if not is_dev_lan:
-                    if parsed.scheme != "https" or final_host not in ALLOWED_PUBLIC_HOSTS:
-                        raise RuntimeError(f"Заблокирован недоверенный URL: {parsed.scheme}://{final_host}")
+            req = urllib.request.Request(u, headers={"User-Agent": "ACameraInstaller/1.0"})
+            with opener.open(req, timeout=25) as resp:
+                _validate_url(resp.geturl())
                 chunks = bytearray()
                 while True:
                     b = resp.read(32768)

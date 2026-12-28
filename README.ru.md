@@ -16,7 +16,7 @@
 
 ---
 
-## Возможности (v1.0.0)
+## Возможности (v1.0.1)
 
 - 🌐 **5 встроенных языков** с мгновенным переключением прямо в меню часов (`☰ → Язык`): **Русский, English, 简体中文, Español, Deutsch** (+ Авто по языку системы).
 - 📸 **Живой видоискатель родной Камеры iPhone (AirPlay)** — встроенный AirPlay-приёмник **`A-Camera`** с аппаратным H.264-декодером (`384×682 @ 15 fps`). Снимаете родной «Камерой» Apple (все объективы `0.5x / 1x / 3x`, HDR, ProRAW, 4K60, сохранение сразу в «Фото»).
@@ -30,7 +30,7 @@
   - Удержание — серия Burst (в Фото) или запись QuickTake (в Видео);
   - Таймер **`0с → 3с → 5с → 10с → ∞5с`** (интервалометр каждые 5 секунд).
 - 🎛 **Плавный зум коронкой и поворот `↻` в 1 тап** — старт в **`0.90×`**, зум от **«Весь экран»** до **«Во весь круг»** и поворот **`0° / 90° / 180° / 270°`** для горизонтальной или перевёрнутой съёмки на штативе.
-- 🖱 **Режим BLE-курсора / трекпада (опция в `☰`)** — включите **`☰ → Курсор / Трекпад`** (требует AssistiveTouch на iPhone) и нажмите на верхнюю пилюлю: нижняя панель спуска скрывается, превью само спускается к кнопкам родной Камеры iPhone (`0.5x / 1x / 3x`, `ФОТО / ВИДЕО`, смена камеры), палец водит курсор (тап = клик/фокус, удержание = AE/AF Lock), а коронка прокручивает экран вверх/вниз!
+- 🖱 **Режим BLE-курсора / трекпада (опция в `☰`)** — включите **`☰ → Курсор / Трекпад`** (требует AssistiveTouch на iPhone) и нажмите на верхнюю пилюлю: нижняя панель спуска скрывается, превью само спускается к кнопкам родной Камеры iPhone (`0.5x / 1x / 3x`, `ФОТО / ВИДЕО`, смена камеры), палец водит курсор (тап = клик/фокус, удержание = AE/AF Lock), а коронка плавно двигает область просмотра вверх/вниз по кадру iPhone!
 - 🔄 **Обновление прямо с часов без ПК** — через **`☰ → Проверить обновление`**: проверяет релиз на GitHub, сверяет подпись APK v2/v3 + SPKI и анти-откат, ставит через локальный ADB (`127.0.0.1:5555`), перезапускает Bluetooth для переподхвата HID и сохраняет все права.
 - 🔋 **Бережёт заряд и наушники** — звук AirPlay отключён (музыка в наушниках играет дальше), настраиваемый **Автовыход** при простое (`ВЫКЛ / 15 / 30 / 60 мин`), а кнопка **`✕`** сверху гасит сервис в **0% разряда**.
 
@@ -54,15 +54,15 @@
 
 - **iPhone (`a-Shell` / `a-Shell mini` из App Store):**
   ```sh
-  python3 -c "import hashlib,urllib.request;d=urllib.request.urlopen('https://github.com/ortailss/a-camera/releases/download/v1.0.0/iphone-install.py').read();assert hashlib.sha256(d).hexdigest()=='4b793464446500169ad22d4bcabdf06a4811b6912be0143438e8b8b7f204624d','SHA-256 mismatch';exec(d.decode())"
+  python3 -c "import hashlib,urllib.request;d=urllib.request.urlopen('https://github.com/ortailss/a-camera/releases/download/v1.0.1/iphone-install.py').read();assert hashlib.sha256(d).hexdigest()=='1d1b9a534a58a908c0e4cbe3acd15323b49f761762d22f24f1fd4694de6cda3d','SHA-256 mismatch';exec(d.decode())"
   ```
 - **Windows (PowerShell 5.1 / 7+):**
   ```powershell
-  [Net.ServicePointManager]::SecurityProtocol=3072;$b=(New-Object Net.WebClient).DownloadData('https://github.com/ortailss/a-camera/releases/download/v1.0.0/install.ps1');if(([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))-replace'-').ToLower()-ne'f5c1825dd7a9dd7b2462292010c6e7a8f454e607ab293d3ed1e7f62eb3714dec'){throw 'SHA-256 mismatch'};iex([Text.Encoding]::UTF8.GetString($b))
+  [Net.ServicePointManager]::SecurityProtocol=3072;$b=(New-Object Net.WebClient).DownloadData('https://github.com/ortailss/a-camera/releases/download/v1.0.1/install.ps1');if(([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))-replace'-').ToLower()-ne'cc8d95233d73820efcf8b25d2e378895611d30d47c474df75d8a3aa6c27f8292'){throw 'SHA-256 mismatch'};iex([Text.Encoding]::UTF8.GetString($b))
   ```
 - **macOS / Linux (Терминал):**
   ```sh
-  f=$(mktemp) && curl -fsSL https://github.com/ortailss/a-camera/releases/download/v1.0.0/install.sh -o "$f" && [ "$( (sha256sum "$f" 2>/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "e1a92346f2a16289d8712af8bf19fa0d266ff066478342c6c3dd9d4268febb25" ] && sh "$f" < /dev/tty; rm -f "$f"
+  f=$(mktemp) && curl -fsSL https://github.com/ortailss/a-camera/releases/download/v1.0.1/install.sh -o "$f" && [ "$( (sha256sum "$f" 2>/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "1d91ac2a3b01e1744224da68e79eaa566e0b66e5a8ab650dc617b0fc2d4e6cdd" ] && sh "$f" < /dev/tty; rm -f "$f"
   ```
 
 ---

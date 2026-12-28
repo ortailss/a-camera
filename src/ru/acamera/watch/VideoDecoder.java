@@ -5,6 +5,7 @@ import android.media.MediaCodecInfo;
 import android.media.MediaCodecList;
 import android.media.MediaFormat;
 import android.os.Build;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.Surface;
 
@@ -25,6 +26,9 @@ public final class VideoDecoder {
     private static final String TAG = "ACam.Video";
     private static final String MIME_AVC = MediaFormat.MIMETYPE_VIDEO_AVC;
     private static final String MIME_HEVC = MediaFormat.MIMETYPE_VIDEO_HEVC;
+    private static final int MAX_VIDEO_DIM = 1920;
+    private static final int MAX_FRAME_BYTES = 2 * 1024 * 1024;
+    private static final int MAX_CODEC_INPUT_BYTES = 4 * 1024 * 1024;
 
     private final Object lock = new Object();
     private final Object surfaceLock = new Object();
@@ -43,6 +47,7 @@ public final class VideoDecoder {
     private byte[] cachedCsd = null;
     private boolean cachedCsdH265 = false;
     private boolean gotFirstFrame = false;
+    private volatile boolean released = false;
     private ScheduledFuture<?> pendingDrain;
     private final MediaCodec.BufferInfo bufferInfo = new MediaCodec.BufferInfo();
 
@@ -52,7 +57,7 @@ public final class VideoDecoder {
     private long lastFpsTick = 0L;
 
     public int getFps() {
-        if (System.currentTimeMillis() - lastFrameAtMs > 2000L) return 0;
+        if (SystemClock.elapsedRealtime() - lastFrameAtMs > 2000L) return 0;
         return fps;
     }
     public int getWidth() { return width; }
@@ -60,7 +65,7 @@ public final class VideoDecoder {
 
     public void setResolution(int w, int h) {
         synchronized (lock) {
-            if (w <= 0 || h <= 0) return;
+            if (released || w <= 0 || h <= 0 || w > MAX_VIDEO_DIM || h > MAX_VIDEO_DIM) return;
             if (w == width && h == height) return;
             width = w;
             height = h;
@@ -98,9 +103,9 @@ public final class VideoDecoder {
     }
 
     public void feedFrame(byte[] data, long ntpTimeNs, boolean isH265) {
-        if (data == null || data.length < 5) return;
+        if (released || data == null || data.length < 5 || data.length > MAX_FRAME_BYTES) return;
         synchronized (lock) {
-            if (width <= 0 || height <= 0) return;
+            if (released || width <= 0 || height <= 0) return;
 
             boolean hasCsd = hasCodecConfig(data, isH265);
             boolean hasIdr = hasIdrSlice(data, isH265);
@@ -187,25 +192,27 @@ public final class VideoDecoder {
     }
 
     private void scheduleDelayedDrainLocked(long delayMs) {
-        if (drainExec.isShutdown()) return;
+        if (released || drainExec.isShutdown()) return;
         cancelPendingDrainLocked();
-        pendingDrain = drainExec.schedule(() -> {
-            synchronized (lock) {
-                if (codec == null) return;
-                try {
-                    boolean rendered = drainOutputLocked(40_000L);
-                    if (!rendered && !gotFirstFrame) {
-                        // One more delayed sweep for slow initial HW decoder warm-up on static screens
-                        pendingDrain = drainExec.schedule(() -> {
-                            synchronized (lock) {
-                                if (codec == null) return;
-                                try { drainOutputLocked(60_000L); } catch (Throwable ignored) {}
-                            }
-                        }, 180L, TimeUnit.MILLISECONDS);
-                    }
-                } catch (Throwable ignored) {}
-            }
-        }, delayMs, TimeUnit.MILLISECONDS);
+        try {
+            pendingDrain = drainExec.schedule(() -> {
+                synchronized (lock) {
+                    if (released || codec == null) return;
+                    try {
+                        boolean rendered = drainOutputLocked(40_000L);
+                        if (!rendered && !gotFirstFrame && !released && !drainExec.isShutdown()) {
+                            // One more delayed sweep for slow initial HW decoder warm-up on static screens
+                            pendingDrain = drainExec.schedule(() -> {
+                                synchronized (lock) {
+                                    if (released || codec == null) return;
+                                    try { drainOutputLocked(60_000L); } catch (Throwable ignored) {}
+                                }
+                            }, 180L, TimeUnit.MILLISECONDS);
+                        }
+                    } catch (Throwable ignored) {}
+                }
+            }, delayMs, TimeUnit.MILLISECONDS);
+        } catch (Throwable ignored) {}
     }
 
     private void cancelPendingDrainLocked() {
@@ -263,7 +270,8 @@ public final class VideoDecoder {
         try {
             MediaFormat fmt = MediaFormat.createVideoFormat(mime, width, height);
             fmt.setInteger(MediaFormat.KEY_FRAME_RATE, 30);
-            fmt.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, Math.max(width * height, 1024 * 1024));
+            int maxInput = (int) Math.min(MAX_CODEC_INPUT_BYTES, Math.max((long) width * (long) height, 1024L * 1024L));
+            fmt.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, maxInput);
             if (Build.VERSION.SDK_INT >= 29) {
                 fmt.setInteger("allow-frame-drop", 1);
             }
@@ -345,7 +353,7 @@ public final class VideoDecoder {
     }
 
     private void updateFps() {
-        long now = System.currentTimeMillis();
+        long now = SystemClock.elapsedRealtime();
         lastFrameAtMs = now;
         if (lastFpsTick == 0L) lastFpsTick = now;
         framesInSec++;
@@ -357,9 +365,11 @@ public final class VideoDecoder {
     }
 
     public void release() {
-        drainExec.shutdownNow();
         synchronized (lock) {
+            released = true;
+            cancelPendingDrainLocked();
             stopCodecLocked();
+            drainExec.shutdownNow();
         }
         pipeline.release();
     }

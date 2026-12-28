@@ -103,25 +103,27 @@ public final class LocalAdbClient implements Closeable {
     public static LocalAdbClient connectLocal(Context ctx, StatusSink sink) throws Exception {
         KeyPair kp = loadOrCreateKeyPair(ctx);
         Socket sock = new Socket();
-        sock.connect(new InetSocketAddress("127.0.0.1", 5555), 4000);
-        LocalAdbClient client = new LocalAdbClient(sock, kp);
+        LocalAdbClient client = null;
         try {
+            sock.connect(new InetSocketAddress("127.0.0.1", 5555), 4000);
+            client = new LocalAdbClient(sock, kp);
             LocalAdbClient ready = client.handshake(kp, sink);
             if (ready != client) {
                 client.close();
             }
             return ready;
         } catch (Throwable t) {
-            client.close();
+            if (client != null) client.close();
+            else try { sock.close(); } catch (Throwable ignored) {}
             throw t;
         }
     }
 
     /** Fast probe using only AUTH_SIGNATURE (never pops a second dialog). Returns connected client or null. */
     private static LocalAdbClient tryConnectSignedOnly(KeyPair kp) {
+        Socket s = new Socket();
         LocalAdbClient probe = null;
         try {
-            Socket s = new Socket();
             s.connect(new InetSocketAddress("127.0.0.1", 5555), 2000);
             probe = new LocalAdbClient(s, kp);
             probe.writePacket(CMD_CNXN, ADB_VERSION, ADB_MAX_DATA, "host::\0".getBytes(StandardCharsets.UTF_8));
@@ -144,6 +146,7 @@ public final class LocalAdbClient implements Closeable {
             }
         } catch (Throwable ignored) {}
         if (probe != null) probe.close();
+        else try { s.close(); } catch (Throwable ignored) {}
         return null;
     }
 
@@ -466,6 +469,12 @@ public final class LocalAdbClient implements Closeable {
         try (FileOutputStream fos = new FileOutputStream(f)) {
             fos.write(data);
         }
+        try {
+            f.setReadable(false, false);
+            f.setReadable(true, true);
+            f.setWritable(false, false);
+            f.setWritable(true, true);
+        } catch (Throwable ignored) {}
     }
 
     private static void putIntLE(byte[] buf, int off, int val) {

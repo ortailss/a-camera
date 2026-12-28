@@ -47,6 +47,7 @@ public final class L10n {
         add("zoom_fill", "Fill circle", "Во весь круг", "铺满屏幕", "Llenar", "Ausfüllen");
         add("trackpad_pill", "↖ Cursor", "↖ Курсор", "↖ 光标", "↖ Cursor", "↖ Cursor");
         add("toast_assistive", "Needs AssistiveTouch ON on iPhone", "Нужен AssistiveTouch на iPhone", "需在 iPhone 开启辅助触控", "Activa AssistiveTouch en iPhone", "AssistiveTouch am iPhone aktivieren");
+        add("toast_need_airplay", "Start Screen Mirroring first", "Сначала включите Повтор экрана", "请先开启屏幕镜像", "Activa Duplicar pantalla primero", "Zuerst Bildschirmsync starten");
 
         // Settings menu
         add("settings_title", "Settings", "Настройки", "设置", "Ajustes", "Einstellungen");

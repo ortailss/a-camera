@@ -6,11 +6,11 @@ set -eu
 
 REPO="ortailss/a-camera"
 PKG="ru.acamera.watch"
-RELEASE_TAG="v1.0.0"
+RELEASE_TAG="v1.0.1"
 PY_URL="${ACAMERA_PY_URL:-https://github.com/${REPO}/releases/download/${RELEASE_TAG}/iphone-install.py}"
-PY_SHA256="4b793464446500169ad22d4bcabdf06a4811b6912be0143438e8b8b7f204624d"
+PY_SHA256="1d1b9a534a58a908c0e4cbe3acd15323b49f761762d22f24f1fd4694de6cda3d"
 APK_URL="${ACAMERA_APK_URL:-https://github.com/${REPO}/releases/download/${RELEASE_TAG}/A-Camera.apk}"
-APK_SHA256="50dd60529a314ad226df078573e2f50a1b82fe2b6a19e2f0910087a7c715e2dd"
+APK_SHA256="e7765f4198d34aab157237ddfa8c523e4e58e4b5850ea299456d4cbaefe05a22"
 PT_DARWIN_URL="https://dl.google.com/android/repository/platform-tools_r37.0.4-darwin.zip"
 PT_DARWIN_SHA256="afc79bd65189cd57bbd55ee86cecbf5ceac7df986eb44c089fe20b2797112045"
 PT_LINUX_URL="https://dl.google.com/android/repository/platform-tools_r37.0.4-linux.zip"
@@ -34,7 +34,13 @@ fi
 
 TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/acamera-install.XXXXXX")"
 TEMP_ADB=""
+ADB=""
+TARGET=""
+PKG_DISABLED=0
 cleanup() {
+  if [ "$PKG_DISABLED" -eq 1 ] && [ -n "$ADB" ] && [ -n "$TARGET" ]; then
+    "$ADB" -s "$TARGET" shell pm enable com.android.packageinstaller >/dev/null 2>&1 || true
+  fi
   if [ -n "$TEMP_ADB" ] && [ -x "$TEMP_ADB" ]; then
     "$TEMP_ADB" kill-server >/dev/null 2>&1 || true
   fi
@@ -97,7 +103,7 @@ validate_local_target() {
 PY_BIN="$(find_real_python || true)"
 if [ -n "$PY_BIN" ]; then
   PY_FILE="$TMP_DIR/iphone-install.py"
-  curl -fsSL --max-time 30 "$PY_URL" -o "$PY_FILE"
+  curl --proto '=https' --proto-redir '=https' -fsSL --max-time 30 "$PY_URL" -o "$PY_FILE"
   if [ -z "${ACAMERA_PY_URL:-}" ]; then
     GOT_SHA="$(sha256_file "$PY_FILE")"
     [ -n "$GOT_SHA" ] || GOT_SHA="$("$PY_BIN" -c 'import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$PY_FILE")"
@@ -126,7 +132,7 @@ else
     *) echo "Неподдерживаемая ОС: $OS" >&2; exit 1 ;;
   esac
   echo "Загрузка временного Google ADB r37.0.4 (удаляется после установки)..."
-  curl -fsSL --max-time 120 "$PT_URL" -o "$TMP_DIR/pt.zip"
+  curl --proto '=https' --proto-redir '=https' -fsSL --max-time 120 "$PT_URL" -o "$TMP_DIR/pt.zip"
   GOT_PT="$(sha256_file "$TMP_DIR/pt.zip")"
   if [ -z "$GOT_PT" ] || [ "$GOT_PT" != "$PT_SHA" ]; then
     echo "ОШИБКА БЕЗОПАСНОСТИ: не совпала SHA-256 сумма Google platform-tools!" >&2
@@ -156,7 +162,7 @@ if ! validate_local_target "$TARGET"; then
 fi
 
 echo "Скачивание A-Camera.apk..."
-curl -fsSL --max-time 60 "$APK_URL" -o "$TMP_DIR/A-Camera.apk"
+curl --proto '=https' --proto-redir '=https' -fsSL --max-time 60 "$APK_URL" -o "$TMP_DIR/A-Camera.apk"
 MAGIC="$(od -An -tx1 -N4 "$TMP_DIR/A-Camera.apk" | tr -d ' \n')"
 [ "$MAGIC" = "504b0304" ] || { echo "Ошибка: скачанный файл не является корректным APK" >&2; exit 1; }
 if [ -z "${ACAMERA_APK_URL:-}" ]; then
@@ -191,9 +197,11 @@ install_apk() {
   case "$OUT" in
     *Success*) ;;
     *)
+      PKG_DISABLED=1
       "$ADB" -s "$TARGET" shell pm disable-user --user 0 com.android.packageinstaller >/dev/null 2>&1 || true
       OUT="$("$ADB" -s "$TARGET" install -r "$TMP_DIR/A-Camera.apk" 2>&1 || true)"
       "$ADB" -s "$TARGET" shell pm enable com.android.packageinstaller >/dev/null 2>&1 || true
+      PKG_DISABLED=0
       ;;
   esac
 }

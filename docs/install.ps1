@@ -9,9 +9,9 @@ $ProgressPreference = "SilentlyContinue"
 
 $Repo = "ortailss/a-camera"
 $Pkg = "ru.acamera.watch"
-$ReleaseTag = "v1.0.0"
+$ReleaseTag = "v1.0.1"
 $PyUrl = "https://github.com/$Repo/releases/download/$ReleaseTag/iphone-install.py"
-$PySha256 = "4b793464446500169ad22d4bcabdf06a4811b6912be0143438e8b8b7f204624d"
+$PySha256 = "1d1b9a534a58a908c0e4cbe3acd15323b49f761762d22f24f1fd4694de6cda3d"
 $ApkUrl = if ($env:ACAMERA_APK_URL) { $env:ACAMERA_APK_URL } else { "https://github.com/$Repo/releases/download/$ReleaseTag/A-Camera.apk" }
 if ($ApkUrl -notmatch '^https://') {
     throw "SECURITY ERROR: ACAMERA_APK_URL must use https://"

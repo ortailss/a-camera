@@ -16,7 +16,7 @@ Live viewfinder and remote shutter for the **native iPhone Camera app** straight
 
 ---
 
-## Features (v1.0.0)
+## Features (v1.0.1)
 
 - 🌐 **5 Built-in Languages** with instant in-app switching (`☰ → Language`): **English, Русский, 简体中文, Español, Deutsch** (+ Auto system locale).
 - 📸 **100% Native iPhone Camera Live Viewfinder (AirPlay)** — embedded hardware-accelerated H.264 AirPlay receiver (`A-Camera`, `384×682 @ 15 fps`). Shoot with Apple's native Camera app (`0.5x / 1x / 3x`, HDR, ProRAW, 4K60 — saved straight to Photos).
@@ -30,7 +30,7 @@ Live viewfinder and remote shutter for the **native iPhone Camera app** straight
   - Hold — Burst photos or QuickTake video recording;
   - Timer **`0s → 3s → 5s → 10s → ∞5s`** (5-second intervalometer).
 - 🎛 **Rotary Crown Smooth Zoom & 1-Tap Rotation (`↻`)** — starts at **`0.90×`**, zooms from **Full screen** to **Fill circle**, and rotates **`0° / 90° / 180° / 270°`** for sideways or upside-down tripod mounts.
-- 🖱 **BLE HID Cursor / Trackpad Mode (Optional)** — enable **`☰ → Cursor / Trackpad`** (requires AssistiveTouch ON on iPhone) and tap the top status pill to enter `↖ Cursor`: hides the watch shutter bar, auto-pans directly to iPhone's bottom Camera controls (`0.5x / 1x / 3x`, `Photo / Video`, flip camera), moves the iOS cursor with rotation-aware touch (tap = click/focus, hold = AE/AF Lock), and lets the rotary crown scroll up/down along the iPhone screen!
+- 🖱 **BLE HID Cursor / Trackpad Mode (Optional)** — enable **`☰ → Cursor / Trackpad`** (requires AssistiveTouch ON on iPhone) and tap the top status pill to enter `↖ Cursor`: hides the watch shutter bar, auto-pans directly to iPhone's bottom Camera controls (`0.5x / 1x / 3x`, `Photo / Video`, flip camera), moves the iOS cursor with rotation-aware touch (tap = click/focus, hold = AE/AF Lock), and lets the rotary crown pan the zoomed viewport up/down along the mirrored iPhone frame!
 - 🔄 **In-App Self-Updates** — via **`☰ → Check for update`**: fetches GitHub Releases over strict HTTPS allowlist, verifies APK v2/v3 signing cert SHA-256 + SPKI & anti-downgrade, installs via local ADB (`127.0.0.1:5555`), refreshes watch Bluetooth, and preserves all permissions.
 - 🔋 **Battery & Earbuds Friendly** — AirPlay audio stays muted (music in AirPods/FreeBuds keeps playing), configurable **Idle Auto-Off** (`OFF / 15m / 30m / 60m`), and the top **`✕`** button stops the service completely (**0% idle drain**).
 
@@ -54,15 +54,15 @@ Enable **Wi-Fi** and **Settings → Developer options → Debug over Wi-Fi** (an
 
 - **iPhone (free `a-Shell` / `a-Shell mini` from App Store):**
   ```sh
-  python3 -c "import hashlib,urllib.request;d=urllib.request.urlopen('https://github.com/ortailss/a-camera/releases/download/v1.0.0/iphone-install.py').read();assert hashlib.sha256(d).hexdigest()=='4b793464446500169ad22d4bcabdf06a4811b6912be0143438e8b8b7f204624d','SHA-256 mismatch';exec(d.decode())"
+  python3 -c "import hashlib,urllib.request;d=urllib.request.urlopen('https://github.com/ortailss/a-camera/releases/download/v1.0.1/iphone-install.py').read();assert hashlib.sha256(d).hexdigest()=='1d1b9a534a58a908c0e4cbe3acd15323b49f761762d22f24f1fd4694de6cda3d','SHA-256 mismatch';exec(d.decode())"
   ```
 - **Windows (PowerShell 5.1 / 7+):**
   ```powershell
-  [Net.ServicePointManager]::SecurityProtocol=3072;$b=(New-Object Net.WebClient).DownloadData('https://github.com/ortailss/a-camera/releases/download/v1.0.0/install.ps1');if(([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))-replace'-').ToLower()-ne'f5c1825dd7a9dd7b2462292010c6e7a8f454e607ab293d3ed1e7f62eb3714dec'){throw 'SHA-256 mismatch'};iex([Text.Encoding]::UTF8.GetString($b))
+  [Net.ServicePointManager]::SecurityProtocol=3072;$b=(New-Object Net.WebClient).DownloadData('https://github.com/ortailss/a-camera/releases/download/v1.0.1/install.ps1');if(([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))-replace'-').ToLower()-ne'cc8d95233d73820efcf8b25d2e378895611d30d47c474df75d8a3aa6c27f8292'){throw 'SHA-256 mismatch'};iex([Text.Encoding]::UTF8.GetString($b))
   ```
 - **macOS / Linux (Terminal):**
   ```sh
-  f=$(mktemp) && curl -fsSL https://github.com/ortailss/a-camera/releases/download/v1.0.0/install.sh -o "$f" && [ "$( (sha256sum "$f" 2>/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "e1a92346f2a16289d8712af8bf19fa0d266ff066478342c6c3dd9d4268febb25" ] && sh "$f" < /dev/tty; rm -f "$f"
+  f=$(mktemp) && curl -fsSL https://github.com/ortailss/a-camera/releases/download/v1.0.1/install.sh -o "$f" && [ "$( (sha256sum "$f" 2>/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "1d91ac2a3b01e1744224da68e79eaa566e0b66e5a8ab650dc617b0fc2d4e6cdd" ] && sh "$f" < /dev/tty; rm -f "$f"
   ```
 
 ---

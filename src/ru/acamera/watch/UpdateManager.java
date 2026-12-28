@@ -213,7 +213,7 @@ public final class UpdateManager {
             throw new SecurityException("Не удалось прочитать сертификат приложения");
         }
         byte[] actualSha = singleCertSha256(archive);
-        if (actualSha != null && !MessageDigest.isEqual(expectedSha, actualSha)) {
+        if (actualSha == null || !MessageDigest.isEqual(expectedSha, actualSha)) {
             throw new SecurityException("Подпись APK не совпадает!");
         }
         // Always enforce strict v2/v3 APK Signing Block cert[0] + SPKI check; pm install performs full RSA/digest verification.
@@ -266,7 +266,9 @@ public final class UpdateManager {
         while (pos + 12 <= end) {
             long pairLenL = bb.getLong(pos);
             pos += 8;
-            if (pairLenL < 4 || pos + pairLenL > end) break;
+            if (pairLenL < 4 || pos + pairLenL > end) {
+                throw new SecurityException("Повреждённая длина пары в APK Sig Block");
+            }
             int pairLen = (int) pairLenL;
             int id = bb.getInt(pos);
             int valOff = pos + 4;
@@ -420,13 +422,13 @@ public final class UpdateManager {
         // kills our process (closing the ADB socket), the shell ignores HUP/PIPE/TERM, finishes
         // re-enabling packageinstaller, deletes temp APKs, restores appops, and relaunches MainActivity.
         String cmd = "trap '' HUP PIPE TERM; "
-                + "trap 'pm enable com.android.packageinstaller >/dev/null 2>&1; rm -f /data/local/tmp/acamera_upd_*.apk >/dev/null 2>&1' EXIT; "
+                + "trap 'pm enable com.android.packageinstaller >/dev/null 2>&1; rm -f " + remotePath + " >/dev/null 2>&1' EXIT; "
                 + "OUT=$(pm install -r '" + remotePath + "' 2>&1); "
                 + "case \"$OUT\" in *Success*) ;; *) "
                 + "pm disable-user --user 0 com.android.packageinstaller >/dev/null 2>&1; "
                 + "OUT=$(pm install -r '" + remotePath + "' 2>&1); "
                 + "pm enable com.android.packageinstaller >/dev/null 2>&1;; esac; "
-                + "rm -f /data/local/tmp/acamera_upd_*.apk >/dev/null 2>&1; "
+                + "rm -f '" + remotePath + "' >/dev/null 2>&1; "
                 + "case \"$OUT\" in *Success*) "
                 + "cmd appops set " + pkg + " SYSTEM_ALERT_WINDOW allow >/dev/null 2>&1; "
                 + "dumpsys deviceidle whitelist +" + pkg + " >/dev/null 2>&1; "
@@ -436,6 +438,7 @@ public final class UpdateManager {
                 + "cmd appops set " + pkg + " REQUEST_INSTALL_PACKAGES allow >/dev/null 2>&1; "
                 + "(sleep 1; am start -n " + pkg + "/.MainActivity; "
                 + "if [ \"$(settings get global bluetooth_on 2>/dev/null)\" = \"1\" ]; then "
+                + "trap 'svc bluetooth enable >/dev/null 2>&1' EXIT; "
                 + "sleep 2; svc bluetooth disable; sleep 2; svc bluetooth enable; fi) </dev/null >/dev/null 2>&1 & "
                 + "echo Success;; *) echo \"$OUT\";; esac";
 

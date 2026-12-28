@@ -141,6 +141,12 @@ public final class MainActivity extends Activity {
         public void onVideoSizeChanged(int w, int h) {
             applyVideoTransform();
         }
+
+        @Override
+        public void onServiceShutdown() {
+            closingApp = true;
+            finish();
+        }
     };
 
     private final ServiceConnection conn = new ServiceConnection() {
@@ -168,7 +174,6 @@ public final class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         L10n.init(this);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
@@ -311,7 +316,7 @@ public final class MainActivity extends Activity {
         rotateBtn.setGravity(Gravity.CENTER);
         rotateBtn.setBackgroundColor(Color.argb(190, 22, 30, 42));
         LinearLayout.LayoutParams rotLp = new LinearLayout.LayoutParams(48, 48);
-        rotLp.rightMargin = 8;
+        rotLp.rightMargin = 6;
         rotateBtn.setLayoutParams(rotLp);
         rotateBtn.setClipToOutline(true);
         rotateBtn.setOutlineProvider(new ViewOutlineProvider() {
@@ -328,10 +333,11 @@ public final class MainActivity extends Activity {
         top.addView(rotateBtn);
 
         statusPill = new TextView(this);
-        statusPill.setTextSize(11f);
+        statusPill.setTextSize(10.5f);
+        statusPill.setSingleLine(true);
         statusPill.setTextColor(Color.WHITE);
         statusPill.setGravity(Gravity.CENTER);
-        statusPill.setPadding(14, 6, 14, 6);
+        statusPill.setPadding(12, 9, 12, 9);
         statusPill.setBackgroundColor(Color.argb(180, 14, 20, 28));
         statusPill.setClipToOutline(true);
         statusPill.setOutlineProvider(new ViewOutlineProvider() {
@@ -341,6 +347,10 @@ public final class MainActivity extends Activity {
         });
         statusPill.setOnClickListener(v -> {
             if (service == null || !service.isTrackpadEnabled()) return;
+            if (!trackpadMode && !service.isMirroringActive()) {
+                Toast.makeText(this, L10n.t("toast_need_airplay"), Toast.LENGTH_SHORT).show();
+                return;
+            }
             trackpadMode = !trackpadMode;
             if (!trackpadMode) {
                 exitTrackpadMode();
@@ -362,7 +372,7 @@ public final class MainActivity extends Activity {
         powerBtn.setGravity(Gravity.CENTER);
         powerBtn.setBackgroundColor(Color.argb(200, 52, 18, 24));
         LinearLayout.LayoutParams pwrLp = new LinearLayout.LayoutParams(48, 48);
-        pwrLp.leftMargin = 8;
+        pwrLp.leftMargin = 6;
         powerBtn.setLayoutParams(pwrLp);
         powerBtn.setClipToOutline(true);
         powerBtn.setOutlineProvider(new ViewOutlineProvider() {
@@ -385,7 +395,7 @@ public final class MainActivity extends Activity {
         FrameLayout.LayoutParams pillLp = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT);
         pillLp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-        pillLp.topMargin = 24;
+        pillLp.topMargin = 38;
         root.addView(top, pillLp);
 
         // 6. Giant center countdown overlay
@@ -495,7 +505,7 @@ public final class MainActivity extends Activity {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER_HORIZONTAL);
-        col.setPadding(56, 62, 56, 86);
+        col.setPadding(66, 76, 66, 94);
 
         settingsHeader = new TextView(this);
         settingsHeader.setText(L10n.t("settings_title"));
@@ -676,6 +686,14 @@ public final class MainActivity extends Activity {
         boolean apRun = service.isAirPlayRunning();
         int cd = service.getCountdownRemaining();
 
+        // Keep AMOLED screen awake only while actively mirroring, counting down, or using cursor
+        boolean keepOn = mirroring || cd > 0 || service.isIntervalRunning() || trackpadMode;
+        if (keepOn) {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        } else {
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        }
+
         // Top bar (rotate button + status pill + quick power-off X)
         if (rotateBtn != null) {
             int rot = service.getPreviewRotation();
@@ -685,9 +703,9 @@ public final class MainActivity extends Activity {
             rotateBtn.setTextColor(rot == 0 ? Color.WHITE : Color.BLACK);
             rotateBtn.setBackgroundColor(rot == 0 ? Color.argb(190, 22, 30, 42) : Color.parseColor("#2EE58C"));
         }
-        String btDot = bleRefreshing ? "◌ BT" : (bleActive ? "● BT" : (bleConn ? "◐ BT" : "○ BT"));
-        String apDot = mirroring ? "● LIVE" : (apRun ? "◌ AP" : "○ AP");
-        if (trackpadMode && !service.isTrackpadEnabled()) {
+        String btDot = bleRefreshing ? "◌BT" : (bleActive ? "●BT" : (bleConn ? "◐BT" : "○BT"));
+        String apDot = mirroring ? "●LIVE" : (apRun ? "◌AP" : "○AP");
+        if (trackpadMode && (!service.isTrackpadEnabled() || !mirroring)) {
             exitTrackpadMode();
         }
         if (trackpadMode) {
@@ -696,7 +714,7 @@ public final class MainActivity extends Activity {
             statusPill.setBackgroundColor(Color.parseColor("#2EE58C"));
         } else {
             String suffix = service.isTrackpadEnabled() ? " ↖" : "";
-            statusPill.setText(btDot + " · " + apDot + suffix);
+            statusPill.setText(btDot + "·" + apDot + suffix);
             statusPill.setTextColor(bleActive ? Color.WHITE : Color.parseColor("#FFD27D"));
             statusPill.setBackgroundColor(Color.argb(180, 14, 20, 28));
         }
@@ -911,28 +929,28 @@ public final class MainActivity extends Activity {
         UPDATE_EXEC.execute(() -> {
             try {
                 UpdateManager.CheckResult res = UpdateManager.checkLatest(getApplicationContext());
-                main.post(() -> {
-                    if (res.updateAvailable) {
-                        pendingUpdateUrl = res.apkUrl;
-                        pendingUpdateTag = res.latestTag;
-                        updateStatusText = null;
-                    } else {
-                        updateStatusText = null;
-                        Toast.makeText(MainActivity.this, L10n.t("upd_latest", res.currentVersion), Toast.LENGTH_SHORT).show();
-                    }
-                    refreshUi();
-                });
-            } catch (Throwable t) {
-                android.util.Log.e("ACam.Update", "Check failed", t);
-                main.post(() -> {
-                    updateFailed = true;
-                    updateStatusText = L10n.t("upd_net_err");
-                    refreshUi();
-                });
-            } finally {
-                updateBusy = false;
-            }
-        });
+                    main.post(() -> {
+                        updateBusy = false;
+                        if (res.updateAvailable) {
+                            pendingUpdateUrl = res.apkUrl;
+                            pendingUpdateTag = res.latestTag;
+                            updateStatusText = null;
+                        } else {
+                            updateStatusText = null;
+                            Toast.makeText(MainActivity.this, L10n.t("upd_latest", res.currentVersion), Toast.LENGTH_SHORT).show();
+                        }
+                        refreshUi();
+                    });
+                } catch (Throwable t) {
+                    android.util.Log.e("ACam.Update", "Check failed", t);
+                    main.post(() -> {
+                        updateBusy = false;
+                        updateFailed = true;
+                        updateStatusText = L10n.t("upd_net_err");
+                        refreshUi();
+                    });
+                }
+            });
     }
 
     @Override
@@ -1025,7 +1043,7 @@ public final class MainActivity extends Activity {
             fill.setColor(Color.parseColor("#2EE58C"));
 
             label.setColor(Color.WHITE);
-            label.setTextSize(22f);
+            label.setTextSize(28f);
             label.setTextAlign(Paint.Align.CENTER);
             label.setFakeBoldText(true);
             label.setShadowLayer(6f, 0f, 0f, Color.BLACK);
@@ -1048,7 +1066,7 @@ public final class MainActivity extends Activity {
                 canvas.drawArc(oval, -35f, 70f * frac, false, fill);
                 String text = frac <= 0.02f ? L10n.t("zoom_fit")
                         : (frac >= 0.98f ? L10n.t("zoom_fill") : String.format(java.util.Locale.US, "%.2f×", userZoom));
-                canvas.drawText(text, getWidth() * 0.5f, 108f, label);
+                canvas.drawText(text, getWidth() * 0.5f, 118f, label);
             }
         }
     }

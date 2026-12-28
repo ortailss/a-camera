@@ -291,6 +291,12 @@ public final class BleHidController {
                                                  BluetoothGattCharacteristic ch,
                                                  boolean preparedWrite, boolean responseNeeded,
                                                  int offset, byte[] value) {
+            if (device == null || device.getBondState() != BluetoothDevice.BOND_BONDED) {
+                if (responseNeeded && gattServer != null) {
+                    try { gattServer.sendResponse(device, requestId, BluetoothGatt.GATT_INSUFFICIENT_ENCRYPTION, offset, null); } catch (Throwable ignored) {}
+                }
+                return;
+            }
             if (responseNeeded && gattServer != null) {
                 try {
                     gattServer.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, offset, null);
@@ -301,6 +307,12 @@ public final class BleHidController {
         @Override
         public void onDescriptorReadRequest(BluetoothDevice device, int requestId, int offset,
                                             BluetoothGattDescriptor desc) {
+            if (device == null || device.getBondState() != BluetoothDevice.BOND_BONDED) {
+                if (gattServer != null) {
+                    try { gattServer.sendResponse(device, requestId, BluetoothGatt.GATT_INSUFFICIENT_ENCRYPTION, offset, null); } catch (Throwable ignored) {}
+                }
+                return;
+            }
             UUID u = desc.getUuid();
             boolean isMouse = (desc.getCharacteristic() == mouseReportChar);
             byte[] val = new byte[] { 0x00, 0x00 };
@@ -427,18 +439,19 @@ public final class BleHidController {
         notifyChanged();
     }
 
-    public void refreshBluetoothOnWatch() {
+    public synchronized void refreshBluetoothOnWatch() {
         if (refreshingBt) return;
         refreshingBt = true;
         Log.i(TAG, "Silently refreshing BLE HID GATT server...");
-        stop();
-        refreshingBt = true;
+        closeGattOnly();
         notifyChanged();
         main.postDelayed(() -> {
-            if (!refreshingBt) return;
-            refreshingBt = false;
-            start();
-            notifyChanged();
+            synchronized (BleHidController.this) {
+                if (!refreshingBt) return;
+                refreshingBt = false;
+                start();
+                notifyChanged();
+            }
         }, 700L);
     }
 
@@ -594,10 +607,10 @@ public final class BleHidController {
         if (btManager == null) return;
         try {
             for (BluetoothDevice d : btManager.getConnectedDevices(BluetoothProfile.GATT)) {
-                connectedHosts.add(d);
+                if (d != null && d.getBondState() == BluetoothDevice.BOND_BONDED) connectedHosts.add(d);
             }
             for (BluetoothDevice d : btManager.getConnectedDevices(BluetoothProfile.GATT_SERVER)) {
-                connectedHosts.add(d);
+                if (d != null && d.getBondState() == BluetoothDevice.BOND_BONDED) connectedHosts.add(d);
             }
             refreshConnectedName();
             String known = prefs.getString(KEY_KNOWN_HID_ADDR, "");
@@ -647,18 +660,23 @@ public final class BleHidController {
         connectedName = "";
     }
 
-    private static boolean isPhoneCandidate(BluetoothDevice d) {
+    private boolean isPhoneCandidate(BluetoothDevice d) {
         if (d == null || d.getBondState() != BluetoothDevice.BOND_BONDED) return false;
+        if (subscribedHosts.contains(d)) return true;
+        String known = prefs.getString(KEY_KNOWN_HID_ADDR, "");
+        if (!known.isEmpty() && known.equals(d.getAddress())) return true;
         String raw = null;
         try { raw = d.getName(); } catch (Throwable ignored) {}
         if (raw == null || raw.trim().isEmpty()) return false;
         String n = raw.toLowerCase();
         if (n.contains("buds") || n.contains("airpods") || n.contains("headset")
                 || n.contains("ear") || n.contains("polar") || n.contains("garmin")
-                || n.contains("band") || n.contains("speaker") || n.contains("hr ")) {
+                || n.contains("band") || n.contains("speaker") || n.contains("hr ")
+                || n.contains("watch") || n.contains("pod")) {
             return false;
         }
-        return n.contains("iphone") || n.contains("ipad");
+        // Support both default ("iPhone ...") and user-renamed iPhones paired over LE/Dual
+        return true;
     }
 
     private static String safeLabel(BluetoothDevice d) {
@@ -703,7 +721,7 @@ public final class BleHidController {
                 BluetoothGattCharacteristic.PERMISSION_READ_ENCRYPTED);
         hidReportChar.addDescriptor(new BluetoothGattDescriptor(
                 UUID_CCCD,
-                BluetoothGattDescriptor.PERMISSION_READ | BluetoothGattDescriptor.PERMISSION_WRITE_ENCRYPTED));
+                BluetoothGattDescriptor.PERMISSION_READ_ENCRYPTED | BluetoothGattDescriptor.PERMISSION_WRITE_ENCRYPTED));
         hidReportChar.addDescriptor(new BluetoothGattDescriptor(
                 UUID_REPORT_REF,
                 BluetoothGattDescriptor.PERMISSION_READ));
@@ -715,7 +733,7 @@ public final class BleHidController {
                 BluetoothGattCharacteristic.PERMISSION_READ_ENCRYPTED);
         mouseReportChar.addDescriptor(new BluetoothGattDescriptor(
                 UUID_CCCD,
-                BluetoothGattDescriptor.PERMISSION_READ | BluetoothGattDescriptor.PERMISSION_WRITE_ENCRYPTED));
+                BluetoothGattDescriptor.PERMISSION_READ_ENCRYPTED | BluetoothGattDescriptor.PERMISSION_WRITE_ENCRYPTED));
         mouseReportChar.addDescriptor(new BluetoothGattDescriptor(
                 UUID_REPORT_REF,
                 BluetoothGattDescriptor.PERMISSION_READ));

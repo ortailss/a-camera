@@ -71,6 +71,7 @@ public final class CameraService extends Service {
         void onStateChanged();
         void onShutterFlash();
         void onVideoSizeChanged(int w, int h);
+        void onServiceShutdown();
     }
 
     public final class LocalBinder extends Binder {
@@ -214,17 +215,47 @@ public final class CameraService extends Service {
             }
         });
 
-        bleHid.start();
-        if (airPlayEnabled) {
+        startSubsystems();
+    }
+
+    private void startSubsystems() {
+        shuttingDown = false;
+        lastActivityMs = SystemClock.elapsedRealtime();
+        enterForeground(L10n.t("notif_ready"));
+        if (videoDecoder == null) videoDecoder = new VideoDecoder();
+        if (bleHid != null) bleHid.start();
+        if (airPlayEnabled && airPlay != null) {
             airPlay.start();
         }
         updateForegroundStatus();
         syncOverlayVisibility();
+        main.removeCallbacks(idleCheckTask);
         main.postDelayed(idleCheckTask, IDLE_CHECK_INTERVAL_MS);
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        if (shuttingDown) {
+            // Re-opened quickly before Android destroyed the bound Service instance — revive cleanly!
+            videoDecoder = new VideoDecoder();
+            airPlay = new AirPlayController(this, videoDecoder, new AirPlayController.Listener() {
+                @Override
+                public void onAirPlayStateChanged() {
+                    touchActivity();
+                    updateForegroundStatus();
+                    updateOverlayVisuals();
+                    notifyUi();
+                }
+
+                @Override
+                public void onVideoSizeChanged(int width, int height) {
+                    touchActivity();
+                    applyMiniTextureTransform();
+                    if (uiListener != null) uiListener.onVideoSizeChanged(width, height);
+                }
+            });
+            startSubsystems();
+        }
         return START_STICKY;
     }
 
@@ -456,7 +487,11 @@ public final class CameraService extends Service {
     }
 
     public void stopBurst() {
-        if (bleHid != null) bleHid.stopBurst();
+        if (bleHid != null) {
+            bleHid.stopBurst();
+            shotCount++;
+            notifyUi();
+        }
     }
 
     private void fireShutterNow() {
@@ -473,14 +508,17 @@ public final class CameraService extends Service {
     }
 
     public void shutdownCompletely() {
+        if (shuttingDown) return;
         shuttingDown = true;
-        main.removeCallbacksAndMessages(null);
         cancelTimer();
+        main.removeCallbacksAndMessages(null);
         removeMiniOverlay();
         removeBubble();
         if (airPlay != null) airPlay.stop();
         if (bleHid != null) bleHid.stop();
         if (videoDecoder != null) videoDecoder.releaseAsync();
+        UiListener l = uiListener;
+        if (l != null) main.post(l::onServiceShutdown);
         stopForeground(true);
         stopSelf();
     }
@@ -665,7 +703,7 @@ public final class CameraService extends Service {
         miniHintLabel.setTextColor(Color.parseColor("#B0C4DE"));
         miniHintLabel.setTextSize(11f);
         miniHintLabel.setGravity(Gravity.CENTER);
-        FrameLayout.LayoutParams hLp = new FrameLayout.LayoutParams(boxW - 20, boxW);
+        FrameLayout.LayoutParams hLp = new FrameLayout.LayoutParams(boxW - 20, boxH - barH);
         hLp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
         card.addView(miniHintLabel, hLp);
 
@@ -852,10 +890,16 @@ public final class CameraService extends Service {
         m.setScale(finalSx, finalSy, cx, cy);
         if (Math.abs(panNorm) > 0.001f) {
             float clampedPan = Math.max(-1f, Math.min(1f, panNorm));
+            float scaledW = viewW * finalSx;
             float scaledH = viewH * finalSy;
+            float maxPanX = Math.max(0f, (scaledW - viewW) * 0.5f);
             float maxPanY = Math.max(0f, (scaledH - viewH) * 0.5f);
-            // Positive panNorm shifts the frame UP so the BOTTOM of iPhone screen (Camera controls) is centered on watch
-            m.postTranslate(0f, -clampedPan * maxPanY);
+            // Pan along the dominant oversized axis (Y for portrait iPhone, X for landscape stream)
+            if (maxPanY >= maxPanX) {
+                m.postTranslate(0f, -clampedPan * maxPanY);
+            } else {
+                m.postTranslate(-clampedPan * maxPanX, 0f);
+            }
         }
         if (rotDeg != 0) {
             m.postRotate(rotDeg, cx, cy);
@@ -864,7 +908,9 @@ public final class CameraService extends Service {
     }
 
     private void updateOverlayVisuals() {
+        if (shuttingDown) return;
         main.post(() -> {
+            if (shuttingDown) return;
             if (bubbleInner != null) bubbleInner.invalidate();
             if (miniTimerBtn != null) miniTimerBtn.setText(formatTimerLabel(timerMode));
             if (miniHintLabel != null) {
@@ -1004,8 +1050,9 @@ public final class CameraService extends Service {
     }
 
     private void notifyUi() {
+        if (shuttingDown) return;
         main.post(() -> {
-            if (uiListener != null) uiListener.onStateChanged();
+            if (!shuttingDown && uiListener != null) uiListener.onStateChanged();
         });
     }
 

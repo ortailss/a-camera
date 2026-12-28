@@ -71,14 +71,19 @@ public final class AirPlayController implements RaopCallbackHandler, LogListener
     };
 
     private final Runnable reregisterTask = () -> {
-        if (!running || nativeHandle == 0L || boundPort <= 0) return;
-        final int p = boundPort;
-        Log.i(TAG, "Wi-Fi changed -> re-registering AirPlay mDNS on port " + p);
-        unregisterNsd();
+        final int p;
+        synchronized (AirPlayController.this) {
+            if (!running || nativeHandle == 0L || boundPort <= 0) return;
+            p = boundPort;
+            Log.i(TAG, "Wi-Fi changed -> re-registering AirPlay mDNS on port " + p);
+            unregisterNsd();
+        }
         // Wait 350ms for Android 10 NsdManager async unregister so name stays 'A-Camera' (not 'A-Camera (2)')
         main.postDelayed(() -> {
-            if (running && nativeHandle != 0L && boundPort == p) {
-                registerNsd(p);
+            synchronized (AirPlayController.this) {
+                if (running && nativeHandle != 0L && boundPort == p) {
+                    registerNsd(p);
+                }
             }
         }, 350L);
     };
@@ -345,7 +350,7 @@ public final class AirPlayController implements RaopCallbackHandler, LogListener
         if (!running) return;
         int iw = Math.round(w);
         int ih = Math.round(h);
-        if (iw > 0 && ih > 0) {
+        if (iw > 0 && ih > 0 && iw <= 1920 && ih <= 1920) {
             videoWidth = iw;
             videoHeight = ih;
             decoder.setResolution(iw, ih);
