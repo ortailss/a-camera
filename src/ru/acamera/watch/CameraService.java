@@ -51,6 +51,7 @@ public final class CameraService extends Service {
     private static final String PREFS = "acamera_prefs";
     private static final String KEY_OVERLAY_ENABLED = "overlay_enabled";
     private static final String KEY_AIRPLAY_ENABLED = "airplay_enabled";
+    private static final String KEY_TRACKPAD_ENABLED = "trackpad_enabled";
     private static final String KEY_TIMER_MODE = "timer_mode";
     private static final String KEY_AUTO_OFF_MIN = "auto_off_min";
     private static final String KEY_OV_X = "ov_x";
@@ -95,6 +96,7 @@ public final class CameraService extends Service {
 
     private boolean overlayEnabled = true;
     private boolean airPlayEnabled = true;
+    private boolean trackpadEnabled = false;
     private int timerMode = 0;
     private int autoOffMinutes = 30;
     private int previewRotationDeg = 0; // 0, 90, 180, 270
@@ -181,6 +183,7 @@ public final class CameraService extends Service {
 
         overlayEnabled = prefs.getBoolean(KEY_OVERLAY_ENABLED, true);
         airPlayEnabled = prefs.getBoolean(KEY_AIRPLAY_ENABLED, true);
+        trackpadEnabled = prefs.getBoolean(KEY_TRACKPAD_ENABLED, false);
         timerMode = prefs.getInt(KEY_TIMER_MODE, 0);
         autoOffMinutes = prefs.getInt(KEY_AUTO_OFF_MIN, 30);
         lastActivityMs = SystemClock.elapsedRealtime();
@@ -272,12 +275,29 @@ public final class CameraService extends Service {
 
     public boolean isBleReady() { return bleHid != null && bleHid.isReady(); }
     public boolean isBleHidActive() { return bleHid != null && bleHid.isHidActive(); }
+    public boolean isBleMouseSubscribed() { return bleHid != null && bleHid.isMouseSubscribed(); }
     public boolean isBleRefreshing() { return bleHid != null && bleHid.isRefreshingBt(); }
     public boolean isBleConnected() { return bleHid != null && bleHid.isConnected(); }
     public String getBleDeviceName() { return bleHid != null ? bleHid.getConnectedName() : ""; }
     public void refreshWatchBluetooth() { if (bleHid != null) bleHid.refreshBluetoothOnWatch(); }
 
+    public void sendMouseMove(int dx, int dy, boolean buttonDown) {
+        touchActivity();
+        if (bleHid != null) bleHid.sendMouseMove(dx, dy, buttonDown);
+    }
+
+    public void sendMouseClick() {
+        touchActivity();
+        vibrateTick();
+        if (bleHid != null) bleHid.sendMouseClick();
+    }
+
+    public void releaseMouseButton() {
+        if (bleHid != null) bleHid.releaseMouseButton();
+    }
+
     public boolean isAirPlayEnabled() { return airPlayEnabled; }
+    public boolean isTrackpadEnabled() { return trackpadEnabled; }
     public boolean isAirPlayRunning() { return airPlay != null && airPlay.isRunning(); }
     public boolean isMirroringActive() { return airPlay != null && airPlay.isMirroringActive(); }
     public int getVideoWidth() { return airPlay != null ? airPlay.getVideoWidth() : 0; }
@@ -366,6 +386,13 @@ public final class CameraService extends Service {
         syncOverlayVisibility();
         notifyUi();
         return true;
+    }
+
+    public void setTrackpadEnabled(boolean enabled) {
+        touchActivity();
+        trackpadEnabled = enabled;
+        prefs.edit().putBoolean(KEY_TRACKPAD_ENABLED, enabled).apply();
+        notifyUi();
     }
 
     public void setAirPlayEnabled(boolean enabled) {
@@ -789,8 +816,12 @@ public final class CameraService extends Service {
         return Math.max(0.35f, Math.min(0.85f, fitOverFill / BASE_FILL_BOOST));
     }
 
-    /** Smooth aspect-preserving zoom + optional 90/270 rotation for landscape iPhone Camera shooting. */
+    /** Smooth aspect-preserving zoom + optional 90/180/270 rotation + vertical pan (-1=top, 0=center, +1=bottom of iPhone screen). */
     public static Matrix computeZoomTransform(int viewW, int viewH, int videoW, int videoH, float userZoom, int rotDeg) {
+        return computeZoomTransform(viewW, viewH, videoW, videoH, userZoom, rotDeg, 0f);
+    }
+
+    public static Matrix computeZoomTransform(int viewW, int viewH, int videoW, int videoH, float userZoom, int rotDeg, float panNorm) {
         Matrix m = new Matrix();
         boolean swapped = (rotDeg == 90 || rotDeg == 270);
         float viewRatio = (float) viewW / viewH;
@@ -805,17 +836,26 @@ public final class CameraService extends Service {
         float factor = BASE_FILL_BOOST * userZoom;
         float cx = viewW * 0.5f;
         float cy = viewH * 0.5f;
+        float finalSx = sx * factor;
+        float finalSy = sy * factor;
         if (swapped) {
-            // Adjust scale so rotated frame fills/fits the same way as upright frame
             float effRatio = (float) videoH / videoW;
             float norm = (effRatio < viewRatio) ? (effRatio / viewRatio) : (viewRatio / effRatio);
             float baseNorm = (videoRatio < viewRatio) ? (videoRatio / viewRatio) : (viewRatio / videoRatio);
             float adjust = (baseNorm > 0.01f) ? (norm / baseNorm) : 1f;
-            m.setScale(sx * factor * adjust, sy * factor * adjust, cx, cy);
+            finalSx *= adjust;
+            finalSy *= adjust;
+        }
+        m.setScale(finalSx, finalSy, cx, cy);
+        if (Math.abs(panNorm) > 0.001f) {
+            float clampedPan = Math.max(-1f, Math.min(1f, panNorm));
+            float scaledH = viewH * finalSy;
+            float maxPanY = Math.max(0f, (scaledH - viewH) * 0.5f);
+            // Positive panNorm shifts the frame UP so the BOTTOM of iPhone screen (Camera controls) is centered on watch
+            m.postTranslate(0f, -clampedPan * maxPanY);
+        }
+        if (rotDeg != 0) {
             m.postRotate(rotDeg, cx, cy);
-        } else {
-            m.setScale(sx * factor, sy * factor, cx, cy);
-            if (rotDeg != 0) m.postRotate(rotDeg, cx, cy);
         }
         return m;
     }

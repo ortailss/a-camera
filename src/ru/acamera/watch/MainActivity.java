@@ -74,6 +74,7 @@ public final class MainActivity extends Activity {
     private TextView settingsHeader;
     private TextView rowOverlay;
     private TextView rowAirPlay;
+    private TextView rowTrackpad;
     private TextView rowAutoOff;
     private TextView rowRefreshBt;
     private TextView rowLang;
@@ -92,9 +93,29 @@ public final class MainActivity extends Activity {
     private String appVersionLabel = "";
 
     private boolean hudHidden = false;
+    private boolean trackpadMode = false;
     private float userZoom = CameraService.DEFAULT_ZOOM;
     private float minZoom = 0.50f;
+    private float trackpadPan = 0f; // -1=top of iPhone, 0=center, +1=bottom (camera controls)
     private long zoomArcUntil = 0L;
+
+    // Trackpad coalescing state (~24ms BLE interval)
+    private float tpLastX = 0f, tpLastY = 0f;
+    private float tpDownX = 0f, tpDownY = 0f;
+    private float tpAccX = 0f, tpAccY = 0f;
+    private boolean tpMoved = false;
+    private boolean tpDragHeld = false;
+    private boolean tpFlushScheduled = false;
+    private final Runnable tpLongPressTask = () -> {
+        if (trackpadMode && !tpMoved && service != null) {
+            tpDragHeld = true;
+            service.sendMouseMove(0, 0, true);
+        }
+    };
+    private final Runnable tpFlushTask = () -> {
+        tpFlushScheduled = false;
+        flushTrackpadDelta();
+    };
 
     private final Runnable hideZoomArcTask = () -> {
         if (zoomArcView != null) zoomArcView.invalidate();
@@ -178,7 +199,55 @@ public final class MainActivity extends Activity {
 
             @Override public void onSurfaceTextureUpdated(SurfaceTexture st) {}
         });
+        textureView.setOnTouchListener((v, e) -> {
+            if (!trackpadMode || service == null) return false;
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    tpDownX = tpLastX = e.getX();
+                    tpDownY = tpLastY = e.getY();
+                    tpAccX = tpAccY = 0f;
+                    tpMoved = false;
+                    tpDragHeld = false;
+                    main.postDelayed(tpLongPressTask, 420L);
+                    return true;
+                case MotionEvent.ACTION_MOVE: {
+                    float rawDx = e.getX() - tpLastX;
+                    float rawDy = e.getY() - tpLastY;
+                    tpLastX = e.getX();
+                    tpLastY = e.getY();
+                    if (!tpMoved && Math.hypot(e.getX() - tpDownX, e.getY() - tpDownY) > 12f) {
+                        tpMoved = true;
+                        main.removeCallbacks(tpLongPressTask);
+                    }
+                    // Mild acceleration for crisp targeting + fast crossing
+                    float speed = (float) Math.hypot(rawDx, rawDy);
+                    float gain = 1.45f + Math.min(1.6f, speed * 0.045f);
+                    tpAccX += rawDx * gain;
+                    tpAccY += rawDy * gain;
+                    if (!tpFlushScheduled) {
+                        tpFlushScheduled = true;
+                        main.postDelayed(tpFlushTask, 24L);
+                    }
+                    return true;
+                }
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    main.removeCallbacks(tpLongPressTask);
+                    main.removeCallbacks(tpFlushTask);
+                    tpFlushScheduled = false;
+                    flushTrackpadDelta();
+                    if (tpDragHeld) {
+                        tpDragHeld = false;
+                        service.releaseMouseButton();
+                    } else if (!tpMoved && e.getActionMasked() == MotionEvent.ACTION_UP) {
+                        service.sendMouseClick();
+                    }
+                    return true;
+            }
+            return false;
+        });
         textureView.setOnClickListener(v -> {
+            if (trackpadMode) return;
             if (settingsDrawer.getVisibility() == View.VISIBLE) {
                 settingsDrawer.setVisibility(View.GONE);
                 return;
@@ -268,6 +337,19 @@ public final class MainActivity extends Activity {
             @Override public void getOutline(View view, Outline outline) {
                 outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), 22f);
             }
+        });
+        statusPill.setOnClickListener(v -> {
+            if (service == null || !service.isTrackpadEnabled()) return;
+            trackpadMode = !trackpadMode;
+            if (!trackpadMode) {
+                exitTrackpadMode();
+            } else {
+                hudHidden = false;
+                userZoom = CameraService.DEFAULT_ZOOM;
+                trackpadPan = 0.85f; // Auto-frame bottom iPhone Camera controls (0.5x/1x/3x, Photo/Video, flip)
+                applyVideoTransform();
+            }
+            refreshUi();
         });
         top.addView(statusPill);
 
@@ -434,6 +516,19 @@ public final class MainActivity extends Activity {
             if (service != null) service.setAirPlayEnabled(!service.isAirPlayEnabled());
         });
 
+        rowTrackpad = makeMenuRow(col, "", "#1B2634", v -> {
+            if (service != null) {
+                boolean target = !service.isTrackpadEnabled();
+                service.setTrackpadEnabled(target);
+                if (target) {
+                    Toast.makeText(this, L10n.t("toast_assistive"), Toast.LENGTH_LONG).show();
+                } else if (trackpadMode) {
+                    exitTrackpadMode();
+                }
+                refreshUi();
+            }
+        });
+
         rowAutoOff = makeMenuRow(col, "", "#1B2634", v -> {
             if (service != null) service.cycleAutoOffMinutes();
         });
@@ -521,15 +616,21 @@ public final class MainActivity extends Activity {
 
     @Override
     public boolean onGenericMotionEvent(MotionEvent ev) {
-        // Rotary crown smoothly scales from Full Fit (minZoom) to Full Fill (MAX_ZOOM)
+        // Rotary crown: in Trackpad mode pans smoothly along iPhone screen (bottom controls <-> center <-> top);
+        // in normal mode zooms smoothly from Full Fit (minZoom) to Full Fill (MAX_ZOOM).
         if (ev.getAction() == MotionEvent.ACTION_SCROLL
                 && (ev.isFromSource(InputDevice.SOURCE_ROTARY_ENCODER)
                 || ev.isFromSource(InputDevice.SOURCE_CLASS_POINTER))) {
             float delta = -ev.getAxisValue(MotionEvent.AXIS_SCROLL);
             if (Math.abs(delta) > 0.01f && settingsDrawer.getVisibility() != View.VISIBLE) {
-                float step = (CameraService.MAX_ZOOM - minZoom) * 0.08f;
-                userZoom = Math.max(minZoom, Math.min(CameraService.MAX_ZOOM, userZoom + delta * step));
                 if (service != null) service.touchActivity();
+                if (trackpadMode) {
+                    // Turning crown up (positive delta) pans up toward center/top; down pans toward bottom controls
+                    trackpadPan = Math.max(-1f, Math.min(1f, trackpadPan - delta * 0.22f));
+                } else {
+                    float step = (CameraService.MAX_ZOOM - minZoom) * 0.08f;
+                    userZoom = Math.max(minZoom, Math.min(CameraService.MAX_ZOOM, userZoom + delta * step));
+                }
                 zoomArcUntil = System.currentTimeMillis() + 1400L;
                 applyVideoTransform();
                 zoomArcView.invalidate();
@@ -551,7 +652,8 @@ public final class MainActivity extends Activity {
         int rot = service.getPreviewRotation();
         minZoom = CameraService.computeMinFitZoom(vw, vh, vidW, vidH, rot);
         if (userZoom < minZoom) userZoom = minZoom;
-        Matrix m = CameraService.computeZoomTransform(vw, vh, vidW, vidH, userZoom, rot);
+        float pan = trackpadMode ? trackpadPan : 0f;
+        Matrix m = CameraService.computeZoomTransform(vw, vh, vidW, vidH, userZoom, rot, pan);
         textureView.setTransform(m);
     }
 
@@ -582,9 +684,20 @@ public final class MainActivity extends Activity {
         }
         String btDot = bleRefreshing ? "◌ BT" : (bleActive ? "● BT" : (bleConn ? "◐ BT" : "○ BT"));
         String apDot = mirroring ? "● LIVE" : (apRun ? "◌ AP" : "○ AP");
-        statusPill.setText(btDot + " · " + apDot);
-        statusPill.setTextColor(bleActive ? Color.WHITE : Color.parseColor("#FFD27D"));
-        topBar.setVisibility(hudHidden && mirroring ? View.GONE : View.VISIBLE);
+        if (trackpadMode && !service.isTrackpadEnabled()) {
+            exitTrackpadMode();
+        }
+        if (trackpadMode) {
+            statusPill.setText(L10n.t("trackpad_pill"));
+            statusPill.setTextColor(Color.BLACK);
+            statusPill.setBackgroundColor(Color.parseColor("#2EE58C"));
+        } else {
+            String suffix = service.isTrackpadEnabled() ? " ↖" : "";
+            statusPill.setText(btDot + " · " + apDot + suffix);
+            statusPill.setTextColor(bleActive ? Color.WHITE : Color.parseColor("#FFD27D"));
+            statusPill.setBackgroundColor(Color.argb(180, 14, 20, 28));
+        }
+        topBar.setVisibility(hudHidden && mirroring && !trackpadMode ? View.GONE : View.VISIBLE);
 
         // Standby screen
         if (mirroring) {
@@ -611,7 +724,8 @@ public final class MainActivity extends Activity {
             countdownBig.setVisibility(View.GONE);
         }
 
-        // Controls
+        // Controls (hide bottom bar in trackpad mode so iPhone's bottom Camera UI is 100% unobstructed!)
+        controlsBar.setVisibility(trackpadMode ? View.GONE : View.VISIBLE);
         timerBtn.setText(CameraService.formatTimerLabel(service.getTimerMode()));
         timerBtn.setVisibility(hudHidden && mirroring ? View.INVISIBLE : View.VISIBLE);
         menuBtn.setVisibility(hudHidden && mirroring ? View.INVISIBLE : View.VISIBLE);
@@ -621,8 +735,10 @@ public final class MainActivity extends Activity {
         if (settingsHeader != null) settingsHeader.setText(L10n.t("settings_title"));
         String onOffOv = L10n.t(service.isOverlayEnabled() ? "on" : "off");
         String onOffAp = L10n.t(service.isAirPlayEnabled() ? "on" : "off");
+        String onOffTp = L10n.t(service.isTrackpadEnabled() ? "on" : "off");
         rowOverlay.setText(L10n.t("row_overlay", onOffOv));
         rowAirPlay.setText(L10n.t("row_airplay", onOffAp));
+        if (rowTrackpad != null) rowTrackpad.setText(L10n.t("row_trackpad", onOffTp));
         if (rowAutoOff != null) {
             rowAutoOff.setText(L10n.t("row_auto_off", CameraService.formatAutoOffLabel(service.getAutoOffMinutes())));
         }
@@ -653,30 +769,32 @@ public final class MainActivity extends Activity {
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
-        switch (ev.getActionMasked()) {
-            case MotionEvent.ACTION_DOWN:
-                swipeDownX = ev.getX();
-                swipeDownY = ev.getY();
-                swipeFromEdge = swipeDownX < 68f;
-                break;
-            case MotionEvent.ACTION_UP:
-                if (swipeFromEdge) {
-                    float dx = ev.getX() - swipeDownX;
-                    float dy = Math.abs(ev.getY() - swipeDownY);
-                    swipeFromEdge = false;
-                    if (dx > 95f && dy < 110f) {
-                        MotionEvent cancel = MotionEvent.obtain(ev);
-                        cancel.setAction(MotionEvent.ACTION_CANCEL);
-                        super.dispatchTouchEvent(cancel);
-                        cancel.recycle();
-                        handleBackNavigation();
-                        return true;
+        if (!trackpadMode) {
+            switch (ev.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    swipeDownX = ev.getX();
+                    swipeDownY = ev.getY();
+                    swipeFromEdge = swipeDownX < 68f;
+                    break;
+                case MotionEvent.ACTION_UP:
+                    if (swipeFromEdge) {
+                        float dx = ev.getX() - swipeDownX;
+                        float dy = Math.abs(ev.getY() - swipeDownY);
+                        swipeFromEdge = false;
+                        if (dx > 95f && dy < 110f) {
+                            MotionEvent cancel = MotionEvent.obtain(ev);
+                            cancel.setAction(MotionEvent.ACTION_CANCEL);
+                            super.dispatchTouchEvent(cancel);
+                            cancel.recycle();
+                            handleBackNavigation();
+                            return true;
+                        }
                     }
-                }
-                break;
-            case MotionEvent.ACTION_CANCEL:
-                swipeFromEdge = false;
-                break;
+                    break;
+                case MotionEvent.ACTION_CANCEL:
+                    swipeFromEdge = false;
+                    break;
+            }
         }
         return super.dispatchTouchEvent(ev);
     }
@@ -690,9 +808,51 @@ public final class MainActivity extends Activity {
         if (settingsDrawer != null && settingsDrawer.getVisibility() == View.VISIBLE) {
             settingsDrawer.setVisibility(View.GONE);
             refreshUi();
+        } else if (trackpadMode) {
+            exitTrackpadMode();
+            refreshUi();
         } else {
             moveTaskToBack(true);
         }
+    }
+
+    private void exitTrackpadMode() {
+        trackpadMode = false;
+        tpDragHeld = false;
+        tpFlushScheduled = false;
+        main.removeCallbacks(tpLongPressTask);
+        main.removeCallbacks(tpFlushTask);
+        tpAccX = tpAccY = 0f;
+        trackpadPan = 0f;
+        userZoom = CameraService.DEFAULT_ZOOM;
+        applyVideoTransform();
+        if (service != null) service.releaseMouseButton();
+    }
+
+    private void flushTrackpadDelta() {
+        if (service == null) return;
+        int vx = Math.round(tpAccX);
+        int vy = Math.round(tpAccY);
+        if (vx == 0 && vy == 0) return;
+        tpAccX -= vx;
+        tpAccY -= vy;
+        // Map watch-screen movement back to iPhone frame coordinates respecting current preview rotation
+        int rot = service.getPreviewRotation();
+        int dx, dy;
+        if (rot == 90) {
+            dx = vy;
+            dy = -vx;
+        } else if (rot == 180) {
+            dx = -vx;
+            dy = -vy;
+        } else if (rot == 270) {
+            dx = -vy;
+            dy = vx;
+        } else {
+            dx = vx;
+            dy = vy;
+        }
+        service.sendMouseMove(dx, dy, tpDragHeld);
     }
 
     @Override
@@ -708,6 +868,7 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        if (trackpadMode) exitTrackpadMode();
         if (service != null) {
             service.setActivityVisible(false);
         }
@@ -872,13 +1033,20 @@ public final class MainActivity extends Activity {
             if (System.currentTimeMillis() > zoomArcUntil) return;
             float pad = 12f;
             oval.set(pad, pad, getWidth() - pad, getHeight() - pad);
-            float span = Math.max(0.05f, CameraService.MAX_ZOOM - minZoom);
-            float frac = Math.max(0f, Math.min(1f, (userZoom - minZoom) / span));
-            canvas.drawArc(oval, -35f, 70f, false, track);
-            canvas.drawArc(oval, -35f, 70f * frac, false, fill);
-            String text = frac <= 0.02f ? L10n.t("zoom_fit")
-                    : (frac >= 0.98f ? L10n.t("zoom_fill") : String.format(java.util.Locale.US, "%.2f×", userZoom));
-            canvas.drawText(text, getWidth() * 0.5f, 108f, label);
+            if (trackpadMode) {
+                // Show vertical pan indicator along right bezel (-1=top -> 0=center -> +1=bottom)
+                float frac = (trackpadPan + 1f) * 0.5f;
+                canvas.drawArc(oval, -35f, 70f, false, track);
+                canvas.drawArc(oval, -35f + Math.max(0f, 56f * frac), 14f, false, fill);
+            } else {
+                float span = Math.max(0.05f, CameraService.MAX_ZOOM - minZoom);
+                float frac = Math.max(0f, Math.min(1f, (userZoom - minZoom) / span));
+                canvas.drawArc(oval, -35f, 70f, false, track);
+                canvas.drawArc(oval, -35f, 70f * frac, false, fill);
+                String text = frac <= 0.02f ? L10n.t("zoom_fit")
+                        : (frac >= 0.98f ? L10n.t("zoom_fill") : String.format(java.util.Locale.US, "%.2f×", userZoom));
+                canvas.drawText(text, getWidth() * 0.5f, 108f, label);
+            }
         }
     }
 }

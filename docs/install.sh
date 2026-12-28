@@ -6,11 +6,11 @@ set -eu
 
 REPO="ortailss/a-camera"
 PKG="ru.acamera.watch"
-RELEASE_TAG="v0.5.5"
+RELEASE_TAG="v0.6.0"
 PY_URL="${ACAMERA_PY_URL:-https://github.com/${REPO}/releases/download/${RELEASE_TAG}/iphone-install.py}"
 PY_SHA256="4b793464446500169ad22d4bcabdf06a4811b6912be0143438e8b8b7f204624d"
 APK_URL="${ACAMERA_APK_URL:-https://github.com/${REPO}/releases/download/${RELEASE_TAG}/A-Camera.apk}"
-APK_SHA256="3b5b2f1d5bc0e3ba7719214673811c0994bc0730d8ef3348050fce68fd208d55"
+APK_SHA256="11d5e290e72ba168df4dfe14a5e3d1761affb5de0b9726c5663cf88cc669d1bb"
 PT_DARWIN_URL="https://dl.google.com/android/repository/platform-tools_r37.0.4-darwin.zip"
 PT_DARWIN_SHA256="afc79bd65189cd57bbd55ee86cecbf5ceac7df986eb44c089fe20b2797112045"
 PT_LINUX_URL="https://dl.google.com/android/repository/platform-tools_r37.0.4-linux.zip"

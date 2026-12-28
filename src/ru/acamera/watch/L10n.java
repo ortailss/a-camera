@@ -45,12 +45,15 @@ public final class L10n {
         // Zoom badge
         add("zoom_fit", "Full screen", "Весь экран", "完整画面", "Pantalla", "Vollbild");
         add("zoom_fill", "Fill circle", "Во весь круг", "铺满屏幕", "Llenar", "Ausfüllen");
+        add("trackpad_pill", "↖ Cursor", "↖ Курсор", "↖ 光标", "↖ Cursor", "↖ Cursor");
+        add("toast_assistive", "Needs AssistiveTouch ON on iPhone", "Нужен AssistiveTouch на iPhone", "需在 iPhone 开启辅助触控", "Activa AssistiveTouch en iPhone", "AssistiveTouch am iPhone aktivieren");
 
         // Settings menu
         add("settings_title", "Settings", "Настройки", "设置", "Ajustes", "Einstellungen");
         add("row_overlay", "Floating overlay: %s", "Поверх экрана: %s", "悬浮按钮: %s", "Botón flotante: %s", "Overlay-Button: %s");
         add("toast_overlay_perm", "Grant overlay permission via ADB", "Выдайте право оверлея по ADB", "请通过 ADB 授予悬浮窗权限", "Concede permiso overlay por ADB", "Overlay-Recht per ADB erteilen");
         add("row_airplay", "AirPlay preview: %s", "Превью AirPlay: %s", "AirPlay 预览: %s", "Vista AirPlay: %s", "AirPlay-Vorschau: %s");
+        add("row_trackpad", "Cursor / Trackpad: %s", "Курсор / Трекпад: %s", "光标触控板: %s", "Cursor / Trackpad: %s", "Cursor / Trackpad: %s");
         add("row_auto_off", "Idle auto-off: %s", "Автовыход: %s", "空闲退出: %s", "Auto-apagado: %s", "Auto-Aus: %s");
         add("min_fmt", "%dm", "%d мин", "%d 分", "%dm", "%d Min");
         add("row_bt_refresh", "Refresh BT shutter", "Обновить BT-спуск", "刷新蓝牙快门", "Refrescar disparo BT", "BT-Auslöser neu");

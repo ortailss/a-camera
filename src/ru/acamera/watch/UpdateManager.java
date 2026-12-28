@@ -434,7 +434,9 @@ public final class UpdateManager {
                 + "cmd appops set " + pkg + " RUN_ANY_IN_BACKGROUND allow >/dev/null 2>&1; "
                 + "cmd appops set " + pkg + " WAKE_LOCK allow >/dev/null 2>&1; "
                 + "cmd appops set " + pkg + " REQUEST_INSTALL_PACKAGES allow >/dev/null 2>&1; "
-                + "(sleep 1; am start -n " + pkg + "/.MainActivity) </dev/null >/dev/null 2>&1 & "
+                + "(sleep 1; am start -n " + pkg + "/.MainActivity; "
+                + "if [ \"$(settings get global bluetooth_on 2>/dev/null)\" = \"1\" ]; then "
+                + "sleep 2; svc bluetooth disable; sleep 2; svc bluetooth enable; fi) </dev/null >/dev/null 2>&1 & "
                 + "echo Success;; *) echo \"$OUT\";; esac";
 
         try (LocalAdbClient adb = LocalAdbClient.connectLocal(ctx, cb::onStatus)) {

@@ -57,8 +57,11 @@ public final class BleHidController {
     private static final UUID UUID_CCCD = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb");
     private static final UUID UUID_REPORT_REF = UUID.fromString("00002908-0000-1000-8000-00805f9b34fb");
 
-    // Consumer Control Report Map: Report ID 1 -> bit 0 = Volume Up (0xE9), bit 1 = Volume Down (0xEA)
+    // Composite HID Report Map:
+    // - Report ID 1 (1 byte): Consumer Control -> bit 0 = Volume Up (0xE9), bit 1 = Volume Down (0xEA)
+    // - Report ID 2 (3 bytes): Generic Desktop Mouse -> buttons (3 bits + 5 pad), relative X (-127..127), relative Y (-127..127)
     private static final byte[] HID_REPORT_MAP = new byte[] {
+            // Collection 1: Consumer Control (Shutter)
             (byte) 0x05, (byte) 0x0C, // Usage Page (Consumer)
             (byte) 0x09, (byte) 0x01, // Usage (Consumer Control)
             (byte) 0xA1, (byte) 0x01, // Collection (Application)
@@ -73,6 +76,35 @@ public final class BleHidController {
             (byte) 0x75, (byte) 0x06, //   Report Size (6) padding
             (byte) 0x95, (byte) 0x01, //   Report Count (1)
             (byte) 0x81, (byte) 0x03, //   Input (Constant)
+            (byte) 0xC0,              // End Collection
+
+            // Collection 2: Mouse (Trackpad / Cursor)
+            (byte) 0x05, (byte) 0x01, // Usage Page (Generic Desktop)
+            (byte) 0x09, (byte) 0x02, // Usage (Mouse)
+            (byte) 0xA1, (byte) 0x01, // Collection (Application)
+            (byte) 0x85, (byte) 0x02, //   Report ID (2)
+            (byte) 0x09, (byte) 0x01, //   Usage (Pointer)
+            (byte) 0xA1, (byte) 0x00, //   Collection (Physical)
+            (byte) 0x05, (byte) 0x09, //     Usage Page (Button)
+            (byte) 0x19, (byte) 0x01, //     Usage Minimum (Button 1)
+            (byte) 0x29, (byte) 0x03, //     Usage Maximum (Button 3)
+            (byte) 0x15, (byte) 0x00, //     Logical Minimum (0)
+            (byte) 0x25, (byte) 0x01, //     Logical Maximum (1)
+            (byte) 0x95, (byte) 0x03, //     Report Count (3)
+            (byte) 0x75, (byte) 0x01, //     Report Size (1)
+            (byte) 0x81, (byte) 0x02, //     Input (Data, Variable, Absolute)
+            (byte) 0x95, (byte) 0x01, //     Report Count (1)
+            (byte) 0x75, (byte) 0x05, //     Report Size (5) padding
+            (byte) 0x81, (byte) 0x03, //     Input (Constant)
+            (byte) 0x05, (byte) 0x01, //     Usage Page (Generic Desktop)
+            (byte) 0x09, (byte) 0x30, //     Usage (X)
+            (byte) 0x09, (byte) 0x31, //     Usage (Y)
+            (byte) 0x15, (byte) 0x81, //     Logical Minimum (-127)
+            (byte) 0x25, (byte) 0x7F, //     Logical Maximum (127)
+            (byte) 0x75, (byte) 0x08, //     Report Size (8)
+            (byte) 0x95, (byte) 0x02, //     Report Count (2)
+            (byte) 0x81, (byte) 0x06, //     Input (Data, Variable, Relative)
+            (byte) 0xC0,              //   End Collection
             (byte) 0xC0               // End Collection
     };
 
@@ -89,10 +121,12 @@ public final class BleHidController {
     private BluetoothAdapter btAdapter;
     private BluetoothGattServer gattServer;
     private BluetoothGattCharacteristic hidReportChar;
+    private BluetoothGattCharacteristic mouseReportChar;
     private BluetoothLeAdvertiser advertiser;
 
     private final Set<BluetoothDevice> connectedHosts = Collections.synchronizedSet(new HashSet<>());
     private final Set<BluetoothDevice> subscribedHosts = Collections.synchronizedSet(new HashSet<>());
+    private final Set<BluetoothDevice> subscribedMouseHosts = Collections.synchronizedSet(new HashSet<>());
     private final Object reportLock = new Object();
     private boolean btReceiverRegistered = false;
     private volatile boolean started = false;
@@ -100,6 +134,14 @@ public final class BleHidController {
     private volatile boolean hidEnumerated = false;
     private volatile boolean refreshingBt = false;
     private volatile boolean shutterHeld = false;
+    private volatile boolean mouseBtnHeld = false;
+    private final Runnable mouseClickReleaseTask = () -> {
+        if (!started) return;
+        mouseBtnHeld = false;
+        if (!sendMouseReport((byte) 0x00, (byte) 0, (byte) 0)) {
+            main.postDelayed(() -> { if (started) sendMouseReport((byte) 0x00, (byte) 0, (byte) 0); }, 60L);
+        }
+    };
     private volatile String connectedName = "";
 
     private final BroadcastReceiver btStateReceiver = new BroadcastReceiver() {
@@ -108,13 +150,35 @@ public final class BleHidController {
             if (intent == null) return;
             if (BluetoothAdapter.ACTION_STATE_CHANGED.equals(intent.getAction())) {
                 int state = intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR);
-                if (state == BluetoothAdapter.STATE_ON && !started) {
-                    Log.i(TAG, "Bluetooth turned ON -> starting BLE HID");
-                    start();
+                if (state == BluetoothAdapter.STATE_TURNING_OFF || state == BluetoothAdapter.STATE_OFF) {
+                    Log.i(TAG, "Bluetooth turned OFF -> resetting BLE HID GATT");
+                    closeGattOnly();
+                } else if (state == BluetoothAdapter.STATE_ON && !started) {
+                    Log.i(TAG, "Bluetooth turned ON -> restarting BLE HID");
+                    main.postDelayed(() -> start(), 400L);
                 }
             }
         }
     };
+
+    private synchronized void closeGattOnly() {
+        started = false;
+        hidServiceReady = false;
+        hidEnumerated = false;
+        shutterHeld = false;
+        mouseBtnHeld = false;
+        stopAdvertising();
+        if (gattServer != null) {
+            try { gattServer.close(); } catch (Throwable ignored) {}
+            gattServer = null;
+        }
+        hidReportChar = null;
+        mouseReportChar = null;
+        connectedHosts.clear();
+        subscribedHosts.clear();
+        subscribedMouseHosts.clear();
+        notifyChanged();
+    }
 
     private final AdvertiseCallback advCallback = new AdvertiseCallback() {
         @Override
@@ -171,6 +235,7 @@ public final class BleHidController {
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                 connectedHosts.remove(device);
                 subscribedHosts.remove(device);
+                subscribedMouseHosts.remove(device);
                 if (subscribedHosts.isEmpty()) hidEnumerated = false;
                 refreshConnectedName();
             }
@@ -200,7 +265,11 @@ public final class BleHidController {
             } else if (UUID_HID_PROTOCOL_MODE.equals(u)) {
                 val = new byte[] { 0x01 };
             } else if (UUID_HID_REPORT.equals(u)) {
-                val = new byte[] { shutterHeld ? (byte) 0x01 : (byte) 0x00 };
+                if (ch == mouseReportChar) {
+                    val = new byte[] { mouseBtnHeld ? (byte) 0x01 : (byte) 0x00, 0x00, 0x00 };
+                } else {
+                    val = new byte[] { shutterHeld ? (byte) 0x01 : (byte) 0x00 };
+                }
             } else if (UUID_BATTERY_LEVEL.equals(u)) {
                 val = new byte[] { 100 };
             } else if (UUID_PNP_ID.equals(u)) {
@@ -233,15 +302,17 @@ public final class BleHidController {
         public void onDescriptorReadRequest(BluetoothDevice device, int requestId, int offset,
                                             BluetoothGattDescriptor desc) {
             UUID u = desc.getUuid();
+            boolean isMouse = (desc.getCharacteristic() == mouseReportChar);
             byte[] val = new byte[] { 0x00, 0x00 };
             if (UUID_REPORT_REF.equals(u)) {
-                val = new byte[] { 0x01, 0x01 }; // Report ID 1, Input
+                val = isMouse ? new byte[] { 0x02, 0x01 } : new byte[] { 0x01, 0x01 };
             } else if (UUID_CCCD.equals(u)) {
-                val = subscribedHosts.contains(device)
+                Set<BluetoothDevice> set = isMouse ? subscribedMouseHosts : subscribedHosts;
+                val = set.contains(device)
                         ? BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
                         : BluetoothGattDescriptor.DISABLE_NOTIFICATION_VALUE;
             }
-            Log.i(TAG, "GATT DESC READ " + u.toString().substring(4, 8) + " by " + safeName(device));
+            Log.i(TAG, "GATT DESC READ " + u.toString().substring(4, 8) + (isMouse ? " [MOUSE]" : " [SHUTTER]") + " by " + safeName(device));
             if (gattServer != null) {
                 try {
                     gattServer.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, offset, val);
@@ -261,15 +332,29 @@ public final class BleHidController {
                 return;
             }
             if (UUID_CCCD.equals(desc.getUuid())) {
-                if (Arrays.equals(value, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE)) {
-                    subscribedHosts.add(device);
-                    connectedHosts.add(device);
-                    hidEnumerated = true;
-                    connectedName = safeLabel(device);
-                    prefs.edit().putString(KEY_KNOWN_HID_ADDR, device.getAddress()).apply();
-                    Log.i(TAG, "iPhone subscribed to HID shutter");
+                boolean isMouse = (desc.getCharacteristic() == mouseReportChar);
+                boolean enable = Arrays.equals(value, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE);
+                if (isMouse) {
+                    if (enable) {
+                        subscribedMouseHosts.add(device);
+                        connectedHosts.add(device);
+                        Log.i(TAG, "iPhone SUBSCRIBED to HID MOUSE (Report ID 2)");
+                    } else {
+                        subscribedMouseHosts.remove(device);
+                        Log.i(TAG, "iPhone UNSUBSCRIBED from HID MOUSE (Report ID 2)");
+                    }
                 } else {
-                    subscribedHosts.remove(device);
+                    if (enable) {
+                        subscribedHosts.add(device);
+                        connectedHosts.add(device);
+                        hidEnumerated = true;
+                        connectedName = safeLabel(device);
+                        prefs.edit().putString(KEY_KNOWN_HID_ADDR, device.getAddress()).apply();
+                        Log.i(TAG, "iPhone SUBSCRIBED to HID SHUTTER (Report ID 1)");
+                    } else {
+                        subscribedHosts.remove(device);
+                        Log.i(TAG, "iPhone UNSUBSCRIBED from HID SHUTTER (Report ID 1)");
+                    }
                 }
                 notifyChanged();
             }
@@ -324,6 +409,7 @@ public final class BleHidController {
         hidServiceReady = false;
         hidEnumerated = false;
         shutterHeld = false;
+        mouseBtnHeld = false;
         if (btReceiverRegistered) {
             try { ctx.unregisterReceiver(btStateReceiver); } catch (Throwable ignored) {}
             btReceiverRegistered = false;
@@ -334,8 +420,10 @@ public final class BleHidController {
             gattServer = null;
         }
         hidReportChar = null;
+        mouseReportChar = null;
         connectedHosts.clear();
         subscribedHosts.clear();
+        subscribedMouseHosts.clear();
         notifyChanged();
     }
 
@@ -357,6 +445,7 @@ public final class BleHidController {
     public boolean isRefreshingBt() { return refreshingBt; }
     public boolean isReady() { return started && hidServiceReady; }
     public boolean isHidActive() { return hidEnumerated || !subscribedHosts.isEmpty(); }
+    public boolean isMouseSubscribed() { return !subscribedMouseHosts.isEmpty(); }
     public boolean isConnected() {
         return !subscribedHosts.isEmpty() || !connectedHosts.isEmpty() || findBondedLePhone() != null;
     }
@@ -392,6 +481,59 @@ public final class BleHidController {
             if (!sendReport((byte) 0x00)) {
                 main.postDelayed(() -> { if (started) sendReport((byte) 0x00); }, 80L);
             }
+        }
+    }
+
+    public boolean sendMouseMove(int dx, int dy, boolean buttonDown) {
+        main.removeCallbacks(mouseClickReleaseTask);
+        mouseBtnHeld = buttonDown;
+        int cx = Math.max(-127, Math.min(127, dx));
+        int cy = Math.max(-127, Math.min(127, dy));
+        return sendMouseReport((byte) (buttonDown ? 0x01 : 0x00), (byte) cx, (byte) cy);
+    }
+
+    public boolean sendMouseClick() {
+        main.removeCallbacks(mouseClickReleaseTask);
+        mouseBtnHeld = true;
+        if (!sendMouseReport((byte) 0x01, (byte) 0, (byte) 0)) {
+            mouseBtnHeld = false;
+            return false;
+        }
+        main.postDelayed(mouseClickReleaseTask, 55L);
+        return true;
+    }
+
+    public void releaseMouseButton() {
+        main.removeCallbacks(mouseClickReleaseTask);
+        if (mouseBtnHeld) {
+            mouseBtnHeld = false;
+            if (!sendMouseReport((byte) 0x00, (byte) 0, (byte) 0)) {
+                main.postDelayed(() -> { if (started) sendMouseReport((byte) 0x00, (byte) 0, (byte) 0); }, 60L);
+            }
+        }
+    }
+
+    private boolean sendMouseReport(byte buttons, byte dx, byte dy) {
+        synchronized (reportLock) {
+            if (!started || gattServer == null || mouseReportChar == null) return false;
+            Set<BluetoothDevice> targets;
+            synchronized (subscribedMouseHosts) {
+                targets = !subscribedMouseHosts.isEmpty() ? new HashSet<>(subscribedMouseHosts) : pickTargets();
+            }
+            if (targets.isEmpty()) return false;
+            boolean anyOk = false;
+            mouseReportChar.setValue(new byte[] { buttons, dx, dy });
+            for (BluetoothDevice dev : targets) {
+                if (dev.getBondState() != BluetoothDevice.BOND_BONDED) continue;
+                try {
+                    if (gattServer.notifyCharacteristicChanged(dev, mouseReportChar, false)) {
+                        anyOk = true;
+                    }
+                } catch (Throwable t) {
+                    Log.w(TAG, "mouse notify failed: " + t.getMessage());
+                }
+            }
+            return anyOk;
         }
     }
 
@@ -566,6 +708,18 @@ public final class BleHidController {
                 UUID_REPORT_REF,
                 BluetoothGattDescriptor.PERMISSION_READ));
         hidSvc.addCharacteristic(hidReportChar);
+
+        mouseReportChar = new BluetoothGattCharacteristic(
+                UUID_HID_REPORT,
+                BluetoothGattCharacteristic.PROPERTY_READ | BluetoothGattCharacteristic.PROPERTY_NOTIFY,
+                BluetoothGattCharacteristic.PERMISSION_READ_ENCRYPTED);
+        mouseReportChar.addDescriptor(new BluetoothGattDescriptor(
+                UUID_CCCD,
+                BluetoothGattDescriptor.PERMISSION_READ | BluetoothGattDescriptor.PERMISSION_WRITE_ENCRYPTED));
+        mouseReportChar.addDescriptor(new BluetoothGattDescriptor(
+                UUID_REPORT_REF,
+                BluetoothGattDescriptor.PERMISSION_READ));
+        hidSvc.addCharacteristic(mouseReportChar);
 
         gattServer.addService(hidSvc);
     }

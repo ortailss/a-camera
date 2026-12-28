@@ -16,7 +16,7 @@
 
 ---
 
-## Возможности (v0.5.5)
+## Возможности (v0.6.0)
 
 - 🌐 **5 встроенных языков** с мгновенным переключением прямо в меню часов (`☰ → Язык`): **Русский, English, 简体中文, Español, Deutsch** (+ Авто по языку системы).
 - 📸 **Живой видоискатель родной Камеры iPhone (AirPlay)** — встроенный AirPlay-приёмник **`A-Camera`** с аппаратным H.264-декодером (`384×682 @ 15 fps`). Снимаете родной «Камерой» Apple (все объективы `0.5x / 1x / 3x`, HDR, ProRAW, 4K60, сохранение сразу в «Фото»).
@@ -29,9 +29,10 @@
   - Тап — фото или старт/стоп видео;
   - Удержание — серия Burst (в Фото) или запись QuickTake (в Видео);
   - Таймер **`0с → 3с → 5с → 10с → ∞5с`** (интервалометр каждые 5 секунд).
-- 🎛 **Плавный зум превью коронкой** — старт в масштабе **`0.90×`**, коронка плавно меняет масштаб от **«Весь экран»** до **«Во весь круг»**.
-- 🔄 **Обновление прямо с часов без ПК** — через **`☰ → Проверить обновление`**: проверяет релиз на GitHub, сверяет подпись APK v2/v3 + SPKI и анти-откат, ставит через локальный ADB (`127.0.0.1:5555`) и сохраняет все права.
-- 🔋 **Бережёт заряд и наушники** — звук AirPlay отключён (музыка в наушниках играет дальше), `WakeLock` активен только во время стрима, а кнопка **`✕`** сверху полностью гасит сервис (**0% разряда в простое**).
+- 🎛 **Плавный зум коронкой и поворот `↻` в 1 тап** — старт в **`0.90×`**, зум от **«Весь экран»** до **«Во весь круг»** и поворот **`0° / 90° / 180° / 270°`** для горизонтальной или перевёрнутой съёмки на штативе.
+- 🖱 **Режим BLE-курсора / трекпада (опция в `☰`)** — включите **`☰ → Курсор / Трекпад`** (требует AssistiveTouch на iPhone) и нажмите на верхнюю пилюлю: нижняя панель спуска скрывается, превью само спускается к кнопкам родной Камеры iPhone (`0.5x / 1x / 3x`, `ФОТО / ВИДЕО`, смена камеры), палец водит курсор (тап = клик/фокус, удержание = AE/AF Lock), а коронка прокручивает экран вверх/вниз!
+- 🔄 **Обновление прямо с часов без ПК** — через **`☰ → Проверить обновление`**: проверяет релиз на GitHub, сверяет подпись APK v2/v3 + SPKI и анти-откат, ставит через локальный ADB (`127.0.0.1:5555`), перезапускает Bluetooth для переподхвата HID и сохраняет все права.
+- 🔋 **Бережёт заряд и наушники** — звук AirPlay отключён (музыка в наушниках играет дальше), настраиваемый **Автовыход** при простое (`ВЫКЛ / 15 / 30 / 60 мин`), а кнопка **`✕`** сверху гасит сервис в **0% разряда**.
 
 ---
 
@@ -53,15 +54,15 @@
 
 - **iPhone (`a-Shell` / `a-Shell mini` из App Store):**
   ```sh
-  python3 -c "import hashlib,urllib.request;d=urllib.request.urlopen('https://github.com/ortailss/a-camera/releases/download/v0.5.5/iphone-install.py').read();assert hashlib.sha256(d).hexdigest()=='4b793464446500169ad22d4bcabdf06a4811b6912be0143438e8b8b7f204624d','SHA-256 mismatch';exec(d.decode())"
+  python3 -c "import hashlib,urllib.request;d=urllib.request.urlopen('https://github.com/ortailss/a-camera/releases/download/v0.6.0/iphone-install.py').read();assert hashlib.sha256(d).hexdigest()=='4b793464446500169ad22d4bcabdf06a4811b6912be0143438e8b8b7f204624d','SHA-256 mismatch';exec(d.decode())"
   ```
 - **Windows (PowerShell 5.1 / 7+):**
   ```powershell
-  [Net.ServicePointManager]::SecurityProtocol=3072;$b=(New-Object Net.WebClient).DownloadData('https://github.com/ortailss/a-camera/releases/download/v0.5.5/install.ps1');if(([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))-replace'-').ToLower()-ne'fb0a6fe3a258bca1d03242c246ccfa9f8173de5e3630010aae6fd4362318d058'){throw 'SHA-256 mismatch'};iex([Text.Encoding]::UTF8.GetString($b))
+  [Net.ServicePointManager]::SecurityProtocol=3072;$b=(New-Object Net.WebClient).DownloadData('https://github.com/ortailss/a-camera/releases/download/v0.6.0/install.ps1');if(([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))-replace'-').ToLower()-ne'd6253015772b3df335ef27fbb23b9cdc86b45909a424a3c07cb0632e853f9083'){throw 'SHA-256 mismatch'};iex([Text.Encoding]::UTF8.GetString($b))
   ```
 - **macOS / Linux (Терминал):**
   ```sh
-  f=$(mktemp) && curl -fsSL https://github.com/ortailss/a-camera/releases/download/v0.5.5/install.sh -o "$f" && [ "$( (sha256sum "$f" 2>/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "6ff0ce55df1ea27732f6d4ea48db8b8be50631d6b50960c0f66ce0520694cbb9" ] && sh "$f" < /dev/tty; rm -f "$f"
+  f=$(mktemp) && curl -fsSL https://github.com/ortailss/a-camera/releases/download/v0.6.0/install.sh -o "$f" && [ "$( (sha256sum "$f" 2>/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "40bcdb14e555968677eedf155bbf33c6f89db86f61867ea9c798966cc0d47089" ] && sh "$f" < /dev/tty; rm -f "$f"
   ```
 
 ---
