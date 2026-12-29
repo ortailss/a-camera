@@ -16,7 +16,7 @@
 
 ---
 
-## Возможности (v2.0.1 — Optical Halo)
+## Возможности (v2.0.2 — Optical Halo)
 
 - ✨ **Новый дизайн Optical Halo (`CameraUi.java`)** — единая дизайн-система с M-Кошельком v3 и W-Music v2: чистый AMOLED `#000` + мягкая радиальная аура, векторные иконки (0 эмодзи), огромный тактильный «слепой» затвор в Standby, единая стеклянная дуга-док снизу, кольцо таймера на 360° по всему безелю и изогнутое меню настроек `CurvedScrollView`.
 - 🌐 **5 встроенных языков** с мгновенным переключением прямо в меню часов (`☰ → Язык`): **Русский, English, 简体中文, Español, Deutsch** (+ Авто по языку системы).
@@ -55,15 +55,15 @@
 
 - **iPhone (`a-Shell` / `a-Shell mini` из App Store):**
   ```sh
-  python3 -c "import hashlib,urllib.request;d=urllib.request.urlopen('https://github.com/ortailss/a-camera/releases/download/v2.0.1/iphone-install.py').read();assert hashlib.sha256(d).hexdigest()=='cc0219faf906aa7829b335757cd9cada44751ff13033050d17a099f485c25848','SHA-256 mismatch';exec(d.decode())"
+  python3 -c "import hashlib,urllib.request;d=urllib.request.urlopen('https://github.com/ortailss/a-camera/releases/download/v2.0.2/iphone-install.py').read();assert hashlib.sha256(d).hexdigest()=='cc0219faf906aa7829b335757cd9cada44751ff13033050d17a099f485c25848','SHA-256 mismatch';exec(d.decode())"
   ```
 - **Windows (PowerShell 5.1 / 7+):**
   ```powershell
-  [Net.ServicePointManager]::SecurityProtocol=3072;$b=(New-Object Net.WebClient).DownloadData('https://github.com/ortailss/a-camera/releases/download/v2.0.1/install.ps1');if(([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))-replace'-').ToLower()-ne'd05ff6bbf60f90c635e57cbcd030f64e9e391e015c5c2962206c9670083576d5'){throw 'SHA-256 mismatch'};iex([Text.Encoding]::UTF8.GetString($b))
+  [Net.ServicePointManager]::SecurityProtocol=3072;$b=(New-Object Net.WebClient).DownloadData('https://github.com/ortailss/a-camera/releases/download/v2.0.2/install.ps1');if(([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))-replace'-').ToLower()-ne'7a076f56b1fca03574dd25eb2a23633abeec5a711e3124d684ccd55a5e0e0d74'){throw 'SHA-256 mismatch'};iex([Text.Encoding]::UTF8.GetString($b))
   ```
 - **macOS / Linux (Терминал):**
   ```sh
-  f=$(mktemp) && curl -fsSL https://github.com/ortailss/a-camera/releases/download/v2.0.1/install.sh -o "$f" && [ "$( (sha256sum "$f" 2>/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "7f1a11c59aabed45152e87991864642f39ce218d3560335460fce44d7bb4cf8f" ] && sh "$f" < /dev/tty; rm -f "$f"
+  f=$(mktemp) && curl -fsSL https://github.com/ortailss/a-camera/releases/download/v2.0.2/install.sh -o "$f" && [ "$( (sha256sum "$f" 2>/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "7d717b43945479c5aae35c948f98331b5cefac14a59b8a270fec32abc03e0f48" ] && sh "$f" < /dev/tty; rm -f "$f"
   ```
 
 ---

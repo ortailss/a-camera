@@ -221,10 +221,12 @@ public final class UpdateManager {
             throw new SecurityException("Не удалось прочитать сертификат приложения");
         }
         byte[] actualSha = singleCertSha256(archive);
-        if (actualSha == null || !MessageDigest.isEqual(expectedSha, actualSha)) {
+        // Note: on Android 10 (API 29 / HarmonyOS 3), getPackageArchiveInfo() returns signingInfo=null
+        // for v2/v3-only APKs (no v1 JAR sig). When present, enforce match; always enforce verifyApkV2V3CertPin() below.
+        if (actualSha != null && !MessageDigest.isEqual(expectedSha, actualSha)) {
             throw new SecurityException("Подпись APK не совпадает!");
         }
-        // Always enforce strict v2/v3 APK Signing Block cert[0] + SPKI check; pm install performs full RSA/digest verification.
+        // Always enforce strict v2/v3 APK Signing Block cert[0] + exact X.509 SPKI check; pm install verifies full RSA+digest.
         verifyApkV2V3CertPin(apkFile, expectedSha);
     }
 
