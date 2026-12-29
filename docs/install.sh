@@ -6,11 +6,11 @@ set -eu
 
 REPO="ortailss/a-camera"
 PKG="ru.acamera.watch"
-RELEASE_TAG="v2.0.0"
+RELEASE_TAG="v2.0.1"
 PY_URL="${ACAMERA_PY_URL:-https://github.com/${REPO}/releases/download/${RELEASE_TAG}/iphone-install.py}"
-PY_SHA256="1d1b9a534a58a908c0e4cbe3acd15323b49f761762d22f24f1fd4694de6cda3d"
+PY_SHA256="cc0219faf906aa7829b335757cd9cada44751ff13033050d17a099f485c25848"
 APK_URL="${ACAMERA_APK_URL:-https://github.com/${REPO}/releases/download/${RELEASE_TAG}/A-Camera.apk}"
-APK_SHA256="d70b2a9197c1c87519ac411c356f088972a663520ab3f5f061cb167129f6d04e"
+APK_SHA256="f5bcecaa6ef2cc9886651c36b0514461060ddc327d506c97d32fcf8853a5f311"
 PT_DARWIN_URL="https://dl.google.com/android/repository/platform-tools_r37.0.4-darwin.zip"
 PT_DARWIN_SHA256="afc79bd65189cd57bbd55ee86cecbf5ceac7df986eb44c089fe20b2797112045"
 PT_LINUX_URL="https://dl.google.com/android/repository/platform-tools_r37.0.4-linux.zip"
@@ -19,13 +19,19 @@ PT_LINUX_SHA256="dc3b78d8707b2163a510bc6a4722515e7735df71282d5112544fceeb96ad9ec
 echo "=== A-Camera Installer (macOS / Linux) ==="
 
 case "$PY_URL" in
-  https://*) ;;
-  *) echo "ОШИБКА БЕЗОПАСНОСТИ: ACAMERA_PY_URL должен начинаться с https://" >&2; exit 1 ;;
+  https://github.com/*|https://objects.githubusercontent.com/*|https://release-assets.githubusercontent.com/*) ;;
+  *) echo "ОШИБКА БЕЗОПАСНОСТИ: ACAMERA_PY_URL должен указывать на официальный https://github.com" >&2; exit 1 ;;
 esac
 case "$APK_URL" in
-  https://*) ;;
-  *) echo "ОШИБКА БЕЗОПАСНОСТИ: ACAMERA_APK_URL должен начинаться с https://" >&2; exit 1 ;;
+  https://github.com/*|https://objects.githubusercontent.com/*|https://release-assets.githubusercontent.com/*) ;;
+  *) echo "ОШИБКА БЕЗОПАСНОСТИ: ACAMERA_APK_URL должен указывать на официальный https://github.com" >&2; exit 1 ;;
 esac
+if [ -n "${ACAMERA_PY_URL:-}" ] || [ -n "${ACAMERA_APK_URL:-}" ]; then
+  if [ "${ACAMERA_ALLOW_UNPINNED:-0}" != "1" ]; then
+    echo "ОШИБКА БЕЗОПАСНОСТИ: кастомные URL без SHA-256 требуют явного ACAMERA_ALLOW_UNPINNED=1" >&2
+    exit 1
+  fi
+fi
 
 if [ ! -r /dev/tty ]; then
   echo "Ошибка: требуется интерактивный терминал (/dev/tty недоступен)." >&2

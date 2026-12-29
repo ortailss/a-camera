@@ -16,11 +16,11 @@
 
 ---
 
-## Возможности (v2.0.0 — Optical Halo)
+## Возможности (v2.0.1 — Optical Halo)
 
 - ✨ **Новый дизайн Optical Halo (`CameraUi.java`)** — единая дизайн-система с M-Кошельком v3 и W-Music v2: чистый AMOLED `#000` + мягкая радиальная аура, векторные иконки (0 эмодзи), огромный тактильный «слепой» затвор в Standby, единая стеклянная дуга-док снизу, кольцо таймера на 360° по всему безелю и изогнутое меню настроек `CurvedScrollView`.
 - 🌐 **5 встроенных языков** с мгновенным переключением прямо в меню часов (`☰ → Язык`): **Русский, English, 简体中文, Español, Deutsch** (+ Авто по языку системы).
-- 📸 **Живой видоискатель родной Камеры iPhone (AirPlay)** — встроенный AirPlay-приёмник **`A-Camera`** с аппаратным H.264-декодером (`384×682 @ 15 fps`), опциональная **сетка третей 3×3 с угловыми метками кадра** и режим **Яркость MAX** для съёмки на ярком солнце. Снимаете родной «Камерой» Apple (`0.5x / 1x / 3x`, HDR, ProRAW, 4K60, сохранение сразу в «Фото»).
+- 📸 **Живой видоискатель родной Камеры iPhone (AirPlay)** — встроенный AirPlay-приёмник **`A-Camera`** с аппаратным H.264-декодером (`384×682 @ 15 fps`; по умолчанию выключен для экономии батареи — включается в 1 тап по верхней пилюле в Standby или в `☰ → Превью AirPlay`) и режим **Яркость MAX** для съёмки на ярком солнце. Снимаете родной «Камерой» Apple (`0.5x / 1x / 3x`, HDR, ProRAW, 4K60, сохранение сразу в «Фото»).
 - 🌳 **Работает дома и на улице без роутера** — дома по общему Wi-Fi, а на улице через **Режим модема** iPhone (подключите часы по Wi-Fi к точке доступа iPhone — локальный поток, 0 МБ сотового трафика). Без превью спуск работает по чистому Bluetooth вообще без Wi-Fi!
 - 🏃 **Плавающая «линза» и мини-видоискатель поверх любых экранов** — перетаскиваемая стеклянная кнопка-линза остаётся поверх тренировки, циферблата или других приложений:
   - **Короткий тап** — мгновенный спуск фото или старт/стоп видео с виброоткликом;
@@ -55,15 +55,15 @@
 
 - **iPhone (`a-Shell` / `a-Shell mini` из App Store):**
   ```sh
-  python3 -c "import hashlib,urllib.request;d=urllib.request.urlopen('https://github.com/ortailss/a-camera/releases/download/v2.0.0/iphone-install.py').read();assert hashlib.sha256(d).hexdigest()=='1d1b9a534a58a908c0e4cbe3acd15323b49f761762d22f24f1fd4694de6cda3d','SHA-256 mismatch';exec(d.decode())"
+  python3 -c "import hashlib,urllib.request;d=urllib.request.urlopen('https://github.com/ortailss/a-camera/releases/download/v2.0.1/iphone-install.py').read();assert hashlib.sha256(d).hexdigest()=='cc0219faf906aa7829b335757cd9cada44751ff13033050d17a099f485c25848','SHA-256 mismatch';exec(d.decode())"
   ```
 - **Windows (PowerShell 5.1 / 7+):**
   ```powershell
-  [Net.ServicePointManager]::SecurityProtocol=3072;$b=(New-Object Net.WebClient).DownloadData('https://github.com/ortailss/a-camera/releases/download/v2.0.0/install.ps1');if(([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))-replace'-').ToLower()-ne'4870fccabbc112ab933efa0adc5691260e69069174ee5d314400e271ff132e55'){throw 'SHA-256 mismatch'};iex([Text.Encoding]::UTF8.GetString($b))
+  [Net.ServicePointManager]::SecurityProtocol=3072;$b=(New-Object Net.WebClient).DownloadData('https://github.com/ortailss/a-camera/releases/download/v2.0.1/install.ps1');if(([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))-replace'-').ToLower()-ne'd05ff6bbf60f90c635e57cbcd030f64e9e391e015c5c2962206c9670083576d5'){throw 'SHA-256 mismatch'};iex([Text.Encoding]::UTF8.GetString($b))
   ```
 - **macOS / Linux (Терминал):**
   ```sh
-  f=$(mktemp) && curl -fsSL https://github.com/ortailss/a-camera/releases/download/v2.0.0/install.sh -o "$f" && [ "$( (sha256sum "$f" 2>/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "8e46c060297bfc970d58cf471287284edd57e722b5d2ad7b6c479b0e5bd05e51" ] && sh "$f" < /dev/tty; rm -f "$f"
+  f=$(mktemp) && curl -fsSL https://github.com/ortailss/a-camera/releases/download/v2.0.1/install.sh -o "$f" && [ "$( (sha256sum "$f" 2>/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "7f1a11c59aabed45152e87991864642f39ce218d3560335460fce44d7bb4cf8f" ] && sh "$f" < /dev/tty; rm -f "$f"
   ```
 
 ---

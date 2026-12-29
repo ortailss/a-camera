@@ -10,6 +10,7 @@ import android.content.pm.Signature;
 import android.os.Build;
 import android.util.Log;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -24,6 +25,8 @@ import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
+import java.security.cert.Certificate;
+import java.security.cert.CertificateFactory;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Locale;
@@ -77,13 +80,18 @@ public final class UpdateManager {
         String curVer = pi.versionName == null ? "0.0.0" : pi.versionName;
 
         HttpURLConnection c = (HttpURLConnection) new URL(LATEST_URL).openConnection();
-        c.setInstanceFollowRedirects(false);
-        c.setConnectTimeout(10_000);
-        c.setReadTimeout(10_000);
-        c.setRequestProperty("User-Agent", "A-Camera/" + curVer);
-        int code = c.getResponseCode();
-        String loc = c.getHeaderField("Location");
-        c.disconnect();
+        int code;
+        String loc;
+        try {
+            c.setInstanceFollowRedirects(false);
+            c.setConnectTimeout(10_000);
+            c.setReadTimeout(10_000);
+            c.setRequestProperty("User-Agent", "A-Camera/" + curVer);
+            code = c.getResponseCode();
+            loc = c.getHeaderField("Location");
+        } finally {
+            c.disconnect();
+        }
 
         if ((code == 301 || code == 302) && loc != null && loc.contains("/releases/tag/")) {
             String tag = loc.substring(loc.lastIndexOf('/') + 1).trim();
@@ -284,34 +292,34 @@ public final class UpdateManager {
             if (valOff + 4 > valEnd) throw new SecurityException("Пустой блок подписи");
             int signersLen = bb.getInt(valOff);
             int sp = valOff + 4;
+            if (signersLen < 12 || signersLen > valEnd - sp) throw new SecurityException("Повреждён блок signers");
             int sEnd = sp + signersLen;
-            if (signersLen < 12 || sEnd > valEnd) throw new SecurityException("Повреждён блок signers");
 
             int signerCount = 0;
             while (sp < sEnd) {
                 if (sp + 4 > sEnd) throw new SecurityException("Повреждён signer");
                 int signerLen = bb.getInt(sp);
                 sp += 4;
-                if (signerLen < 12 || sp + signerLen > sEnd) throw new SecurityException("Некорректный signer");
+                if (signerLen < 12 || signerLen > sEnd - sp) throw new SecurityException("Некорректный signer");
                 int signerEnd = sp + signerLen;
 
                 int sdLen = bb.getInt(sp);
                 int sdp = sp + 4;
+                if (sdLen < 12 || sdLen > signerEnd - sdp) throw new SecurityException("Некорректный signed_data");
                 int sdEnd = sdp + sdLen;
-                if (sdLen < 12 || sdEnd > signerEnd) throw new SecurityException("Некорректный signed_data");
 
                 int digestsLen = bb.getInt(sdp);
+                if (digestsLen < 0 || digestsLen > sdEnd - sdp - 8) throw new SecurityException("Некорректный digests");
                 int cp = sdp + 4 + digestsLen;
-                if (digestsLen < 0 || cp + 4 > sdEnd) throw new SecurityException("Некорректный digests");
 
                 int certsLen = bb.getInt(cp);
                 cp += 4;
+                if (certsLen <= 4 || certsLen > sdEnd - cp) throw new SecurityException("Нет сертификата");
                 int cEnd = cp + certsLen;
-                if (certsLen <= 4 || cEnd > sdEnd || cp + 4 > cEnd) throw new SecurityException("Нет сертификата");
 
                 int certLen = bb.getInt(cp);
                 cp += 4;
-                if (certLen <= 0 || cp + certLen > cEnd) throw new SecurityException("Повреждён cert[0]");
+                if (certLen <= 0 || certLen > cEnd - cp) throw new SecurityException("Повреждён cert[0]");
 
                 byte[] cert0 = Arrays.copyOfRange(block, cp, cp + certLen);
                 md.reset();
@@ -319,16 +327,20 @@ public final class UpdateManager {
                     throw new SecurityException("Подпись APK не совпадает!");
                 }
 
-                // Verify signer SPKI public_key bytes appear verbatim inside cert[0] DER
+                // Exact X.509 SPKI public_key match (overflow-safe bounds)
                 int sigPos = (id == 0xf05368c0) ? (sdEnd + 8) : sdEnd;
-                if (sigPos + 4 > signerEnd) throw new SecurityException("Отсутствует signatures");
+                if (sigPos < sdEnd || sigPos > signerEnd - 4) throw new SecurityException("Отсутствует signatures");
                 int sigsLen = bb.getInt(sigPos);
+                if (sigsLen < 0 || sigsLen > signerEnd - sigPos - 8) throw new SecurityException("Отсутствует public_key");
                 int pkPos = sigPos + 4 + sigsLen;
-                if (sigsLen < 0 || pkPos + 4 > signerEnd) throw new SecurityException("Отсутствует public_key");
                 int pkLen = bb.getInt(pkPos);
                 pkPos += 4;
-                if (pkLen <= 0 || pkPos + pkLen > signerEnd) throw new SecurityException("Повреждён public_key");
-                if (!containsSubarray(cert0, block, pkPos, pkLen)) {
+                if (pkLen <= 0 || pkLen > signerEnd - pkPos) throw new SecurityException("Повреждён public_key");
+                byte[] signerSpki = Arrays.copyOfRange(block, pkPos, pkPos + pkLen);
+                Certificate parsedCert = CertificateFactory.getInstance("X.509")
+                        .generateCertificate(new ByteArrayInputStream(cert0));
+                byte[] certSpki = parsedCert.getPublicKey() != null ? parsedCert.getPublicKey().getEncoded() : null;
+                if (certSpki == null || !MessageDigest.isEqual(certSpki, signerSpki)) {
                     throw new SecurityException("Ключ подписанта не совпадает с cert[0]");
                 }
 
@@ -340,19 +352,6 @@ public final class UpdateManager {
         if (v2Blocks != 1 || v3Blocks > 1) {
             throw new SecurityException("Недопустимая структура подписи v2/v3");
         }
-    }
-
-    private static boolean containsSubarray(byte[] haystack, byte[] needleSrc, int off, int len) {
-        if (len <= 0 || len > haystack.length) return false;
-        int limit = haystack.length - len;
-        outer:
-        for (int i = 0; i <= limit; i++) {
-            for (int j = 0; j < len; j++) {
-                if (haystack[i + j] != needleSrc[off + j]) continue outer;
-            }
-            return true;
-        }
-        return false;
     }
 
     @SuppressWarnings("deprecation")
@@ -436,10 +435,7 @@ public final class UpdateManager {
                 + "cmd appops set " + pkg + " RUN_ANY_IN_BACKGROUND allow >/dev/null 2>&1; "
                 + "cmd appops set " + pkg + " WAKE_LOCK allow >/dev/null 2>&1; "
                 + "cmd appops set " + pkg + " REQUEST_INSTALL_PACKAGES allow >/dev/null 2>&1; "
-                + "(sleep 1; am start -n " + pkg + "/.MainActivity; "
-                + "if [ \"$(settings get global bluetooth_on 2>/dev/null)\" = \"1\" ]; then "
-                + "trap 'svc bluetooth enable >/dev/null 2>&1' EXIT; "
-                + "sleep 2; svc bluetooth disable; sleep 2; svc bluetooth enable; fi) </dev/null >/dev/null 2>&1 & "
+                + "(sleep 1; am start -n " + pkg + "/.MainActivity) </dev/null >/dev/null 2>&1 & "
                 + "echo Success;; *) echo \"$OUT\";; esac";
 
         try (LocalAdbClient adb = LocalAdbClient.connectLocal(ctx, cb::onStatus)) {

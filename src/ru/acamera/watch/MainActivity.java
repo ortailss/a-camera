@@ -81,7 +81,6 @@ public final class MainActivity extends Activity {
     private CameraUi.SettingRow rowOverlay;
     private CameraUi.SettingRow rowAirPlay;
     private CameraUi.SettingRow rowTrackpad;
-    private CameraUi.SettingRow rowGrid;
     private CameraUi.SettingRow rowBrightness;
     private CameraUi.SettingRow rowAutoOff;
     private CameraUi.SettingRow rowRefreshBt;
@@ -108,6 +107,15 @@ public final class MainActivity extends Activity {
     private boolean hudHidden = false;
     private boolean closingApp = false;
     private boolean trackpadMode = false;
+    private boolean activeBurst = false;
+    private CameraUi.ShutterButtonView activeBurstTarget = null;
+    private final Runnable activeBurstTask = () -> {
+        if (service != null && service.getTimerMode() == 0 && activeBurstTarget != null) {
+            activeBurst = true;
+            activeBurstTarget.setPressedVisual(true, true);
+            service.startBurst();
+        }
+    };
     private float userZoom = CameraService.DEFAULT_ZOOM;
     private float minZoom = 0.50f;
     private float trackpadPan = 0f; // -1=top of iPhone, 0=center, +1=bottom (camera controls)
@@ -312,7 +320,7 @@ public final class MainActivity extends Activity {
         FrameLayout.LayoutParams topLp = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT);
         topLp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-        topLp.topMargin = 42;
+        topLp.topMargin = 46;
         root.addView(topBar, topLp);
 
         // 7. Live Bottom Unified Frosted Dock: [Timer]  ( Shutter )  [Menu]
@@ -346,7 +354,7 @@ public final class MainActivity extends Activity {
     private CameraUi.AuraFrameLayout buildStandbyView() {
         CameraUi.AuraFrameLayout aura = new CameraUi.AuraFrameLayout(this, CameraUi.AURA_EMERALD, 0.24f);
 
-        // Top compact frosted status pill (round-safe width inside top chord)
+        // Top compact frosted status pill (tap to toggle AirPlay preview right from Standby!)
         standbyTopPill = new TextView(this);
         standbyTopPill.setTextColor(Color.WHITE);
         standbyTopPill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
@@ -357,6 +365,12 @@ public final class MainActivity extends Activity {
         standbyTopPill.setGravity(Gravity.CENTER);
         standbyTopPill.setPadding(14, 7, 14, 7);
         standbyTopPill.setBackground(CameraUi.roundBg(CameraUi.GLASS_FILL, CameraUi.GLASS_STROKE, 1, 99f));
+        standbyTopPill.setOnClickListener(v -> {
+            if (service != null && service.getCountdownRemaining() == 0) {
+                service.setAirPlayEnabled(!service.isAirPlayEnabled());
+            }
+        });
+        CameraUi.attachSpringTap(standbyTopPill);
         FrameLayout.LayoutParams tpLp = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT);
         tpLp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
@@ -489,6 +503,8 @@ public final class MainActivity extends Activity {
         statusPillText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
         statusPillText.getPaint().setFakeBoldText(true);
         statusPillText.setSingleLine(true);
+        statusPillText.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        statusPillText.setMaxWidth(134);
         statusPillText.setTextColor(Color.WHITE);
         statusPillBox.addView(statusPillText);
 
@@ -506,6 +522,10 @@ public final class MainActivity extends Activity {
                 userZoom = CameraService.DEFAULT_ZOOM;
                 trackpadPan = 1.0f; // Auto-frame the very bottom of iPhone Camera controls
                 applyVideoTransform();
+                if (!service.isBleMouseSubscribed()) {
+                    service.refreshWatchBluetooth();
+                    Toast.makeText(this, L10n.t("toast_cursor_bt_hint"), Toast.LENGTH_LONG).show();
+                }
             }
             refreshUi();
         });
@@ -561,40 +581,43 @@ public final class MainActivity extends Activity {
     }
 
     private void attachShutterGesture(CameraUi.ShutterButtonView target) {
-        target.setOnTouchListener(new View.OnTouchListener() {
-            private boolean burstStarted = false;
-            private final Runnable burstTask = () -> {
-                if (service != null && service.getTimerMode() == 0) {
-                    burstStarted = true;
-                    target.setPressedVisual(true, true);
-                    service.startBurst();
-                }
-            };
-
-            @Override
-            public boolean onTouch(View v, MotionEvent e) {
-                switch (e.getActionMasked()) {
-                    case MotionEvent.ACTION_DOWN:
-                        burstStarted = false;
-                        target.setPressedVisual(true, false);
-                        v.animate().scaleX(0.95f).scaleY(0.95f).setDuration(75).start();
-                        main.postDelayed(burstTask, 420L);
-                        return true;
-                    case MotionEvent.ACTION_UP:
-                    case MotionEvent.ACTION_CANCEL:
-                        main.removeCallbacks(burstTask);
-                        target.setPressedVisual(false, false);
-                        v.animate().scaleX(1f).scaleY(1f).setDuration(125).start();
-                        if (burstStarted) {
-                            if (service != null) service.stopBurst();
-                        } else if (e.getActionMasked() == MotionEvent.ACTION_UP && service != null) {
-                            service.onShutterPressed();
-                        }
-                        return true;
-                }
-                return false;
+        target.setOnTouchListener((v, e) -> {
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    cancelActiveBurst(false);
+                    activeBurstTarget = target;
+                    target.setPressedVisual(true, false);
+                    v.animate().scaleX(0.95f).scaleY(0.95f).setDuration(75).start();
+                    main.postDelayed(activeBurstTask, 420L);
+                    return true;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    boolean wasBurst = activeBurst;
+                    cancelActiveBurst(true);
+                    target.setPressedVisual(false, false);
+                    v.animate().scaleX(1f).scaleY(1f).setDuration(125).start();
+                    if (!wasBurst && e.getActionMasked() == MotionEvent.ACTION_UP && service != null) {
+                        service.onShutterPressed();
+                    }
+                    return true;
             }
+            return false;
         });
+    }
+
+    private void cancelActiveBurst(boolean stopIfRunning) {
+        main.removeCallbacks(activeBurstTask);
+        if (activeBurstTarget != null) {
+            activeBurstTarget.setPressedVisual(false, false);
+            activeBurstTarget.animate().scaleX(1f).scaleY(1f).setDuration(80).start();
+            activeBurstTarget = null;
+        }
+        if (activeBurst) {
+            activeBurst = false;
+            if (stopIfRunning && service != null) {
+                service.stopBurst();
+            }
+        }
     }
 
     private CameraUi.CurvedScrollView buildSettingsDrawer() {
@@ -603,7 +626,7 @@ public final class MainActivity extends Activity {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER_HORIZONTAL);
-        col.setPadding(46, 62, 46, 94);
+        col.setPadding(54, 62, 54, 96);
 
         settingsHeader = new TextView(this);
         settingsHeader.setText(L10n.t("settings_title"));
@@ -640,7 +663,12 @@ public final class MainActivity extends Activity {
                 boolean target = !service.isTrackpadEnabled();
                 service.setTrackpadEnabled(target);
                 if (target) {
-                    Toast.makeText(this, L10n.t("toast_assistive"), Toast.LENGTH_LONG).show();
+                    if (!service.isBleMouseSubscribed()) {
+                        service.refreshWatchBluetooth();
+                        Toast.makeText(this, L10n.t("toast_cursor_bt_hint"), Toast.LENGTH_LONG).show();
+                    } else {
+                        Toast.makeText(this, L10n.t("toast_assistive"), Toast.LENGTH_LONG).show();
+                    }
                 } else if (trackpadMode) {
                     exitTrackpadMode();
                 }
@@ -648,12 +676,6 @@ public final class MainActivity extends Activity {
             }
         });
         col.addView(rowTrackpad);
-
-        rowGrid = new CameraUi.SettingRow(this, CameraUi.Glyph.GRID, CameraUi.ACCENT_EMERALD,
-                L10n.t("row_grid_label"), v -> {
-            if (service != null) service.setGridEnabled(!service.isGridEnabled());
-        });
-        col.addView(rowGrid);
 
         rowBrightness = new CameraUi.SettingRow(this, CameraUi.Glyph.SUN, CameraUi.ACCENT_AMBER,
                 L10n.t("row_bright_label"), v -> {
@@ -820,8 +842,9 @@ public final class MainActivity extends Activity {
             exitTrackpadMode();
         }
 
-        // Keep AMOLED awake only while actively mirroring, counting down, or using cursor
-        boolean keepOn = mirroring || timerRunning || trackpadMode;
+        // Keep screen awake during AirPlay listening/mirroring, countdown, or trackpad;
+        // let idle Standby (AirPlay OFF) sleep normally to protect AMOLED & battery.
+        boolean keepOn = mirroring || apRun || timerRunning || trackpadMode;
         if (keepOn) {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         } else {
@@ -831,8 +854,7 @@ public final class MainActivity extends Activity {
         // Optional Max Brightness boost for bright sunlight shooting
         applyScreenBrightness(service.isMaxBrightnessEnabled());
 
-        // Full-bezel overlay: 3x3 grid + corner reticles + 360deg countdown ring + cursor perimeter
-        bezelOverlay.setGridVisible(mirroring && service.isGridEnabled() && !trackpadMode && !settingsOpen);
+        // Full-bezel overlay: 360deg countdown ring + zoom ticks + cursor perimeter
         bezelOverlay.setTrackpadMode(mirroring && trackpadMode && !settingsOpen);
         bezelOverlay.setCountdownState(
                 settingsOpen ? 0 : service.getCountdownTotalSec(),
@@ -842,6 +864,7 @@ public final class MainActivity extends Activity {
 
         // Mode split: Standby (giant blind tactile shutter) vs Live Viewfinder
         if (!mirroring) {
+            hudHidden = false;
             standbyGroup.setVisibility(View.VISIBLE);
             topBar.setVisibility(View.GONE);
             controlsDock.setVisibility(View.GONE);
@@ -877,8 +900,8 @@ public final class MainActivity extends Activity {
                 standbySubHint.setText(L10n.t("standby_airplay_sub"));
                 standbySubHint.setVisibility(View.VISIBLE);
             } else {
-                standbySubHint.setText("");
-                standbySubHint.setVisibility(View.GONE);
+                standbySubHint.setText(L10n.t("standby_ap_tap_hint"));
+                standbySubHint.setVisibility(View.VISIBLE);
             }
 
             standbyTimerBtn.setText(timerLabel);
@@ -943,7 +966,8 @@ public final class MainActivity extends Activity {
             }
         }
 
-        // Settings rows (always updated for instant language switch)
+        // Settings rows (skip updating hidden drawer on 1Hz countdown ticks to avoid GC churn)
+        if (!settingsOpen) return;
         settingsHeader.setText(L10n.t("settings_title"));
 
         boolean ovOn = service.isOverlayEnabled();
@@ -957,10 +981,6 @@ public final class MainActivity extends Activity {
         boolean tpOn = service.isTrackpadEnabled();
         rowTrackpad.setTitle(L10n.t("row_trackpad_label"));
         rowTrackpad.setBadge(L10n.t(tpOn ? "on" : "off"), tpOn, CameraUi.ACCENT_EMERALD);
-
-        boolean gridOn = service.isGridEnabled();
-        rowGrid.setTitle(L10n.t("row_grid_label"));
-        rowGrid.setBadge(L10n.t(gridOn ? "on" : "off"), gridOn, CameraUi.ACCENT_EMERALD);
 
         boolean brightOn = service.isMaxBrightnessEnabled();
         rowBrightness.setTitle(L10n.t("row_bright_label"));
@@ -1111,6 +1131,7 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        cancelActiveBurst(true);
         applyScreenBrightness(false);
         if (trackpadMode) exitTrackpadMode();
         if (!closingApp && service != null) {
@@ -1178,13 +1199,14 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        cancelActiveBurst(true);
         main.removeCallbacks(hideZoomArcTask);
         main.removeCallbacks(clearFlashTask);
         main.removeCallbacks(tpLongPressTask);
         main.removeCallbacks(tpFlushTask);
         if (bound) {
             if (service != null) {
-                service.setUiListener(null);
+                service.clearUiListener(serviceListener);
                 if (surface != null) service.clearActivitySurface(surface);
             }
             unbindService(conn);

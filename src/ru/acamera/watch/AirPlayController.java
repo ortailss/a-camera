@@ -39,7 +39,8 @@ public final class AirPlayController implements RaopCallbackHandler, LogListener
     private static final int TARGET_H = 682;
     private static final int TARGET_FPS = 15;
     private static final long WAKELOCK_TIMEOUT_MS = 10L * 60L * 1000L;
-    private static final long IDLE_WAKELOCK_RELEASE_MS = 30_000L;
+    private static final long WAKELOCK_REFRESH_INTERVAL_MS = 4L * 60L * 1000L;
+    private static final long IDLE_WAKELOCK_RELEASE_MS = 35_000L;
 
     public interface Listener {
         void onAirPlayStateChanged();
@@ -56,6 +57,7 @@ public final class AirPlayController implements RaopCallbackHandler, LogListener
     private int boundPort = 0;
     private NsdManager nsdManager;
     private WifiManager.MulticastLock multicastLock;
+    private WifiManager.WifiLock wifiLock;
     private PowerManager.WakeLock wakeLock;
     private final List<NsdManager.RegistrationListener> nsdListeners = new ArrayList<>();
     private ConnectivityManager connectivityManager;
@@ -65,9 +67,22 @@ public final class AirPlayController implements RaopCallbackHandler, LogListener
     private volatile boolean mirroringActive = false;
     private volatile int videoWidth = 0;
     private volatile int videoHeight = 0;
+    private volatile int sessionGen = 0;
+    private volatile long lastFrameAtUptimeMs = 0L;
+    private volatile long lastWakeRefreshUptimeMs = 0L;
+    private long lastUnregisterUptimeMs = 0L;
 
     private final Runnable wakeLockIdleRelease = () -> {
-        if (!mirroringActive) setWakeLockHeld(false);
+        synchronized (AirPlayController.this) {
+            if (!running) return;
+            long now = android.os.SystemClock.uptimeMillis();
+            if (!mirroringActive || (lastFrameAtUptimeMs > 0L && now - lastFrameAtUptimeMs >= IDLE_WAKELOCK_RELEASE_MS)) {
+                setWakeLockHeld(false);
+            } else {
+                // Re-arm watchdog while mirroring stays active
+                main.postDelayed(this.wakeLockIdleRelease, IDLE_WAKELOCK_RELEASE_MS);
+            }
+        }
     };
 
     private final Runnable reregisterTask = () -> {
@@ -103,6 +118,8 @@ public final class AirPlayController implements RaopCallbackHandler, LogListener
                 multicastLock = wifi.createMulticastLock("acamera_mdns");
                 multicastLock.setReferenceCounted(false);
                 multicastLock.acquire();
+                wifiLock = wifi.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "acamera:wifi");
+                wifiLock.setReferenceCounted(false);
             }
             PowerManager pm = (PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
             if (pm != null) {
@@ -140,7 +157,20 @@ public final class AirPlayController implements RaopCallbackHandler, LogListener
             }
             boundPort = port;
             running = true;
-            registerNsd(port);
+            sessionGen++;
+            final int gen = sessionGen;
+            long sinceUnreg = android.os.SystemClock.uptimeMillis() - lastUnregisterUptimeMs;
+            if (lastUnregisterUptimeMs > 0L && sinceUnreg < 380L) {
+                main.postDelayed(() -> {
+                    synchronized (AirPlayController.this) {
+                        if (running && sessionGen == gen && nativeHandle != 0L && boundPort == port) {
+                            registerNsd(port);
+                        }
+                    }
+                }, 380L - sinceUnreg);
+            } else {
+                registerNsd(port);
+            }
             watchWifiChanges();
             Log.i(TAG, "AirPlay server started: '" + SERVER_NAME + "' port=" + port);
             notifyState();
@@ -154,10 +184,13 @@ public final class AirPlayController implements RaopCallbackHandler, LogListener
 
     public synchronized void stop() {
         running = false;
+        sessionGen++;
         mirroringActive = false;
         videoWidth = 0;
         videoHeight = 0;
         boundPort = 0;
+        lastFrameAtUptimeMs = 0L;
+        lastWakeRefreshUptimeMs = 0L;
         main.removeCallbacksAndMessages(null);
         unwatchWifiChanges();
         unregisterNsd();
@@ -233,6 +266,7 @@ public final class AirPlayController implements RaopCallbackHandler, LogListener
             }
         }
         nsdListeners.clear();
+        lastUnregisterUptimeMs = android.os.SystemClock.uptimeMillis();
     }
 
     private void watchWifiChanges() {
@@ -282,14 +316,24 @@ public final class AirPlayController implements RaopCallbackHandler, LogListener
 
     private void setWakeLockHeld(boolean hold) {
         synchronized (wakeLockSync) {
-            if (wakeLock == null) return;
-            try {
-                if (hold && running) {
-                    wakeLock.acquire(WAKELOCK_TIMEOUT_MS);
-                } else if (wakeLock.isHeld()) {
-                    wakeLock.release();
-                }
-            } catch (Throwable ignored) {}
+            if (wakeLock != null) {
+                try {
+                    if (hold && running) {
+                        wakeLock.acquire(WAKELOCK_TIMEOUT_MS);
+                    } else if (wakeLock.isHeld()) {
+                        wakeLock.release();
+                    }
+                } catch (Throwable ignored) {}
+            }
+            if (wifiLock != null) {
+                try {
+                    if (hold && running) {
+                        if (!wifiLock.isHeld()) wifiLock.acquire();
+                    } else if (wifiLock.isHeld()) {
+                        wifiLock.release();
+                    }
+                } catch (Throwable ignored) {}
+            }
         }
     }
 
@@ -299,6 +343,10 @@ public final class AirPlayController implements RaopCallbackHandler, LogListener
             multicastLock = null;
         }
         synchronized (wakeLockSync) {
+            if (wifiLock != null) {
+                try { if (wifiLock.isHeld()) wifiLock.release(); } catch (Throwable ignored) {}
+                wifiLock = null;
+            }
             if (wakeLock != null) {
                 try { if (wakeLock.isHeld()) wakeLock.release(); } catch (Throwable ignored) {}
                 wakeLock = null;
@@ -337,10 +385,18 @@ public final class AirPlayController implements RaopCallbackHandler, LogListener
     @Override
     public void onVideoData(byte[] data, long ntpTimeNs, boolean isH265) {
         if (!running) return;
+        long now = android.os.SystemClock.uptimeMillis();
+        lastFrameAtUptimeMs = now;
         if (!mirroringActive) {
             mirroringActive = true;
+            lastWakeRefreshUptimeMs = now;
             setWakeLockHeld(true);
+            main.removeCallbacks(wakeLockIdleRelease);
+            main.postDelayed(wakeLockIdleRelease, IDLE_WAKELOCK_RELEASE_MS);
             notifyState();
+        } else if (now - lastWakeRefreshUptimeMs >= WAKELOCK_REFRESH_INTERVAL_MS) {
+            lastWakeRefreshUptimeMs = now;
+            setWakeLockHeld(true);
         }
         decoder.feedFrame(data, ntpTimeNs, isH265);
     }
@@ -379,11 +435,14 @@ public final class AirPlayController implements RaopCallbackHandler, LogListener
 
     @Override
     public void onConnectionInit() {
-        if (!running) return;
-        Log.i(TAG, "AirPlay client connected");
-        setWakeLockHeld(true);
-        main.removeCallbacks(wakeLockIdleRelease);
-        main.postDelayed(wakeLockIdleRelease, IDLE_WAKELOCK_RELEASE_MS);
+        synchronized (this) {
+            if (!running) return;
+            Log.i(TAG, "AirPlay client connected");
+            lastWakeRefreshUptimeMs = android.os.SystemClock.uptimeMillis();
+            setWakeLockHeld(true);
+            main.removeCallbacks(wakeLockIdleRelease);
+            main.postDelayed(wakeLockIdleRelease, IDLE_WAKELOCK_RELEASE_MS);
+        }
         notifyState();
     }
 

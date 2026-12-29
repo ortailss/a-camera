@@ -46,7 +46,7 @@ public final class CameraUi {
     public static final int GLASS_DANGER_STROKE = 0x4DFF6B78;
 
     public enum Glyph {
-        ROTATE, CLOSE, MENU, TIMER, CURSOR, GRID, SUN,
+        ROTATE, CLOSE, MENU, TIMER, CURSOR, SUN,
         OVERLAY, AIRPLAY, CLOCK, BLUETOOTH, GLOBE, UPDATE,
         POWER, BACK, EXPAND, MINIMIZE, CAMERA
     }
@@ -181,9 +181,9 @@ public final class CameraUi {
                 if (item.getVisibility() != VISIBLE) continue;
                 float cy = (item.getTop() + item.getBottom()) * 0.5f - sy;
                 float norm = Math.min(1.0f, Math.abs(cy - half) / half);
-                float edge = Math.max(0f, (norm - 0.50f) / 0.50f);
-                float scale = 1.0f - 0.14f * edge * edge;
-                float alpha = 1.0f - 0.36f * edge * edge;
+                float edge = Math.max(0f, (norm - 0.48f) / 0.52f);
+                float scale = 1.0f - 0.20f * edge * edge;
+                float alpha = 1.0f - 0.38f * edge * edge;
                 item.setScaleX(scale);
                 item.setScaleY(0.92f + 0.08f * scale);
                 item.setAlpha(alpha);
@@ -308,15 +308,6 @@ public final class CameraUi {
                     path.lineTo(cx - s * 0.22f, cy + s * 0.92f);
                     path.close();
                     canvas.drawPath(path, fill);
-                    break;
-
-                case GRID:
-                    float g = s * 0.92f;
-                    float g3 = g * 0.34f;
-                    canvas.drawLine(cx - g3, cy - g, cx - g3, cy + g, stroke);
-                    canvas.drawLine(cx + g3, cy - g, cx + g3, cy + g, stroke);
-                    canvas.drawLine(cx - g, cy - g3, cx + g, cy - g3, stroke);
-                    canvas.drawLine(cx - g, cy + g3, cx + g, cy + g3, stroke);
                     break;
 
                 case SUN:
@@ -532,8 +523,6 @@ public final class CameraUi {
     // ==================== 6. FULL-BEZEL OVERLAY (GRID, COUNTDOWN RING, ZOOM TICKS, CURSOR RIM) ====================
 
     public static final class BezelOverlayView extends View {
-        private final Paint gridPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint bracketPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint ringTrackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint ringFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint cursorRimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -546,7 +535,6 @@ public final class CameraUi {
         private final RectF oval = new RectF();
         private final RectF pillRect = new RectF();
 
-        private boolean showGrid = false;
         private boolean trackpadMode = false;
         private int countdownTotalSec = 0;
         private long countdownEndUptimeMs = 0L;
@@ -566,15 +554,6 @@ public final class CameraUi {
 
         public BezelOverlayView(Context ctx) {
             super(ctx);
-            gridPaint.setStyle(Paint.Style.STROKE);
-            gridPaint.setStrokeWidth(1.5f);
-            gridPaint.setColor(0x34FFFFFF);
-
-            bracketPaint.setStyle(Paint.Style.STROKE);
-            bracketPaint.setStrokeWidth(2.4f);
-            bracketPaint.setStrokeCap(Paint.Cap.SQUARE);
-            bracketPaint.setColor(0x88FFFFFF);
-
             ringTrackPaint.setStyle(Paint.Style.STROKE);
             ringTrackPaint.setStrokeWidth(8f);
             ringTrackPaint.setColor(0x38FFB433);
@@ -609,13 +588,6 @@ public final class CameraUi {
             zoomLabelPaint.setTypeface(Typeface.MONOSPACE);
             zoomLabelPaint.setFakeBoldText(true);
             zoomLabelPaint.setTextAlign(Paint.Align.CENTER);
-        }
-
-        public void setGridVisible(boolean visible) {
-            if (showGrid != visible) {
-                showGrid = visible;
-                invalidate();
-            }
         }
 
         public void setTrackpadMode(boolean active) {
@@ -656,6 +628,17 @@ public final class CameraUi {
         }
 
         @Override
+        protected void onWindowVisibilityChanged(int visibility) {
+            super.onWindowVisibilityChanged(visibility);
+            if (visibility != VISIBLE) {
+                removeCallbacks(frameTick);
+                animPosted = false;
+            } else if (isCountdownAnimating()) {
+                invalidate();
+            }
+        }
+
+        @Override
         protected void onDetachedFromWindow() {
             removeCallbacks(frameTick);
             animPosted = false;
@@ -669,35 +652,7 @@ public final class CameraUi {
             float cx = w * 0.5f;
             float cy = h * 0.5f;
 
-            // 1. Optional 3x3 Rule-of-Thirds grid + optical corner reticles
-            if (showGrid && !trackpadMode) {
-                float left = w * 0.16f, right = w * 0.84f;
-                float top = h * 0.20f, bottom = h * 0.78f;
-                float gx1 = left + (right - left) / 3f;
-                float gx2 = left + (right - left) * 2f / 3f;
-                float gy1 = top + (bottom - top) / 3f;
-                float gy2 = top + (bottom - top) * 2f / 3f;
-                canvas.drawLine(gx1, top, gx1, bottom, gridPaint);
-                canvas.drawLine(gx2, top, gx2, bottom, gridPaint);
-                canvas.drawLine(left, gy1, right, gy1, gridPaint);
-                canvas.drawLine(left, gy2, right, gy2, gridPaint);
-
-                float bl = 18f;
-                // Top-left
-                canvas.drawLine(left, top + bl, left, top, bracketPaint);
-                canvas.drawLine(left, top, left + bl, top, bracketPaint);
-                // Top-right
-                canvas.drawLine(right - bl, top, right, top, bracketPaint);
-                canvas.drawLine(right, top, right, top + bl, bracketPaint);
-                // Bottom-left
-                canvas.drawLine(left, bottom - bl, left, bottom, bracketPaint);
-                canvas.drawLine(left, bottom, left + bl, bottom, bracketPaint);
-                // Bottom-right
-                canvas.drawLine(right - bl, bottom, right, bottom, bracketPaint);
-                canvas.drawLine(right, bottom - bl, right, bottom, bracketPaint);
-            }
-
-            // 2. Trackpad perimeter ring (zero text at bottom!)
+            // 1. Trackpad perimeter ring (zero text at bottom!)
             if (trackpadMode) {
                 float pad = 4f;
                 canvas.drawCircle(cx, cy, Math.min(cx, cy) - pad, cursorRimPaint);
@@ -712,9 +667,9 @@ public final class CameraUi {
                 oval.set(pad, pad, w - pad, h - pad);
                 canvas.drawArc(oval, -90f, 360f, false, ringTrackPaint);
                 canvas.drawArc(oval, -90f, 360f * frac, false, ringFillPaint);
-                if (!animPosted) {
+                if (!animPosted && isShown()) {
                     animPosted = true;
-                    postDelayed(frameTick, 33L); // ~30fps smooth battery-safe sweep
+                    postDelayed(frameTick, 50L); // ~20fps smooth battery-safe bezel sweep
                 }
             }
 
@@ -763,6 +718,10 @@ public final class CameraUi {
         private final GlyphView iconView;
         private final TextView titleView;
         private final TextView badgeView;
+        private String lastTitle = null;
+        private String lastBadge = null;
+        private Boolean lastHighlighted = null;
+        private int lastAccent = 0;
 
         public SettingRow(Context ctx, Glyph glyph, int iconColor, String title, View.OnClickListener click) {
             super(ctx);
@@ -802,20 +761,43 @@ public final class CameraUi {
             addView(badgeView, bLp);
 
             setOnClickListener(click);
-            attachSpringTap(this);
+            // Press dim feedback on inner content so it never fights CurvedScrollView scaleX/Y!
+            setOnTouchListener((view, ev) -> {
+                int act = ev.getActionMasked();
+                if (act == MotionEvent.ACTION_DOWN) {
+                    titleView.setAlpha(0.68f);
+                    iconView.setAlpha(0.68f);
+                    badgeView.setAlpha(0.75f);
+                } else if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) {
+                    titleView.setAlpha(1f);
+                    iconView.setAlpha(1f);
+                    badgeView.setAlpha(1f);
+                }
+                return false;
+            });
         }
 
         public void setTitle(String text) {
-            titleView.setText(text);
+            if (text != null && !text.equals(lastTitle)) {
+                lastTitle = text;
+                titleView.setText(text);
+            }
         }
 
         public void setBadge(String text, boolean highlighted, int accentColor) {
-            if (text == null || text.isEmpty()) {
+            String next = text != null ? text : "";
+            if (next.equals(lastBadge) && lastHighlighted != null && lastHighlighted == highlighted && lastAccent == accentColor) {
+                return;
+            }
+            lastBadge = next;
+            lastHighlighted = highlighted;
+            lastAccent = accentColor;
+            if (next.isEmpty()) {
                 badgeView.setVisibility(GONE);
                 return;
             }
             badgeView.setVisibility(VISIBLE);
-            badgeView.setText(text);
+            badgeView.setText(next);
             if (highlighted) {
                 badgeView.setTextColor(0xFF06100B);
                 badgeView.setBackground(roundBg(accentColor, 0, 0, 99f));

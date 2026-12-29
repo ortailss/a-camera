@@ -155,7 +155,12 @@ def encode_adb_pubkey(key: dict) -> bytes:
         return bytes(out)
 
     raw = struct.pack("<II", words, n0inv) + to_words(n) + to_words(rr) + struct.pack("<I", e)
-    return base64.b64encode(raw) + b" wmusic-installer@iphone\x00"
+    return base64.b64encode(raw) + b" acamera-installer@iphone\x00"
+
+
+def _is_rfc1918(ip: ipaddress.IPv4Address) -> bool:
+    o = ip.packed
+    return o[0] == 10 or (o[0] == 192 and o[1] == 168) or (o[0] == 172 and 16 <= o[1] <= 31)
 
 
 def parse_target(raw: str):
@@ -168,7 +173,7 @@ def parse_target(raw: str):
     if not (1 <= port <= 65535):
         raise ValueError("Некорректный порт ADB (1..65535)")
     ip = ipaddress.IPv4Address(host.strip())
-    if (not ip.is_private) or ip.is_unspecified or ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_reserved:
+    if not _is_rfc1918(ip):
         raise ValueError("Разрешены только локальные IP (192.168.x.x / 10.x.x.x / 172.16-31.x.x)")
     return str(ip), port
 
@@ -234,9 +239,13 @@ class ADB:
         lid = self.next_id
         self.next_id += 1
         self._write(CMD_OPEN, lid, 0, dest.encode() + b"\x00")
+        ignored = 0
         while True:
             cmd, arg0, arg1, _ = self._read()
             if arg1 != lid:
+                ignored += 1
+                if ignored > 256:
+                    raise RuntimeError("Слишком много посторонних пакетов ADB")
                 continue
             if cmd == CMD_OKAY:
                 return lid, arg0
@@ -246,9 +255,13 @@ class ADB:
     def shell(self, cmd_str: str) -> str:
         lid, rid = self._open("shell:" + cmd_str)
         out = bytearray()
+        ignored = 0
         while True:
             cmd, _, arg1, data = self._read()
             if arg1 != lid:
+                ignored += 1
+                if ignored > 256:
+                    raise RuntimeError("Слишком много посторонних пакетов ADB")
                 continue
             if cmd == CMD_WRTE:
                 out += data
@@ -259,9 +272,13 @@ class ADB:
 
     def _sync_write(self, lid, rid, payload):
         self._write(CMD_WRTE, lid, rid, payload)
+        ignored = 0
         while True:
             cmd, _, arg1, data = self._read()
             if arg1 != lid:
+                ignored += 1
+                if ignored > 256:
+                    raise RuntimeError("Слишком много посторонних пакетов ADB")
                 continue
             if cmd == CMD_OKAY:
                 return
@@ -294,9 +311,13 @@ class ADB:
         if not checked:
             raise RuntimeError("Пустой ответ от сервера")
         self._sync_write(lid, rid, b"DONE" + struct.pack("<I", int(time.time())))
+        ignored = 0
         while True:
             cmd, _, arg1, resp = self._read()
             if arg1 != lid:
+                ignored += 1
+                if ignored > 256:
+                    raise RuntimeError("Слишком много посторонних пакетов ADB")
                 continue
             if cmd == CMD_WRTE:
                 self._write(CMD_OKAY, lid, rid)
@@ -314,8 +335,7 @@ class ADB:
 
 def _is_private_host(host: str) -> bool:
     try:
-        ip = ipaddress.IPv4Address(host)
-        return ip.is_private and not (ip.is_loopback or ip.is_link_local or ip.is_unspecified or ip.is_multicast or ip.is_reserved)
+        return _is_rfc1918(ipaddress.IPv4Address(host))
     except Exception:
         return False
 
@@ -552,34 +572,38 @@ def main():
         remote = f"/data/local/tmp/acamera_{secrets.token_hex(4)}.apk"
         print("[2/5] Скачивание, проверка подписи и передача A-Camera.apk на часы...")
         apk_bytes = download_and_verify_apk(custom_apk)
-        adb.push_stream(remote, io.BytesIO(apk_bytes), len(apk_bytes))
-        print("[3/5] Установка A-Camera на часы...")
-        def _pm_install():
-            res = adb.shell(f"pm install -r '{remote}'")
-            if "Success" not in res:
-                print("  Применяю обход Huawei packageinstaller...")
-                try:
-                    adb.shell("pm disable-user --user 0 com.android.packageinstaller")
-                    res = adb.shell(f"pm install -r '{remote}'")
-                finally:
+        try:
+            adb.push_stream(remote, io.BytesIO(apk_bytes), len(apk_bytes))
+            print("[3/5] Установка A-Camera на часы...")
+            def _pm_install():
+                res = adb.shell(f"pm install -r '{remote}'")
+                if "Success" not in res:
+                    print("  Применяю обход Huawei packageinstaller...")
                     try:
-                        adb.shell("pm enable com.android.packageinstaller")
-                    except Exception:
-                        pass
-            return res
+                        adb.shell("pm disable-user --user 0 com.android.packageinstaller")
+                        res = adb.shell(f"pm install -r '{remote}'")
+                    finally:
+                        try:
+                            adb.shell("pm enable com.android.packageinstaller")
+                        except Exception:
+                            pass
+                return res
 
-        out = _pm_install()
-        if "INSTALL_FAILED_UPDATE_INCOMPATIBLE" in out:
-            ans = input("  На часах установлена сборка с другой подписью. Удалить её и поставить A-Camera? [y/N]: ").strip().lower()
-            if ans not in ("y", "yes", "д", "да"):
-                adb.shell(f"rm -f '{remote}'")
-                raise RuntimeError("Установка отменена пользователем (несовместимая подпись)")
-            adb.shell(f"pm uninstall {PKG}")
             out = _pm_install()
-        adb.shell(f"rm -f '{remote}'")
-        if "Success" not in out:
-            raise RuntimeError(f"Ошибка установки: {out}")
-        print("✓ A-Camera установлен!")
+            if "INSTALL_FAILED_UPDATE_INCOMPATIBLE" in out:
+                ans = input("  На часах установлена сборка с другой подписью. Удалить её и поставить A-Camera? [y/N]: ").strip().lower()
+                if ans not in ("y", "yes", "д", "да"):
+                    raise RuntimeError("Установка отменена пользователем (несовместимая подпись)")
+                adb.shell(f"pm uninstall {PKG}")
+                out = _pm_install()
+            if "Success" not in out:
+                raise RuntimeError(f"Ошибка установки: {out}")
+            print("✓ A-Camera установлен!")
+        finally:
+            try:
+                adb.shell(f"rm -f '{remote}'")
+            except Exception:
+                pass
 
         print("[4/5] Выдача прав для оверлея в тренировке и стабильного фона...")
         for c in [

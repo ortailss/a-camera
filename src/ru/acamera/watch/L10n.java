@@ -39,7 +39,8 @@ public final class L10n {
         add("standby_shoot", "SHOOT", "СНЯТЬ", "拍摄", "FOTO", "FOTO");
         add("standby_bt_wait_ap", "BT · AirPlay", "BT · Жду AirPlay", "蓝牙 · 等待镜像", "BT · AirPlay", "BT · AirPlay");
         add("standby_airplay_sub", "Screen Mirroring → A-Camera", "Повтор экрана → A-Camera", "屏幕镜像 → A-Camera", "Duplicar → A-Camera", "Bildschirmsync → A-Camera");
-        add("standby_no_wifi", "BT · No Wi-Fi", "BT · Без Wi-Fi", "蓝牙 · 无 Wi-Fi", "BT · Sin Wi-Fi", "BT · Ohne WLAN");
+        add("standby_no_wifi", "BT · AirPlay OFF", "BT · AirPlay ВЫКЛ", "蓝牙 · 镜像已关", "BT · AirPlay NO", "BT · AirPlay AUS");
+        add("standby_ap_tap_hint", "Tap top pill for live preview", "Тап сверху — включить превью", "点顶部开启实时预览", "Toca arriba para vista previa", "Oben tippen für Live-Bild");
         add("standby_bt_refresh", "BT reconnecting...", "Обновляю BT...", "蓝牙重连中...", "Reconectando BT...", "BT neu verbinden...");
         add("standby_bt_hint", "Silent shutter? → Menu · BT", "Спуск молчит? → Меню · BT", "快门无反应？→ 菜单重连蓝牙", "¿Sin disparo? → Menú · BT", "Kein Auslöser? → Menü · BT");
 
@@ -48,6 +49,7 @@ public final class L10n {
         add("zoom_fill", "FILL", "КРУГ", "铺满", "LLENO", "KREIS");
         add("trackpad_pill", "Cursor · ✕", "Курсор · ✕", "光标 · ✕", "Cursor · ✕", "Cursor · ✕");
         add("toast_assistive", "Needs AssistiveTouch ON on iPhone", "Нужен AssistiveTouch на iPhone", "需在 iPhone 开启辅助触控", "Activa AssistiveTouch en iPhone", "AssistiveTouch am iPhone aktivieren");
+        add("toast_cursor_bt_hint", "Cursor: AssistiveTouch ON + toggle iPhone BT once if needed", "Курсор: AssistiveTouch + вкл/выкл BT на iPhone (если не движется)", "光标：开启辅助触控；若无反应请在 iPhone 开关一次蓝牙", "Cursor: AssistiveTouch + apaga/enciende BT en iPhone si hace falta", "Cursor: AssistiveTouch + ggf. BT am iPhone 1× aus/an");
         add("toast_need_airplay", "Start Screen Mirroring first", "Сначала включите Повтор экрана", "请先开启屏幕镜像", "Activa Duplicar pantalla primero", "Zuerst Bildschirmsync starten");
 
         // Settings menu (clean titles without emoji — paired with vector glyphs + status pills)
@@ -56,7 +58,6 @@ public final class L10n {
         add("toast_overlay_perm", "Grant overlay permission via ADB", "Выдайте право оверлея по ADB", "请通过 ADB 授予悬浮窗权限", "Concede permiso overlay por ADB", "Overlay-Recht per ADB erteilen");
         add("row_airplay_label", "AirPlay", "Превью AirPlay", "AirPlay 预览", "Vista AirPlay", "AirPlay");
         add("row_trackpad_label", "Cursor", "Курсор", "光标触控", "Cursor", "Cursor");
-        add("row_grid_label", "Grid 3×3", "Сетка 3×3", "九宫格", "Cuadrícula", "Raster 3×3");
         add("row_bright_label", "Max bright", "Яркость MAX", "最高亮度", "Brillo MAX", "Helligkeit MAX");
         add("row_auto_off_label", "Auto-off", "Автовыход", "空闲退出", "Auto-apagado", "Auto-Aus");
         add("min_fmt", "%dm", "%dм", "%d分", "%dm", "%dm");

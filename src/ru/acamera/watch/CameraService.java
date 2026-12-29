@@ -52,7 +52,6 @@ public final class CameraService extends Service {
     private static final String KEY_OVERLAY_ENABLED = "overlay_enabled";
     private static final String KEY_AIRPLAY_ENABLED = "airplay_enabled";
     private static final String KEY_TRACKPAD_ENABLED = "trackpad_enabled";
-    private static final String KEY_GRID_ENABLED = "grid_enabled";
     private static final String KEY_MAX_BRIGHTNESS = "max_brightness";
     private static final String KEY_TIMER_MODE = "timer_mode";
     private static final String KEY_AUTO_OFF_MIN = "auto_off_min";
@@ -99,9 +98,8 @@ public final class CameraService extends Service {
     private volatile boolean shuttingDown = false;
 
     private boolean overlayEnabled = true;
-    private boolean airPlayEnabled = true;
+    private boolean airPlayEnabled = false;
     private boolean trackpadEnabled = false;
-    private boolean gridEnabled = false;
     private boolean maxBrightnessEnabled = false;
     private int timerMode = 0;
     private int autoOffMinutes = 30;
@@ -194,9 +192,8 @@ public final class CameraService extends Service {
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
 
         overlayEnabled = prefs.getBoolean(KEY_OVERLAY_ENABLED, true);
-        airPlayEnabled = prefs.getBoolean(KEY_AIRPLAY_ENABLED, true);
+        airPlayEnabled = prefs.getBoolean(KEY_AIRPLAY_ENABLED, false);
         trackpadEnabled = prefs.getBoolean(KEY_TRACKPAD_ENABLED, false);
-        gridEnabled = prefs.getBoolean(KEY_GRID_ENABLED, false);
         maxBrightnessEnabled = prefs.getBoolean(KEY_MAX_BRIGHTNESS, false);
         timerMode = prefs.getInt(KEY_TIMER_MODE, 0);
         autoOffMinutes = prefs.getInt(KEY_AUTO_OFF_MIN, 30);
@@ -240,34 +237,44 @@ public final class CameraService extends Service {
             airPlay.start();
         }
         updateForegroundStatus();
-        syncOverlayVisibility();
+        // Don't flash floating bubble during cold activity launch; MainActivity.onPause() triggers it on minimize.
+        if (activityVisible) {
+            syncOverlayVisibility();
+        }
         main.removeCallbacks(idleCheckTask);
         main.postDelayed(idleCheckTask, IDLE_CHECK_INTERVAL_MS);
     }
 
+    private void reviveIfNeeded() {
+        if (!shuttingDown) return;
+        // Re-opened quickly before Android destroyed the bound Service instance — revive cleanly!
+        videoDecoder = new VideoDecoder();
+        if (miniSurface == null && activitySurface != null) {
+            videoDecoder.setSurface(activitySurface);
+        }
+        airPlay = new AirPlayController(this, videoDecoder, new AirPlayController.Listener() {
+            @Override
+            public void onAirPlayStateChanged() {
+                touchActivity();
+                updateForegroundStatus();
+                updateOverlayVisuals();
+                notifyUi();
+            }
+
+            @Override
+            public void onVideoSizeChanged(int width, int height) {
+                touchActivity();
+                applyMiniTextureTransform();
+                if (uiListener != null) uiListener.onVideoSizeChanged(width, height);
+            }
+        });
+        startSubsystems();
+        notifyUi();
+    }
+
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        if (shuttingDown) {
-            // Re-opened quickly before Android destroyed the bound Service instance — revive cleanly!
-            videoDecoder = new VideoDecoder();
-            airPlay = new AirPlayController(this, videoDecoder, new AirPlayController.Listener() {
-                @Override
-                public void onAirPlayStateChanged() {
-                    touchActivity();
-                    updateForegroundStatus();
-                    updateOverlayVisuals();
-                    notifyUi();
-                }
-
-                @Override
-                public void onVideoSizeChanged(int width, int height) {
-                    touchActivity();
-                    applyMiniTextureTransform();
-                    if (uiListener != null) uiListener.onVideoSizeChanged(width, height);
-                }
-            });
-            startSubsystems();
-        }
+        reviveIfNeeded();
         return START_STICKY;
     }
 
@@ -280,7 +287,16 @@ public final class CameraService extends Service {
         this.uiListener = l;
     }
 
+    public void clearUiListener(UiListener l) {
+        if (this.uiListener == l) {
+            this.uiListener = null;
+        }
+    }
+
     public void setActivityVisible(boolean visible) {
+        if (visible && shuttingDown) {
+            reviveIfNeeded();
+        }
         if (shuttingDown) return;
         activityVisible = visible;
         if (visible) {
@@ -343,7 +359,6 @@ public final class CameraService extends Service {
 
     public boolean isAirPlayEnabled() { return airPlayEnabled; }
     public boolean isTrackpadEnabled() { return trackpadEnabled; }
-    public boolean isGridEnabled() { return gridEnabled; }
     public boolean isMaxBrightnessEnabled() { return maxBrightnessEnabled; }
     public boolean isAirPlayRunning() { return airPlay != null && airPlay.isRunning(); }
     public boolean isMirroringActive() { return airPlay != null && airPlay.isMirroringActive(); }
@@ -441,14 +456,6 @@ public final class CameraService extends Service {
         touchActivity();
         trackpadEnabled = enabled;
         prefs.edit().putBoolean(KEY_TRACKPAD_ENABLED, enabled).apply();
-        notifyUi();
-    }
-
-    public void setGridEnabled(boolean enabled) {
-        touchActivity();
-        gridEnabled = enabled;
-        prefs.edit().putBoolean(KEY_GRID_ENABLED, enabled).apply();
-        vibrateTick();
         notifyUi();
     }
 

@@ -38,7 +38,7 @@
       "name": "A-Camera",
       "applicationCategory": "PhotographyApplication",
       "operatingSystem": "HarmonyOS 2, HarmonyOS 3, HarmonyOS 4",
-      "softwareVersion": "2.0.0",
+      "softwareVersion": "2.0.1",
       "inLanguage": ["en", "ru", "zh", "es", "de"],
       "url": "https://ortailss.github.io/a-camera/",
       "downloadUrl": "https://github.com/ortailss/a-camera/releases/latest",
@@ -99,6 +99,7 @@
     --blue:#56a8ff;
     --warn:#ffb433;
     --red:#ff5d6c;
+    --danger:#ff4d5a;
     --radius:20px;
   }
   *{box-sizing:border-box}
@@ -183,7 +184,7 @@
   }
   .w-scene{
     position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:space-between;
-    padding:16px 14px 14px;
+    padding:24px 14px 14px;
   }
   .w-scene.active{display:flex}
   .w-aura{
@@ -198,7 +199,6 @@
       linear-gradient(180deg, #16304c 0%, #274c6b 44%, #152b2a 72%, #0c1816 100%);
     transition:transform .2s ease;
   }
-  .wf-grid-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
   .wf-bezel-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
   .wf-top{position:relative;z-index:5;display:flex;align-items:center;gap:5px}
   .wf-pill{
@@ -350,15 +350,16 @@
   .step-num{font-size:12px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
   .step-card h3{margin:0;font-size:16px}
   .step-card p{margin:0;color:var(--muted);font-size:13.8px}
+  @media(max-width:360px){.watch-body{transform:scale(.9);transform-origin:center}}
   .mini-watch{
-    width:168px;height:168px;border-radius:50%;margin:4px auto;
+    width:168px;height:168px;border-radius:50%;margin:4px auto;overflow:hidden;
     background:#05080d;border:5px solid #263242;padding:18px 16px;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
     box-shadow:0 10px 26px rgba(0,0,0,.55),inset 0 0 12px rgba(46,229,140,.06);
   }
-  .mw-title{font-size:10px;font-weight:800;color:var(--muted);text-align:center}
+  .mw-title{font-size:10px;font-weight:800;color:var(--muted);text-align:center;white-space:nowrap}
   .mw-row{
-    width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;
+    width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;white-space:nowrap;
     background:#101722;border:1px solid #1d2838;border-radius:9px;padding:4px 8px;font-size:10px;color:#dbe7f4;
   }
   .mw-row.hl{background:#102b1f;border-color:rgba(46,229,140,.45);color:#fff;font-weight:700}
@@ -455,7 +456,7 @@
       </div>
       <div class="cta-row">
         <a class="btn primary" href="#install" data-i="cta_install">1-Line Install</a>
-        <a class="btn secondary" href="https://github.com/ortailss/a-camera/releases/latest" target="_blank" rel="noopener" data-i="cta_apk">Download APK (v2.0.0)</a>
+        <a class="btn secondary" href="https://github.com/ortailss/a-camera/releases/latest" target="_blank" rel="noopener" data-i="cta_apk">Download APK (v2.0.1)</a>
       </div>
       <div class="trust">
         <span data-ih="trust1"><b>✓</b>Open-source (GPLv3)</span>
@@ -493,13 +494,6 @@
             <div class="wf-photo" id="wfPhoto"></div>
             <div class="w-scrim-t"></div>
             <div class="w-scrim-b"></div>
-            <svg class="wf-grid-svg" id="wfGridSvg" viewBox="0 0 240 240">
-              <line x1="88" y1="44" x2="88" y2="188" stroke="rgba(255,255,255,.18)" stroke-width="0.9"/>
-              <line x1="152" y1="44" x2="152" y2="188" stroke="rgba(255,255,255,.18)" stroke-width="0.9"/>
-              <line x1="42" y1="92" x2="198" y2="92" stroke="rgba(255,255,255,.18)" stroke-width="0.9"/>
-              <line x1="42" y1="140" x2="198" y2="140" stroke="rgba(255,255,255,.18)" stroke-width="0.9"/>
-              <path d="M46 58 L46 46 L58 46 M194 58 L194 46 L182 46 M46 174 L46 186 L58 186 M194 174 L194 186 L182 186" stroke="rgba(255,255,255,.55)" stroke-width="1.4" fill="none"/>
-            </svg>
             <div class="wf-top">
               <div class="wf-circ" id="simRot" title="Rotate 0/90/180/270°">↻</div>
               <div class="wf-pill" id="wfTopPill"><i class="wf-dot"></i>BT · <i class="wf-dot"></i>LIVE</div>
@@ -562,7 +556,7 @@
             <div style="font-size:11.5px;font-weight:800;margin-bottom:4px" data-i="st_hdr">Settings</div>
             <div class="st-list">
               <div class="st-row on" style="width:88%"><span data-i="st_ov">Overlay</span><span class="st-badge on" data-i="st_on">ON</span></div>
-              <div class="st-row on" id="stGridRow" style="width:98%"><span data-i="st_grid">Grid 3×3</span><span class="st-badge on" id="stGridBadge" data-i="st_on">ON</span></div>
+              <div class="st-row" style="width:98%"><span data-i="st_ap">AirPlay</span><span class="st-badge" data-i="st_off">OFF</span></div>
               <div class="st-row" style="width:100%"><span data-i="st_tp">Cursor</span><span class="st-badge" data-i="st_off">OFF</span></div>
               <div class="st-row" style="width:95%"><span data-i="st_br">Max bright</span><span class="st-badge amber" data-i="st_on">ON</span></div>
               <div class="st-row" style="width:84%"><span data-i="st_upd">Update</span><span class="st-badge">v2.0</span></div>
@@ -705,19 +699,19 @@
 
       <div class="os-panel active" id="panel-iphone">
         <p style="margin:0 0 8px;color:var(--muted);font-size:14px" data-ih="inst_iphone">Install free <a href="https://apps.apple.com/app/a-shell-mini/id1543537943" target="_blank" rel="noopener"><strong>a-Shell mini</strong></a> from the App Store, disable VPN (and allow <strong>Local Network</strong> in iPhone Settings → a-Shell mini), paste this line, and hit Enter:</p>
-        <div class="code-wrap" id="cmd-iphone">python3 -c "import hashlib,urllib.request;d=urllib.request.urlopen('https://github.com/ortailss/a-camera/releases/download/v2.0.0/iphone-install.py').read();assert hashlib.sha256(d).hexdigest()=='1d1b9a534a58a908c0e4cbe3acd15323b49f761762d22f24f1fd4694de6cda3d','SHA-256 mismatch';exec(d.decode())"</div>
+        <div class="code-wrap" id="cmd-iphone">python3 -c "import hashlib,urllib.request;d=urllib.request.urlopen('https://github.com/ortailss/a-camera/releases/download/v2.0.1/iphone-install.py').read();assert hashlib.sha256(d).hexdigest()=='cc0219faf906aa7829b335757cd9cada44751ff13033050d17a099f485c25848','SHA-256 mismatch';exec(d.decode())"</div>
         <button class="copy-btn" data-copy="cmd-iphone" data-i="copy_btn">📋 Copy command</button>
       </div>
 
       <div class="os-panel" id="panel-win">
         <p style="margin:0 0 8px;color:var(--muted);font-size:14px" data-ih="inst_win">Open <strong>PowerShell</strong> (Win + X → Terminal / PowerShell) and paste 1 line (zero pre-installed tools required):</p>
-        <div class="code-wrap" id="cmd-win">[Net.ServicePointManager]::SecurityProtocol=3072;$b=(New-Object Net.WebClient).DownloadData('https://github.com/ortailss/a-camera/releases/download/v2.0.0/install.ps1');if(([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))-replace'-').ToLower()-ne'4870fccabbc112ab933efa0adc5691260e69069174ee5d314400e271ff132e55'){throw 'SHA-256 mismatch'};iex([Text.Encoding]::UTF8.GetString($b))</div>
+        <div class="code-wrap" id="cmd-win">[Net.ServicePointManager]::SecurityProtocol=3072;$b=(New-Object Net.WebClient).DownloadData('https://github.com/ortailss/a-camera/releases/download/v2.0.1/install.ps1');if(([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))-replace'-').ToLower()-ne'd05ff6bbf60f90c635e57cbcd030f64e9e391e015c5c2962206c9670083576d5'){throw 'SHA-256 mismatch'};iex([Text.Encoding]::UTF8.GetString($b))</div>
         <button class="copy-btn" data-copy="cmd-win" data-i="copy_btn">📋 Copy command</button>
       </div>
 
       <div class="os-panel" id="panel-mac">
         <p style="margin:0 0 8px;color:var(--muted);font-size:14px" data-ih="inst_mac">Open <strong>Terminal</strong> on macOS or Linux and paste 1 line:</p>
-        <div class="code-wrap" id="cmd-mac">f=$(mktemp) &amp;&amp; curl -fsSL https://github.com/ortailss/a-camera/releases/download/v2.0.0/install.sh -o "$f" &amp;&amp; [ "$( (sha256sum "$f" 2&gt;/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "8e46c060297bfc970d58cf471287284edd57e722b5d2ad7b6c479b0e5bd05e51" ] &amp;&amp; sh "$f" &lt; /dev/tty; rm -f "$f"</div>
+        <div class="code-wrap" id="cmd-mac">f=$(mktemp) &amp;&amp; curl -fsSL https://github.com/ortailss/a-camera/releases/download/v2.0.1/install.sh -o "$f" &amp;&amp; [ "$( (sha256sum "$f" 2&gt;/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "7f1a11c59aabed45152e87991864642f39ce218d3560335460fce44d7bb4cf8f" ] &amp;&amp; sh "$f" &lt; /dev/tty; rm -f "$f"</div>
         <button class="copy-btn" data-copy="cmd-mac" data-i="copy_btn">📋 Copy command</button>
       </div>
     </div>
@@ -839,12 +833,12 @@
       hero_h1: "Control the <em>native iPhone Camera</em> right from your watch",
       hero_lead: "Live AirPlay viewfinder, instant Bluetooth photo &amp; video shutter, timer, intervalometer, and a <strong>floating button over any watch screen</strong>.",
       hero_note: "<strong>0 apps on iPhone:</strong> works with Apple's built-in Camera (0.5x / 1x / 3x, 4K60, HDR, ProRAW) and Screen Mirroring — over home Wi-Fi or <strong>outdoors via Personal Hotspot</strong>.",
-      cta_install: "1-Line Install", cta_apk: "Download APK (v2.0.0)",
+      cta_install: "1-Line Install", cta_apk: "Download APK (v2.0.1)",
       trust1: "<b>✓</b>Open-source (GPLv3)", trust2: "<b>✓</b>SHA-256 &amp; APK cert verified", trust3: "<b>✓</b>Zero cloud, zero ads",
       wo_tag: "Outdoor Run", wo_hr: "Heart Rate (bpm)", wo_pace: "5'12\"  |  4.20 km",
       tab_sb: "Standby", tab_vf: "Live", tab_wo: "Overlay", tab_tp: "Cursor", tab_st: "Settings",
-      sb_top: "BT · Mirroring → A-Camera", sb_shoot: "SHOOT", tp_pill: "↖ Cursor · ✕",
-      st_hdr: "Settings", st_ov: "Overlay", st_grid: "Grid 3×3", st_tp: "Cursor", st_br: "Max bright", st_upd: "Update", st_on: "ON", st_off: "OFF",
+      sb_top: "BT · AirPlay OFF (tap)", sb_shoot: "SHOOT", tp_pill: "↖ Cursor · ✕",
+      st_hdr: "Settings", st_ov: "Overlay", st_ap: "AirPlay", st_tp: "Cursor", st_br: "Max bright", st_upd: "Update", st_on: "ON", st_off: "OFF",
       crown_lbl: "Crown:",
       zoom_fit: "Full screen", zoom_fill: "Fill circle", sec: "s",
       feat_h2: "Why A-Camera beats generic remotes", feat_sub: "Built for real shoots at the gym, outdoors, and on trips — zero clutter, zero iPhone companion apps.",
@@ -883,7 +877,7 @@
       u1_num: "1 · Bluetooth Shutter", u1_mw0: "iPhone → Camera", u1_mw1: "● BT · Ready", u1_mw2: "Tap", u1_mw3: "Photo / Video", u1_mw4: "Hold", u1_t: "Native iPhone Camera",
       u1_p: "Open the <strong>Camera</strong> app on iPhone and tap the large white shutter button inside the <strong>A-Camera</strong> app on your watch. <strong>If the shutter didn't fire the very first time</strong> — toggle Bluetooth OFF and ON once on iPhone so iOS caches the watch's HID service.",
       u2_num: "2 · Live Preview (Indoors & Outdoors)", u2_mw0: "iPhone Control Center", u2_mw1: "Screen Mirroring", u2_mw2: "Crown", u2_mw3: "0.90× zoom", u2_t: "Screen Mirroring → A-Camera",
-      u2_p: "Swipe iPhone Control Center → <strong>Screen Mirroring → A-Camera</strong>. Outdoors without a router: turn on <strong>Personal Hotspot</strong> on iPhone, <strong>connect your watch to that Wi-Fi hotspot</strong>, and then start Screen Mirroring (local stream, 0 MB cellular data).",
+      u2_p: "Enable AirPlay on the watch (tap the top pill in Standby or <strong>☰ → AirPlay</strong> — OFF by default to save battery), then swipe iPhone Control Center → <strong>Screen Mirroring → A-Camera</strong>. Outdoors without a router: turn on <strong>Personal Hotspot</strong> on iPhone, <strong>connect your watch to that Wi-Fi hotspot</strong>, and start Screen Mirroring (0 MB cellular data).",
       u3_num: "3 · Floating Overlay Mode", u3_mw0: "Over Any Screen", u3_mw1: "Floating 📷", u3_mw2: "Tap", u3_mw3: "Mini Preview", u3_mw4: "Hold", u3_mw5: "Drag", u3_mw6: "Along edge", u3_t: "Floating Button Over Any Screen",
       u3_p: "When A-Camera is minimized (over a workout, watch face, or any app), a draggable <strong>📷</strong> button stays on screen. <strong>Short tap</strong> = instant photo/video shutter, <strong>long press (~0.5s)</strong> = expands a live mini-viewfinder with timer and full-screen button.",
       u4_num: "4 · Self-Updates & Clean Exit", u4_mw0: "A-Camera → ☰ Menu", u4_mw1: "Update v2.0", u4_mw2: "APK Signature", u4_mw3: "Top exit", u4_t: "Updates Straight From the Watch",
@@ -909,12 +903,12 @@
       hero_h1: "Управляйте <em>родной камерой</em> iPhone прямо с часов",
       hero_lead: "Живой видоискатель AirPlay, мгновенный Bluetooth-спуск фото и видео, таймер, интервалометр и <strong>плавающая кнопка поверх любых экранов часов</strong>.",
       hero_note: "<strong>0 приложений на iPhone:</strong> работает со штатной «Камерой» Apple (0.5x / 1x / 3x, 4K60, HDR, ProRAW) и встроенным «Повтором экрана» — дома по Wi-Fi и <strong>на улице через Режим модема</strong>.",
-      cta_install: "Установить в 1 команду", cta_apk: "Скачать APK (v2.0.0)",
+      cta_install: "Установить в 1 команду", cta_apk: "Скачать APK (v2.0.1)",
       trust1: "<b>✓</b>Открытый код (GPLv3)", trust2: "<b>✓</b>Проверка SHA-256 и подписи", trust3: "<b>✓</b>Без облаков и рекламы",
       wo_tag: "Бег на улице", wo_hr: "Пульс (уд./мин)", wo_pace: "5'12\"  |  4,20 км",
       tab_sb: "Standby", tab_vf: "Видоискатель", tab_wo: "Поверх экрана", tab_tp: "Курсор", tab_st: "Настройки",
-      sb_top: "BT · Повтор → A-Camera", sb_shoot: "СНЯТЬ", tp_pill: "↖ Курсор · ✕",
-      st_hdr: "Настройки", st_ov: "Поверх экрана", st_grid: "Сетка 3×3", st_tp: "Курсор", st_br: "Яркость MAX", st_upd: "Обновление", st_on: "ВКЛ", st_off: "ВЫКЛ",
+      sb_top: "BT · AirPlay ВЫКЛ (тап)", sb_shoot: "СНЯТЬ", tp_pill: "↖ Курсор · ✕",
+      st_hdr: "Настройки", st_ov: "Поверх экрана", st_ap: "Превью AirPlay", st_tp: "Курсор", st_br: "Яркость MAX", st_upd: "Обновление", st_on: "ВКЛ", st_off: "ВЫКЛ",
       crown_lbl: "Коронка:",
       zoom_fit: "Весь экран", zoom_fill: "Во весь круг", sec: "с",
       feat_h2: "Почему A-Camera удобнее обычных пультов", feat_sub: "Сделано для реальных съёмок в зале, на пробежке и в поездках — без лишних экранов и софта на iPhone.",
@@ -953,7 +947,7 @@
       u1_num: "1 · Спуск по Bluetooth", u1_mw0: "iPhone → Камера", u1_mw1: "● BT · Готов", u1_mw2: "Тап", u1_mw3: "Фото / Видео", u1_mw4: "Удержание", u1_t: "Родная Камера iPhone",
       u1_p: "Откройте «Камеру» на iPhone и нажмите большую белую кнопку спуска в приложении <strong>A-Camera</strong> на часах. <strong>Если в самый первый раз затвор не сработал</strong> — 1 раз выключите и включите Bluetooth на iPhone, чтобы iOS запомнила HID-службу часов.",
       u2_num: "2 · Живое превью (дом и улица)", u2_mw0: "Пункт управления iPhone", u2_mw1: "Повтор экрана", u2_mw2: "Коронка", u2_mw3: "0.90× зум", u2_t: "Повтор экрана → A-Camera",
-      u2_p: "Смахните Пункт управления на iPhone → <strong>Повтор экрана → A-Camera</strong>. На улице без роутера включите <strong>Режим модема</strong> на iPhone, <strong>подключите часы по Wi-Fi к этой точке доступа</strong> и затем включите Повтор экрана (трафик идёт локально, 0 МБ мобильных данных).",
+      u2_p: "Включите AirPlay на часах (тап по верхней пилюле в Standby или <strong>☰ → Превью AirPlay</strong> — по умолчанию выкл ради батареи), затем смахните Пункт управления на iPhone → <strong>Повтор экрана → A-Camera</strong>. На улице без роутера включите <strong>Режим модема</strong> на iPhone, <strong>подключите часы по Wi-Fi к этой точке доступа</strong> и включите Повтор экрана (0 МБ сотового трафика).",
       u3_num: "3 · Режим поверх экрана", u3_mw0: "Поверх любого экрана", u3_mw1: "Плавающая 📷", u3_mw2: "Тап", u3_mw3: "Мини-превью", u3_mw4: "Удерж.", u3_mw5: "Перетащить", u3_mw6: "По краю", u3_t: "Плавающая кнопка поверх экрана",
       u3_p: "Когда A-Camera свёрнута (например, поверх тренировки или циферблата), на экране остаётся перетаскиваемая кнопка <strong>📷</strong>. <strong>Короткий тап</strong> — мгновенный спуск фото/видео, <strong>долгий тап (~0.5с)</strong> — разворачивает живой мини-видоискатель с таймером и кнопкой полного экрана.",
       u4_num: "4 · Обновления и быстрый выход", u4_mw0: "A-Camera → ☰ Меню", u4_mw1: "Обновить v2.0", u4_mw2: "Подпись APK", u4_mw3: "Выход сверху", u4_t: "Обновления прямо с часов",
@@ -979,12 +973,12 @@
       hero_h1: "在手表上直接控制 <em>iPhone 原生相机</em>",
       hero_lead: "AirPlay 实时取景、蓝牙零延迟拍照录像、倒计时、间隔连拍，以及<strong>任意界面悬浮拍照按钮</strong>。",
       hero_note: "<strong>iPhone 零安装：</strong>直接搭配苹果原生「相机」(0.5x / 1x / 3x、4K60、HDR、ProRAW) 和「屏幕镜像」使用，支持家庭 Wi-Fi 与<strong>户外个人热点</strong>。",
-      cta_install: "一行命令安装", cta_apk: "下载 APK (v2.0.0)",
+      cta_install: "一行命令安装", cta_apk: "下载 APK (v2.0.1)",
       trust1: "<b>✓</b>完全开源 (GPLv3)", trust2: "<b>✓</b>SHA-256 与签名校验", trust3: "<b>✓</b>无云端无广告",
       wo_tag: "户外跑步", wo_hr: "心率 (次/分)", wo_pace: "5'12\"  |  4.20 公里",
       tab_sb: "待机快门", tab_vf: "实时取景", tab_wo: "悬浮模式", tab_tp: "光标", tab_st: "设置",
-      sb_top: "蓝牙就绪 · 镜像 → A-Camera", sb_shoot: "拍摄", tp_pill: "↖ 光标 · ✕",
-      st_hdr: "设置", st_ov: "悬浮按钮", st_grid: "九宫格", st_tp: "光标触控", st_br: "最高亮度", st_upd: "更新", st_on: "开", st_off: "关",
+      sb_top: "蓝牙 · 镜像已关 (点按)", sb_shoot: "拍摄", tp_pill: "↖ 光标 · ✕",
+      st_hdr: "设置", st_ov: "悬浮按钮", st_ap: "AirPlay 预览", st_tp: "光标触控", st_br: "最高亮度", st_upd: "更新", st_on: "开", st_off: "关",
       crown_lbl: "表冠缩放:",
       zoom_fit: "完整画面", zoom_fill: "铺满屏幕", sec: "秒",
       feat_h2: "为什么 A-Camera 比普通遥控更好用", feat_sub: "为健身、跑步与旅行实拍打造，iPhone 无需安装任何第三方 App。",
@@ -1023,7 +1017,7 @@
       u1_num: "1 · 蓝牙快门", u1_mw0: "iPhone → 相机", u1_mw1: "● BT · 就绪", u1_mw2: "点按", u1_mw3: "拍照 / 录像", u1_mw4: "长按", u1_t: "iPhone 原生相机",
       u1_p: "打开 iPhone「相机」，然后点击手表上 <strong>A-Camera</strong> 应用里的白色大快门按钮。<strong>如果首次未触发快门</strong>，在 iPhone 上开关一次蓝牙，iOS 即会记住手表的 HID 快门服务。",
       u2_num: "2 · 实时预览（室内与户外）", u2_mw0: "iPhone 控制中心", u2_mw1: "屏幕镜像", u2_mw2: "表冠", u2_mw3: "0.90× 缩放", u2_t: "屏幕镜像 → A-Camera",
-      u2_p: "下拉 iPhone 控制中心 → <strong>屏幕镜像 → A-Camera</strong>。户外无路由器时：先打开 iPhone <strong>个人热点</strong>，<strong>让手表连上该 Wi-Fi 热点</strong>，再开启屏幕镜像（纯局域网传输，消耗 0 MB 流量）。",
+      u2_p: "先在手表开启 AirPlay（点按待机页顶部胶囊或 <strong>☰ → AirPlay 预览</strong>，默认关闭以省电），再下拉 iPhone 控制中心 → <strong>屏幕镜像 → A-Camera</strong>。户外无路由器时：先打开 iPhone <strong>个人热点</strong>并让手表连上该 Wi-Fi，再开启屏幕镜像（0 MB 流量）。",
       u3_num: "3 · 悬浮覆盖模式", u3_mw0: "任意界面悬浮", u3_mw1: "悬浮 📷", u3_mw2: "短按", u3_mw3: "迷你取景", u3_mw4: "长按", u3_mw5: "拖动", u3_mw6: "贴边停靠", u3_t: "任意界面悬浮拍照按钮",
       u3_p: "最小化 A-Camera 后（例如切回运动界面或表盘），屏幕上会保留可拖动的 <strong>📷</strong> 悬浮按钮。<strong>短按</strong>瞬间拍照/录像，<strong>长按 (~0.5秒)</strong> 展开带倒计时和全屏按钮的实时迷你取景器。",
       u4_num: "4 · 手表直更与彻底退出", u4_mw0: "A-Camera → ☰ 菜单", u4_mw1: "更新 v2.0", u4_mw2: "APK 签名", u4_mw3: "顶部退出", u4_t: "直接在手表上更新",
@@ -1049,12 +1043,12 @@
       hero_h1: "Controla la <em>Cámara nativa del iPhone</em> desde tu reloj",
       hero_lead: "Visor AirPlay en vivo, disparador Bluetooth instantáneo para foto y vídeo, temporizador, intervalómetro y <strong>botón flotante sobre cualquier pantalla</strong>.",
       hero_note: "<strong>0 apps en iPhone:</strong> funciona con la Cámara nativa de Apple (0.5x / 1x / 3x, 4K60, HDR, ProRAW) y Duplicar pantalla — en casa por Wi-Fi o <strong>en exteriores con Punto de acceso</strong>.",
-      cta_install: "Instalar en 1 línea", cta_apk: "Descargar APK (v2.0.0)",
+      cta_install: "Instalar en 1 línea", cta_apk: "Descargar APK (v2.0.1)",
       trust1: "<b>✓</b>Código abierto (GPLv3)", trust2: "<b>✓</b>SHA-256 y firma APK", trust3: "<b>✓</b>Sin nube ni anuncios",
       wo_tag: "Carrera exterior", wo_hr: "Pulso (lpm)", wo_pace: "5'12\"  |  4,20 km",
       tab_sb: "Standby", tab_vf: "Visor", tab_wo: "Flotante", tab_tp: "Cursor", tab_st: "Ajustes",
-      sb_top: "BT · Duplicar → A-Camera", sb_shoot: "FOTO", tp_pill: "↖ Cursor · ✕",
-      st_hdr: "Ajustes", st_ov: "Flotante", st_grid: "Cuadrícula", st_tp: "Cursor", st_br: "Brillo MAX", st_upd: "Actualizar", st_on: "SÍ", st_off: "NO",
+      sb_top: "BT · AirPlay NO (toca)", sb_shoot: "FOTO", tp_pill: "↖ Cursor · ✕",
+      st_hdr: "Ajustes", st_ov: "Flotante", st_ap: "AirPlay", st_tp: "Cursor", st_br: "Brillo MAX", st_upd: "Actualizar", st_on: "SÍ", st_off: "NO",
       crown_lbl: "Corona:",
       zoom_fit: "Pantalla", zoom_fill: "Llenar", sec: "s",
       feat_h2: "Por qué A-Camera supera a otros disparadores", feat_sub: "Diseñado para fotos reales en el gimnasio, exteriores y viajes — sin instalar nada en tu iPhone.",
@@ -1093,7 +1087,7 @@
       u1_num: "1 · Disparo Bluetooth", u1_mw0: "iPhone → Cámara", u1_mw1: "● BT · Listo", u1_mw2: "Toque", u1_mw3: "Foto / Vídeo", u1_mw4: "Mantener", u1_t: "Cámara nativa del iPhone",
       u1_p: "Abre la app <strong>Cámara</strong> en el iPhone y pulsa el gran botón blanco de disparo dentro de <strong>A-Camera</strong> en el reloj. <strong>Si no dispara la primera vez</strong>, apaga y enciende Bluetooth una vez en el iPhone para que iOS guarde el servicio HID.",
       u2_num: "2 · Vista en vivo (casa y calle)", u2_mw0: "Centro de control", u2_mw1: "Duplicar pantalla", u2_mw2: "Corona", u2_mw3: "0.90× zoom", u2_t: "Duplicar pantalla → A-Camera",
-      u2_p: "Abre el Centro de control del iPhone → <strong>Duplicar pantalla → A-Camera</strong>. En exteriores sin router: activa <strong>Punto de acceso</strong> en iPhone, <strong>conecta el reloj a ese Wi-Fi</strong> y luego activa Duplicar pantalla (tráfico local, 0 MB de datos móviles).",
+      u2_p: "Activa AirPlay en el reloj (toca la píldora superior en Standby o <strong>☰ → AirPlay</strong>, apagado por defecto para ahorrar batería) y abre Centro de control → <strong>Duplicar pantalla → A-Camera</strong>. En exteriores sin router: activa <strong>Punto de acceso</strong> en iPhone, <strong>conecta el reloj a ese Wi-Fi</strong> y duplica pantalla (0 MB de datos).",
       u3_num: "3 · Modo sobre pantalla", u3_mw0: "Sobre cualquier app", u3_mw1: "Botón 📷", u3_mw2: "Toque", u3_mw3: "Mini visor", u3_mw4: "Mant.", u3_mw5: "Arrastrar", u3_mw6: "Al borde", u3_t: "Botón flotante sobre cualquier pantalla",
       u3_p: "Al minimizar A-Camera (sobre un entrenamiento o esfera), queda un botón <strong>📷</strong> arrastrable. <strong>Toque corto</strong> = disparo instantáneo, <strong>pulsación larga (~0.5s)</strong> = abre el mini-visor en vivo con temporizador y pantalla completa.",
       u4_num: "4 · Actualizaciones y salida limpia", u4_mw0: "A-Camera → ☰ Menú", u4_mw1: "Actualizar v2.0", u4_mw2: "Firma APK", u4_mw3: "Salir arriba", u4_t: "Actualiza directo desde el reloj",
@@ -1119,12 +1113,12 @@
       hero_h1: "Steuere die <em>native iPhone-Kamera</em> direkt von deiner Uhr",
       hero_lead: "Live-AirPlay-Sucher, sofortiger Bluetooth-Auslöser für Foto &amp; Video, Timer, Intervall und <strong>schwebender Button über jedem Bildschirm</strong>.",
       hero_note: "<strong>0 Apps auf dem iPhone:</strong> läuft mit Apples nativer Kamera (0.5x / 1x / 3x, 4K60, HDR, ProRAW) und Bildschirmsynchronisierung — im Heim-WLAN oder <strong>unterwegs per Persönlichem Hotspot</strong>.",
-      cta_install: "1-Zeilen-Installation", cta_apk: "APK laden (v2.0.0)",
+      cta_install: "1-Zeilen-Installation", cta_apk: "APK laden (v2.0.1)",
       trust1: "<b>✓</b>Open-Source (GPLv3)", trust2: "<b>✓</b>SHA-256 &amp; APK-Signatur", trust3: "<b>✓</b>Keine Cloud, keine Werbung",
       wo_tag: "Laufen draußen", wo_hr: "Puls (S/min)", wo_pace: "5'12\"  |  4,20 km",
       tab_sb: "Standby", tab_vf: "Live", tab_wo: "Overlay", tab_tp: "Cursor", tab_st: "Menü",
-      sb_top: "BT · Sync → A-Camera", sb_shoot: "FOTO", tp_pill: "↖ Cursor · ✕",
-      st_hdr: "Einstellungen", st_ov: "Overlay", st_grid: "Raster 3×3", st_tp: "Cursor", st_br: "Helligkeit MAX", st_upd: "Update", st_on: "AN", st_off: "AUS",
+      sb_top: "BT · AirPlay AUS (tippen)", sb_shoot: "FOTO", tp_pill: "↖ Cursor · ✕",
+      st_hdr: "Einstellungen", st_ov: "Overlay", st_ap: "AirPlay", st_tp: "Cursor", st_br: "Helligkeit MAX", st_upd: "Update", st_on: "AN", st_off: "AUS",
       crown_lbl: "Krone:",
       zoom_fit: "Vollbild", zoom_fill: "Ausfüllen", sec: "s",
       feat_h2: "Warum A-Camera besser ist als einfache Auslöser", feat_sub: "Gebaut für echte Aufnahmen im Studio, beim Sport und unterwegs — ganz ohne iPhone-App.",
@@ -1163,7 +1157,7 @@
       u1_num: "1 · Bluetooth-Auslöser", u1_mw0: "iPhone → Kamera", u1_mw1: "● BT · Bereit", u1_mw2: "Tippen", u1_mw3: "Foto / Video", u1_mw4: "Halten", u1_t: "Native iPhone-Kamera",
       u1_p: "Öffne die <strong>Kamera</strong> am iPhone und tippe auf den großen weißen Auslöser in der <strong>A-Camera</strong>-App auf der Uhr. <strong>Falls es beim allerersten Mal nicht auslöst</strong>: Bluetooth am iPhone einmal AUS und wieder EIN schalten, damit iOS den HID-Dienst speichert.",
       u2_num: "2 · Live-Vorschau (Drinnen & Draußen)", u2_mw0: "iPhone Kontrollzentrum", u2_mw1: "Bildschirmsync", u2_mw2: "Krone", u2_mw3: "0.90× Zoom", u2_t: "Bildschirmsync → A-Camera",
-      u2_p: "Öffne am iPhone das Kontrollzentrum → <strong>Bildschirmsynchronisierung → A-Camera</strong>. Draußen ohne Router: <strong>Persönlichen Hotspot</strong> am iPhone einschalten, <strong>Uhr per WLAN mit dem Hotspot verbinden</strong> und dann Bildschirmsync starten (lokal, 0 MB Datenvolumen).",
+      u2_p: "Aktiviere AirPlay auf der Uhr (oben im Standby oder unter <strong>☰ → AirPlay</strong> — standardmäßig AUS für längere Akkulaufzeit), dann im iPhone-Kontrollzentrum → <strong>Bildschirmsynchronisierung → A-Camera</strong>. Draußen ohne Router: <strong>Persönlichen Hotspot</strong> aktivieren, <strong>Uhr per WLAN verbinden</strong> und spiegeln (0 MB Daten).",
       u3_num: "3 · Overlay-Modus", u3_mw0: "Über jeder App", u3_mw1: "Button 📷", u3_mw2: "Tippen", u3_mw3: "Mini-Sucher", u3_mw4: "Halten", u3_mw5: "Ziehen", u3_mw6: "Am Rand", u3_t: "Schwebender Button über jedem Bildschirm",
       u3_p: "Wenn A-Camera minimiert ist (z. B. über einem Workout oder Zifferblatt), bleibt der verschiebbare <strong>📷</strong>-Button sichtbar. <strong>Kurz tippen</strong> = sofort auslösen, <strong>lang drücken (~0,5s)</strong> = Live-Mini-Sucher mit Timer und Vollbild-Button.",
       u4_num: "4 · Direkt-Updates & Beenden", u4_mw0: "A-Camera → ☰ Menü", u4_mw1: "Update v2.0", u4_mw2: "APK-Signatur", u4_mw3: "Beenden oben", u4_t: "Updates direkt auf der Uhr",
@@ -1199,7 +1193,6 @@
   };
   const zoomRow = document.getElementById('zoomRow');
   const wfPhoto = document.getElementById('wfPhoto');
-  const wfGridSvg = document.getElementById('wfGridSvg');
   const wfFlash = document.getElementById('wfFlash');
   const wfTopPill = document.getElementById('wfTopPill');
   const sbTopPill = document.getElementById('sbTopPill');
@@ -1216,7 +1209,6 @@
   const woMiniTimer = document.getElementById('woMiniTimer');
   const compatRes = document.getElementById('compatResult');
   let cdIv = null;
-  let simGridOn = true;
 
   function fmtTimer(v){
     const u = (I18N[curLang] && I18N[curLang].sec) || 's';
@@ -1341,22 +1333,13 @@
   document.getElementById('simMenuBtn').addEventListener('click', ()=>switchWatchMode('st'));
   document.getElementById('tpExitPill').addEventListener('click', ()=>switchWatchMode('vf'));
   wfTopPill.addEventListener('click', ()=>{ if (!cdIv) switchWatchMode('tp'); });
-  document.getElementById('stGridRow').addEventListener('click', ()=>{
-    simGridOn = !simGridOn;
-    const d = I18N[curLang] || I18N.en;
-    wfGridSvg.style.display = simGridOn ? 'block' : 'none';
-    const b = document.getElementById('stGridBadge');
-    b.textContent = simGridOn ? d.st_on : d.st_off;
-    b.classList.toggle('on', simGridOn);
-    document.getElementById('stGridRow').classList.toggle('on', simGridOn);
-  });
 
   document.querySelectorAll('.mode-tab').forEach(btn=>{
     btn.addEventListener('click', ()=>switchWatchMode(btn.dataset.mode));
   });
 
   woBubble.addEventListener('click', ()=>{ woMini.classList.toggle('open'); });
-  document.getElementById('woMiniSnap').addEventListener('click', flash);
+  document.getElementById('woMiniSnap').addEventListener('click', triggerSimShutter);
   document.getElementById('woMiniClose').addEventListener('click', ()=>woMini.classList.remove('open'));
   document.getElementById('woMiniFull').addEventListener('click', ()=>switchWatchMode('vf'));
 

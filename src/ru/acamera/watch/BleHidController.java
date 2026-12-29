@@ -151,11 +151,14 @@ public final class BleHidController {
             if (BluetoothAdapter.ACTION_STATE_CHANGED.equals(intent.getAction())) {
                 int state = intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR);
                 if (state == BluetoothAdapter.STATE_TURNING_OFF || state == BluetoothAdapter.STATE_OFF) {
-                    Log.i(TAG, "Bluetooth turned OFF -> resetting BLE HID GATT");
+                    Log.i(TAG, "Bluetooth turned OFF (state=" + state + ") -> resetting BLE HID GATT");
                     closeGattOnly();
-                } else if (state == BluetoothAdapter.STATE_ON && !started) {
-                    Log.i(TAG, "Bluetooth turned ON -> restarting BLE HID");
-                    main.postDelayed(() -> start(), 400L);
+                } else if (state == BluetoothAdapter.STATE_ON) {
+                    Log.i(TAG, "Bluetooth turned ON -> starting BLE HID immediately");
+                    refreshingBt = false;
+                    main.postDelayed(() -> {
+                        if (!started) start();
+                    }, 250L);
                 }
             }
         }
@@ -196,22 +199,25 @@ public final class BleHidController {
     private final BluetoothGattServerCallback gattCallback = new BluetoothGattServerCallback() {
         @Override
         public void onServiceAdded(int status, BluetoothGattService service) {
-            UUID u = service.getUuid();
-            Log.i(TAG, "onServiceAdded status=" + status + " uuid=" + u.toString().substring(4, 8));
-            if (status == BluetoothGatt.GATT_SUCCESS) {
-                if (UUID_HID_SERVICE.equals(u)) {
-                    hidServiceReady = true;
-                    addDisService();
-                } else if (UUID_DIS_SERVICE.equals(u)) {
-                    addBatteryService();
-                } else if (UUID_BATTERY_SERVICE.equals(u)) {
-                    // Only advertise briefly if no iPhone is already connected (saves big watch battery!)
-                    if (connectedHosts.isEmpty()) {
-                        startAdvertising();
-                    } else {
-                        Log.i(TAG, "iPhone already connected via BLE -> skipping continuous advertising");
+            synchronized (BleHidController.this) {
+                if (!started || gattServer == null || service == null) return;
+                UUID u = service.getUuid();
+                Log.i(TAG, "onServiceAdded status=" + status + " uuid=" + u.toString().substring(4, 8));
+                if (status == BluetoothGatt.GATT_SUCCESS) {
+                    if (UUID_HID_SERVICE.equals(u)) {
+                        hidServiceReady = true;
+                        addDisService();
+                    } else if (UUID_DIS_SERVICE.equals(u)) {
+                        addBatteryService();
+                    } else if (UUID_BATTERY_SERVICE.equals(u)) {
+                        // Only advertise briefly if no iPhone is already connected (saves big watch battery!)
+                        if (connectedHosts.isEmpty()) {
+                            startAdvertising();
+                        } else {
+                            Log.i(TAG, "iPhone already connected via BLE -> skipping continuous advertising");
+                        }
+                        notifyChanged();
                     }
-                    notifyChanged();
                 }
             }
         }
@@ -277,6 +283,12 @@ public final class BleHidController {
             } else if (UUID_MANUFACTURER.equals(u)) {
                 val = "A-Camera".getBytes(StandardCharsets.UTF_8);
             }
+            if (offset < 0 || offset > val.length) {
+                if (gattServer != null) {
+                    try { gattServer.sendResponse(device, requestId, BluetoothGatt.GATT_INVALID_OFFSET, offset, null); } catch (Throwable ignored) {}
+                }
+                return;
+            }
             byte[] slice = offset < val.length ? Arrays.copyOfRange(val, offset, val.length) : new byte[0];
             Log.i(TAG, "GATT READ " + u.toString().substring(4, 8) + " len=" + slice.length);
             if (gattServer != null) {
@@ -324,10 +336,17 @@ public final class BleHidController {
                         ? BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
                         : BluetoothGattDescriptor.DISABLE_NOTIFICATION_VALUE;
             }
-            Log.i(TAG, "GATT DESC READ " + u.toString().substring(4, 8) + (isMouse ? " [MOUSE]" : " [SHUTTER]") + " by " + safeName(device));
+            if (offset < 0 || offset > val.length) {
+                if (gattServer != null) {
+                    try { gattServer.sendResponse(device, requestId, BluetoothGatt.GATT_INVALID_OFFSET, offset, null); } catch (Throwable ignored) {}
+                }
+                return;
+            }
+            byte[] slice = offset < val.length ? Arrays.copyOfRange(val, offset, val.length) : new byte[0];
+            Log.i(TAG, "GATT DESC READ " + u.toString().substring(4, 8) + (isMouse ? " [MOUSE]" : " [SHUTTER]"));
             if (gattServer != null) {
                 try {
-                    gattServer.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, offset, val);
+                    gattServer.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, offset, slice);
                 } catch (Throwable ignored) {}
             }
         }
@@ -442,7 +461,18 @@ public final class BleHidController {
     public synchronized void refreshBluetoothOnWatch() {
         if (refreshingBt) return;
         refreshingBt = true;
-        Log.i(TAG, "Silently refreshing BLE HID GATT server...");
+        Log.i(TAG, "Refreshing BLE HID GATT server (cancelConnection + re-advertise)...");
+        // Note: HarmonyOS 3 intercepts btAdapter.disable() with a modal dialog and leaves BT off if denied/delayed,
+        // so we never call btAdapter.disable(). Instead we cancel GATT links cleanly before closing & re-adding 0x1812.
+        if (gattServer != null) {
+            Set<BluetoothDevice> snapshot;
+            synchronized (connectedHosts) {
+                snapshot = new HashSet<>(connectedHosts);
+            }
+            for (BluetoothDevice d : snapshot) {
+                try { gattServer.cancelConnection(d); } catch (Throwable ignored) {}
+            }
+        }
         closeGattOnly();
         notifyChanged();
         main.postDelayed(() -> {
@@ -772,8 +802,8 @@ public final class BleHidController {
         }
     }
 
-    private void startAdvertising() {
-        if (btAdapter == null) return;
+    private synchronized void startAdvertising() {
+        if (!started || gattServer == null || btAdapter == null) return;
         try {
             stopAdvertising();
             advertiser = btAdapter.getBluetoothLeAdvertiser();
