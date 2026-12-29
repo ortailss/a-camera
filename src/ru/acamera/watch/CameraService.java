@@ -52,6 +52,8 @@ public final class CameraService extends Service {
     private static final String KEY_OVERLAY_ENABLED = "overlay_enabled";
     private static final String KEY_AIRPLAY_ENABLED = "airplay_enabled";
     private static final String KEY_TRACKPAD_ENABLED = "trackpad_enabled";
+    private static final String KEY_GRID_ENABLED = "grid_enabled";
+    private static final String KEY_MAX_BRIGHTNESS = "max_brightness";
     private static final String KEY_TIMER_MODE = "timer_mode";
     private static final String KEY_AUTO_OFF_MIN = "auto_off_min";
     private static final String KEY_OV_X = "ov_x";
@@ -99,6 +101,8 @@ public final class CameraService extends Service {
     private boolean overlayEnabled = true;
     private boolean airPlayEnabled = true;
     private boolean trackpadEnabled = false;
+    private boolean gridEnabled = false;
+    private boolean maxBrightnessEnabled = false;
     private int timerMode = 0;
     private int autoOffMinutes = 30;
     private int previewRotationDeg = 0; // 0, 90, 180, 270
@@ -106,6 +110,8 @@ public final class CameraService extends Service {
 
     // Active timer / intervalometer state
     private int countdownRemaining = 0;
+    private int countdownTotalSec = 0;
+    private long countdownEndUptimeMs = 0L;
     private boolean intervalRunning = false;
     private int shotCount = 0;
 
@@ -117,7 +123,7 @@ public final class CameraService extends Service {
     private View miniOverlayRoot;
     private TextureView miniTextureView;
     private TextView miniTimerBtn;
-    private TextView miniShutterBtn;
+    private CameraUi.ShutterButtonView miniShutterBtn;
     private TextView miniCountdownLabel;
     private TextView miniHintLabel;
     private Surface miniSurface;
@@ -126,8 +132,7 @@ public final class CameraService extends Service {
         if (timerMode == 0 && miniOverlayRoot != null) {
             miniBurstActive = true;
             if (miniShutterBtn != null) {
-                miniShutterBtn.setBackgroundColor(Color.parseColor("#FF4D5A"));
-                miniShutterBtn.setTextColor(Color.WHITE);
+                miniShutterBtn.setPressedVisual(true, true);
             }
             startBurst();
         }
@@ -161,9 +166,14 @@ public final class CameraService extends Service {
                 main.postDelayed(this, 1000L);
             } else {
                 countdownRemaining = 0;
+                countdownTotalSec = 0;
+                countdownEndUptimeMs = 0L;
                 fireShutterNow();
                 if (intervalRunning && timerMode < 0) {
-                    countdownRemaining = Math.abs(timerMode);
+                    int sec = Math.abs(timerMode);
+                    countdownRemaining = sec;
+                    countdownTotalSec = sec;
+                    countdownEndUptimeMs = SystemClock.uptimeMillis() + sec * 1000L;
                     updateOverlayVisuals();
                     notifyUi();
                     main.postDelayed(this, 1000L);
@@ -186,6 +196,8 @@ public final class CameraService extends Service {
         overlayEnabled = prefs.getBoolean(KEY_OVERLAY_ENABLED, true);
         airPlayEnabled = prefs.getBoolean(KEY_AIRPLAY_ENABLED, true);
         trackpadEnabled = prefs.getBoolean(KEY_TRACKPAD_ENABLED, false);
+        gridEnabled = prefs.getBoolean(KEY_GRID_ENABLED, false);
+        maxBrightnessEnabled = prefs.getBoolean(KEY_MAX_BRIGHTNESS, false);
         timerMode = prefs.getInt(KEY_TIMER_MODE, 0);
         autoOffMinutes = prefs.getInt(KEY_AUTO_OFF_MIN, 30);
         lastActivityMs = SystemClock.elapsedRealtime();
@@ -331,6 +343,8 @@ public final class CameraService extends Service {
 
     public boolean isAirPlayEnabled() { return airPlayEnabled; }
     public boolean isTrackpadEnabled() { return trackpadEnabled; }
+    public boolean isGridEnabled() { return gridEnabled; }
+    public boolean isMaxBrightnessEnabled() { return maxBrightnessEnabled; }
     public boolean isAirPlayRunning() { return airPlay != null && airPlay.isRunning(); }
     public boolean isMirroringActive() { return airPlay != null && airPlay.isMirroringActive(); }
     public int getVideoWidth() { return airPlay != null ? airPlay.getVideoWidth() : 0; }
@@ -341,6 +355,8 @@ public final class CameraService extends Service {
     public int getAutoOffMinutes() { return autoOffMinutes; }
     public int getPreviewRotation() { return previewRotationDeg; }
     public int getCountdownRemaining() { return countdownRemaining; }
+    public int getCountdownTotalSec() { return countdownTotalSec; }
+    public long getCountdownEndUptimeMs() { return countdownEndUptimeMs; }
     public boolean isIntervalRunning() { return intervalRunning; }
     public int getShotCount() { return shotCount; }
 
@@ -428,6 +444,22 @@ public final class CameraService extends Service {
         notifyUi();
     }
 
+    public void setGridEnabled(boolean enabled) {
+        touchActivity();
+        gridEnabled = enabled;
+        prefs.edit().putBoolean(KEY_GRID_ENABLED, enabled).apply();
+        vibrateTick();
+        notifyUi();
+    }
+
+    public void setMaxBrightnessEnabled(boolean enabled) {
+        touchActivity();
+        maxBrightnessEnabled = enabled;
+        prefs.edit().putBoolean(KEY_MAX_BRIGHTNESS, enabled).apply();
+        vibrateTick();
+        notifyUi();
+    }
+
     public void setAirPlayEnabled(boolean enabled) {
         airPlayEnabled = enabled;
         prefs.edit().putBoolean(KEY_AIRPLAY_ENABLED, enabled).apply();
@@ -454,6 +486,8 @@ public final class CameraService extends Service {
             fireShutterNow();
         } else if (timerMode > 0) {
             countdownRemaining = timerMode;
+            countdownTotalSec = timerMode;
+            countdownEndUptimeMs = SystemClock.uptimeMillis() + timerMode * 1000L;
             vibrateTick();
             updateOverlayVisuals();
             notifyUi();
@@ -462,7 +496,10 @@ public final class CameraService extends Service {
             // Intervalometer: snap immediately, then every |timerMode| seconds
             intervalRunning = true;
             fireShutterNow();
-            countdownRemaining = Math.abs(timerMode);
+            int sec = Math.abs(timerMode);
+            countdownRemaining = sec;
+            countdownTotalSec = sec;
+            countdownEndUptimeMs = SystemClock.uptimeMillis() + sec * 1000L;
             updateOverlayVisuals();
             notifyUi();
             main.postDelayed(countdownTick, 1000L);
@@ -472,6 +509,8 @@ public final class CameraService extends Service {
     public void cancelTimer() {
         main.removeCallbacks(countdownTick);
         countdownRemaining = 0;
+        countdownTotalSec = 0;
+        countdownEndUptimeMs = 0L;
         intervalRunning = false;
         updateOverlayVisuals();
         notifyUi();
@@ -654,17 +693,17 @@ public final class CameraService extends Service {
         if (windowManager == null || miniOverlayRoot != null || !canDrawOverlay()) return;
         removeBubble();
 
-        int boxW = 304;
-        int boxH = 342;
-        int barH = 68;
+        int boxW = 308;
+        int boxH = 346;
+        int barH = 74;
 
         FrameLayout card = new FrameLayout(this);
-        card.setBackgroundColor(Color.argb(235, 10, 14, 20));
+        card.setBackground(CameraUi.roundBg(0xEB080C12, 0x38FFFFFF, 2, 38f));
         card.setClipToOutline(true);
         card.setOutlineProvider(new ViewOutlineProvider() {
             @Override
             public void getOutline(View view, Outline outline) {
-                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), 36f);
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), 38f);
             }
         });
 
@@ -700,49 +739,53 @@ public final class CameraService extends Service {
         // Hint label if AirPlay isn't streaming yet
         miniHintLabel = new TextView(this);
         miniHintLabel.setText(isMirroringActive() ? "" : L10n.t("mini_hint"));
-        miniHintLabel.setTextColor(Color.parseColor("#B0C4DE"));
+        miniHintLabel.setTextColor(0xFF9DB0C4);
         miniHintLabel.setTextSize(11f);
         miniHintLabel.setGravity(Gravity.CENTER);
-        FrameLayout.LayoutParams hLp = new FrameLayout.LayoutParams(boxW - 20, boxH - barH);
+        FrameLayout.LayoutParams hLp = new FrameLayout.LayoutParams(boxW - 24, boxH - barH);
         hLp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
         card.addView(miniHintLabel, hLp);
 
         // Live countdown digit right over mini preview
         miniCountdownLabel = new TextView(this);
-        miniCountdownLabel.setTextSize(46f);
-        miniCountdownLabel.setTextColor(Color.parseColor("#FFB433"));
+        miniCountdownLabel.setTextSize(42f);
+        miniCountdownLabel.setTextColor(CameraUi.ACCENT_AMBER);
         miniCountdownLabel.getPaint().setFakeBoldText(true);
         miniCountdownLabel.setShadowLayer(8f, 0f, 0f, Color.BLACK);
         miniCountdownLabel.setGravity(Gravity.CENTER);
         miniCountdownLabel.setVisibility(View.GONE);
         card.addView(miniCountdownLabel, hLp);
 
-        // Bottom control strip: [Timer] [SHUTTER] [Full] [Minimize]
+        // Bottom frosted control strip: [Timer]  (Shutter)  [Expand] [Minimize]
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER);
-        bar.setBackgroundColor(Color.argb(225, 14, 20, 28));
+        bar.setBackgroundColor(0xE00A0F18);
         FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(boxW, barH);
         barLp.gravity = Gravity.BOTTOM;
         card.addView(bar, barLp);
 
-        miniTimerBtn = makeMiniBtn(formatTimerLabel(timerMode), Color.parseColor("#2A3646"), 66, 12f, v -> cycleTimerMode());
+        miniTimerBtn = makeMiniTextBtn(formatTimerLabel(timerMode), 60, v -> cycleTimerMode());
         bar.addView(miniTimerBtn);
-        miniShutterBtn = makeMiniBtn("●", Color.parseColor("#2EE58C"), 86, 18f, null);
+
+        miniShutterBtn = new CameraUi.ShutterButtonView(this, false);
+        LinearLayout.LayoutParams shLp = new LinearLayout.LayoutParams(62, 62);
+        shLp.leftMargin = 10;
+        shLp.rightMargin = 10;
+        miniShutterBtn.setLayoutParams(shLp);
+        miniShutterBtn.setActiveTimer(countdownRemaining > 0 || intervalRunning);
         miniShutterBtn.setOnTouchListener((v, e) -> {
             switch (e.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
                     touchActivity();
                     miniBurstActive = false;
-                    miniShutterBtn.setAlpha(0.85f);
+                    miniShutterBtn.setPressedVisual(true, false);
                     main.postDelayed(miniBurstTask, 420L);
                     return true;
                 case MotionEvent.ACTION_UP:
                 case MotionEvent.ACTION_CANCEL:
                     main.removeCallbacks(miniBurstTask);
-                    miniShutterBtn.setAlpha(1f);
-                    miniShutterBtn.setBackgroundColor(Color.parseColor("#2EE58C"));
-                    miniShutterBtn.setTextColor(Color.BLACK);
+                    miniShutterBtn.setPressedVisual(false, false);
                     if (miniBurstActive) {
                         miniBurstActive = false;
                         stopBurst();
@@ -754,17 +797,24 @@ public final class CameraService extends Service {
             return false;
         });
         bar.addView(miniShutterBtn);
-        bar.addView(makeMiniBtn("⛶", Color.parseColor("#2A3646"), 62, 16f, v -> {
-            removeMiniOverlay();
-            Intent i = new Intent(this, MainActivity.class);
-            i.putExtra(MainActivity.EXTRA_OPEN_CAMERA, true);
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            startActivity(i);
-        }));
-        bar.addView(makeMiniBtn("—", Color.parseColor("#2A3646"), 62, 16f, v -> {
-            removeMiniOverlay();
-            if (overlayEnabled && !activityVisible) showBubble();
-        }));
+
+        FrameLayout expandBtn = CameraUi.makeGlassIconButton(
+                this, CameraUi.Glyph.EXPAND, 52, 0x20FFFFFF, 0x28FFFFFF, Color.WHITE, v -> {
+                    removeMiniOverlay();
+                    Intent i = new Intent(this, MainActivity.class);
+                    i.putExtra(MainActivity.EXTRA_OPEN_CAMERA, true);
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                    startActivity(i);
+                });
+        ((LinearLayout.LayoutParams) expandBtn.getLayoutParams()).rightMargin = 8;
+        bar.addView(expandBtn);
+
+        FrameLayout minBtn = CameraUi.makeGlassIconButton(
+                this, CameraUi.Glyph.MINIMIZE, 52, 0x20FFFFFF, 0x28FFFFFF, 0xFFD0DCE8, v -> {
+                    removeMiniOverlay();
+                    if (overlayEnabled && !activityVisible) showBubble();
+                });
+        bar.addView(minBtn);
 
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
                 boxW, boxH,
@@ -778,31 +828,26 @@ public final class CameraService extends Service {
         try {
             windowManager.addView(card, lp);
             miniOverlayRoot = card;
+            updateOverlayVisuals();
         } catch (Throwable t) {
             Log.e(TAG, "Failed to open mini viewfinder", t);
             if (overlayEnabled && !activityVisible) showBubble();
         }
     }
 
-    private TextView makeMiniBtn(String text, int bg, int w, float sp, View.OnClickListener l) {
+    private TextView makeMiniTextBtn(String text, int w, View.OnClickListener l) {
         TextView tv = new TextView(this);
         tv.setText(text);
-        tv.setTextColor(bg == Color.parseColor("#2EE58C") ? Color.BLACK : Color.WHITE);
-        tv.setTextSize(sp);
+        tv.setTextColor(Color.WHITE);
+        tv.setTextSize(11.5f);
         tv.getPaint().setFakeBoldText(true);
         tv.setGravity(Gravity.CENTER);
-        tv.setBackgroundColor(bg);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(w, 54);
-        lp.leftMargin = 3;
-        lp.rightMargin = 3;
+        tv.setBackground(CameraUi.roundBg(0x20FFFFFF, 0x28FFFFFF, 1, 26f));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(w, 52);
+        lp.rightMargin = 4;
         tv.setLayoutParams(lp);
-        tv.setClipToOutline(true);
-        tv.setOutlineProvider(new ViewOutlineProvider() {
-            @Override public void getOutline(View view, Outline outline) {
-                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), 27f);
-            }
-        });
         tv.setOnClickListener(l);
+        CameraUi.attachSpringTap(tv);
         return tv;
     }
 
@@ -912,7 +957,13 @@ public final class CameraService extends Service {
         main.post(() -> {
             if (shuttingDown) return;
             if (bubbleInner != null) bubbleInner.invalidate();
-            if (miniTimerBtn != null) miniTimerBtn.setText(formatTimerLabel(timerMode));
+            if (miniTimerBtn != null) {
+                miniTimerBtn.setText(formatTimerLabel(timerMode));
+                miniTimerBtn.setTextColor(timerMode != 0 ? CameraUi.ACCENT_AMBER : Color.WHITE);
+            }
+            if (miniShutterBtn != null) {
+                miniShutterBtn.setActiveTimer(countdownRemaining > 0 || intervalRunning);
+            }
             if (miniHintLabel != null) {
                 miniHintLabel.setText(isMirroringActive() ? "" : L10n.t("mini_hint"));
             }
@@ -929,16 +980,21 @@ public final class CameraService extends Service {
 
     private final class BubbleDrawableView extends View {
         private final Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint innerRimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint ringPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint iconPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint.FontMetrics fm = new Paint.FontMetrics();
         private long flashUntil = 0L;
 
         BubbleDrawableView(Context c) {
             super(c);
             bgPaint.setStyle(Paint.Style.FILL);
+            innerRimPaint.setStyle(Paint.Style.STROKE);
+            innerRimPaint.setStrokeWidth(1.5f);
+            innerRimPaint.setColor(0x36FFFFFF);
             ringPaint.setStyle(Paint.Style.STROKE);
-            ringPaint.setStrokeWidth(4.5f);
+            ringPaint.setStrokeWidth(4.0f);
             iconPaint.setStyle(Paint.Style.FILL);
             iconPaint.setColor(Color.WHITE);
             textPaint.setColor(Color.WHITE);
@@ -948,7 +1004,7 @@ public final class CameraService extends Service {
         }
 
         void flash() {
-            flashUntil = System.currentTimeMillis() + 260L;
+            flashUntil = SystemClock.uptimeMillis() + 260L;
             invalidate();
             postDelayed(this::invalidate, 280L);
         }
@@ -958,34 +1014,37 @@ public final class CameraService extends Service {
             float cx = getWidth() * 0.5f;
             float cy = getHeight() * 0.5f;
             float r = Math.min(cx, cy) - 4f;
-            boolean flashing = System.currentTimeMillis() < flashUntil;
+            boolean flashing = SystemClock.uptimeMillis() < flashUntil;
 
-            bgPaint.setColor(flashing ? Color.argb(235, 46, 229, 140) : Color.argb(195, 14, 20, 28));
+            bgPaint.setColor(flashing ? 0xEE2EE58C : 0xD40A0F18);
             canvas.drawCircle(cx, cy, r, bgPaint);
 
             int ringColor;
             if (flashing) ringColor = Color.WHITE;
-            else if (countdownRemaining > 0) ringColor = Color.parseColor("#FFB433");
-            else if (isMirroringActive()) ringColor = Color.parseColor("#2EE58C");
-            else if (isBleConnected()) ringColor = Color.parseColor("#56A8FF");
-            else ringColor = Color.parseColor("#8899AA");
+            else if (countdownRemaining > 0) ringColor = CameraUi.ACCENT_AMBER;
+            else if (isMirroringActive()) ringColor = CameraUi.ACCENT_EMERALD;
+            else if (isBleConnected()) ringColor = CameraUi.ACCENT_SAPPHIRE;
+            else ringColor = 0xFF7A8B9C;
 
             ringPaint.setColor(ringColor);
             canvas.drawCircle(cx, cy, r - 1f, ringPaint);
+            canvas.drawCircle(cx, cy, r - 5f, innerRimPaint);
 
             if (countdownRemaining > 0) {
-                Paint.FontMetrics fm = textPaint.getFontMetrics();
+                textPaint.getFontMetrics(fm);
                 float ty = cy - (fm.ascent + fm.descent) * 0.5f;
                 canvas.drawText(String.valueOf(countdownRemaining), cx, ty, textPaint);
             } else {
-                // Crisp minimalist camera shutter icon (body + lens)
-                iconPaint.setColor(flashing ? Color.BLACK : Color.WHITE);
-                canvas.drawRoundRect(cx - 18f, cy - 11f, cx + 18f, cy + 13f, 6f, 6f, iconPaint);
-                canvas.drawRoundRect(cx - 8f, cy - 16f, cx + 8f, cy - 9f, 3f, 3f, iconPaint);
-                bgPaint.setColor(flashing ? Color.parseColor("#2EE58C") : Color.argb(220, 14, 20, 28));
-                canvas.drawCircle(cx, cy + 1f, 7.5f, bgPaint);
-                iconPaint.setColor(ringColor);
-                canvas.drawCircle(cx, cy + 1f, 4f, iconPaint);
+                // Sleek optical lens puck (crisp concentric aperture rings)
+                iconPaint.setStyle(Paint.Style.STROKE);
+                iconPaint.setStrokeWidth(3.0f);
+                iconPaint.setColor(flashing ? 0xFF06100B : Color.WHITE);
+                canvas.drawCircle(cx, cy, 15.5f, iconPaint);
+                iconPaint.setStyle(Paint.Style.FILL);
+                iconPaint.setColor(flashing ? 0xFF06100B : ringColor);
+                canvas.drawCircle(cx, cy, 6.2f, iconPaint);
+                iconPaint.setColor(Color.WHITE);
+                canvas.drawCircle(cx - 2.2f, cy - 2.2f, 1.8f, iconPaint);
             }
         }
     }

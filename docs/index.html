@@ -38,7 +38,7 @@
       "name": "A-Camera",
       "applicationCategory": "PhotographyApplication",
       "operatingSystem": "HarmonyOS 2, HarmonyOS 3, HarmonyOS 4",
-      "softwareVersion": "1.0.1",
+      "softwareVersion": "2.0.0",
       "inLanguage": ["en", "ru", "zh", "es", "de"],
       "url": "https://ortailss.github.io/a-camera/",
       "downloadUrl": "https://github.com/ortailss/a-camera/releases/latest",
@@ -178,13 +178,19 @@
     background:linear-gradient(180deg,#495466,#1e242f);
   }
   .watch-screen{
-    position:relative;width:100%;height:100%;border-radius:50%;background:#04070c;
+    position:relative;width:100%;height:100%;border-radius:50%;background:#000;
     overflow:hidden;user-select:none;
   }
-  .wf-scene{
-    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
-    padding:16px 14px 18px;transition:opacity .2s;
+  .w-scene{
+    position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:space-between;
+    padding:16px 14px 14px;
   }
+  .w-scene.active{display:flex}
+  .w-aura{
+    background:radial-gradient(circle at 50% 20%, rgba(46,229,140,.28), rgba(46,229,140,.06) 46%, transparent 68%), #000;
+  }
+  .w-scrim-t{position:absolute;top:0;left:0;right:0;height:66px;background:linear-gradient(180deg,rgba(0,0,0,.78),transparent);pointer-events:none;z-index:1}
+  .w-scrim-b{position:absolute;bottom:0;left:0;right:0;height:86px;background:linear-gradient(0deg,rgba(0,0,0,.84),transparent);pointer-events:none;z-index:1}
   .wf-photo{
     position:absolute;inset:0;
     background:
@@ -192,54 +198,120 @@
       linear-gradient(180deg, #16304c 0%, #274c6b 44%, #152b2a 72%, #0c1816 100%);
     transition:transform .2s ease;
   }
-  .wf-photo::before{
-    content:"";position:absolute;inset:0;
-    background:
-      linear-gradient(90deg, transparent 33%, rgba(255,255,255,.16) 33.4%, transparent 33.8%, transparent 66%, rgba(255,255,255,.16) 66.4%, transparent 66.8%),
-      linear-gradient(0deg, transparent 33%, rgba(255,255,255,.16) 33.4%, transparent 33.8%, transparent 66%, rgba(255,255,255,.16) 66.4%, transparent 66.8%);
+  .wf-grid-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+  .wf-bezel-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+  .wf-top{position:relative;z-index:5;display:flex;align-items:center;gap:5px}
+  .wf-pill{
+    display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+    background:rgba(11,16,24,.78);border:1px solid rgba(255,255,255,.18);
+    border-radius:99px;padding:4px 10px;font-size:10px;font-weight:700;color:#fff;cursor:pointer;
   }
-  .wf-focus{
-    position:absolute;top:44%;left:50%;width:52px;height:52px;transform:translate(-50%,-50%);
-    border:2px solid var(--accent);border-radius:10px;box-shadow:0 0 14px rgba(46,229,140,.4);
+  .wf-pill.amber{background:var(--warn);color:#0b0800;border-color:transparent}
+  .wf-pill.green{background:var(--accent);color:#04180d;border-color:transparent}
+  .wf-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 6px var(--accent);display:inline-block}
+  .wf-circ{
+    width:24px;height:24px;border-radius:50%;background:rgba(11,16,24,.78);
+    border:1px solid rgba(255,255,255,.18);color:#fff;font-size:11px;font-weight:800;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
   }
-  .wf-top{position:relative;z-index:2;display:flex;align-items:center;gap:5px}
-  .wf-pill{background:rgba(14,20,28,.82);border:1px solid rgba(255,255,255,.12);border-radius:99px;padding:3px 10px;font-size:10px;font-weight:700;color:#fff}
-  .wf-x{width:22px;height:22px;border-radius:50%;background:rgba(52,18,24,.9);color:#ff7a85;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
-  .wf-bar{position:relative;z-index:2;display:flex;align-items:center;gap:12px}
-  .wf-mini{width:38px;height:38px;border-radius:50%;background:rgba(22,30,42,.85);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid rgba(255,255,255,.12)}
+  .wf-circ.danger{background:rgba(58,18,26,.82);border-color:rgba(255,107,120,.32);color:#ff7a85}
+  .wf-dock{
+    position:relative;z-index:5;display:flex;align-items:center;gap:8px;
+    background:rgba(11,16,24,.82);border:1px solid rgba(255,255,255,.18);
+    border-radius:99px;padding:5px 10px;backdrop-filter:blur(8px);
+  }
+  .wf-mini{
+    width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.12);color:#fff;font-size:10.5px;font-weight:800;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+  }
   .wf-shutter{
-    width:54px;height:54px;border-radius:50%;border:3px solid #fff;padding:4px;cursor:pointer;
+    width:48px;height:48px;border-radius:50%;border:3px solid #fff;padding:4px;cursor:pointer;
     background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;transition:transform .1s;
   }
-  .wf-shutter:active{transform:scale(.92)}
-  .wf-shutter span{width:100%;height:100%;border-radius:50%;background:#fff;display:block}
+  .wf-shutter:active,.sb-shutter:active{transform:scale(.93)}
+  .wf-shutter span{width:100%;height:100%;border-radius:50%;background:#fff;display:block;transition:.12s}
+  .wf-shutter.counting{border-color:var(--warn)}
+  .wf-shutter.counting span{width:46%;height:46%;border-radius:4px;background:var(--danger)}
   .wf-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:10;transition:opacity .12s}
   .wf-flash.on{opacity:.75}
-  .wf-cd{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:56px;font-weight:900;color:var(--warn);text-shadow:0 4px 16px #000;z-index:5}
+
+  /* Standby giant blind tactile shutter */
+  .sb-shutter{
+    position:relative;z-index:3;width:102px;height:102px;border-radius:50%;
+    border:3.5px solid #fff;padding:6px;cursor:pointer;
+    background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 34px rgba(46,229,140,.28);transition:transform .1s;
+  }
+  .sb-shutter span{
+    width:100%;height:100%;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #ffffff, #dce6f2);
+    display:flex;align-items:center;justify-content:center;
+    color:#071018;font-size:11px;font-weight:900;letter-spacing:.05em;transition:.12s;
+  }
+  .sb-shutter.counting{border-color:var(--warn);box-shadow:0 0 34px rgba(255,180,51,.35)}
+  .sb-shutter.counting span{width:42%;height:42%;border-radius:8px;background:var(--danger);color:transparent}
+  .sb-dock{
+    position:relative;z-index:3;display:flex;align-items:center;gap:8px;
+    background:rgba(11,16,24,.84);border:1px solid rgba(255,255,255,.16);
+    border-radius:99px;padding:4px 12px;font-size:11px;font-weight:800;color:#fff;
+  }
+  .sb-dock .sep{width:1px;height:13px;background:rgba(255,255,255,.18)}
+  .sb-dock button{background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:2px 4px;display:flex;align-items:center}
+
+  /* Trackpad scene (zero bottom labels!) */
+  .tp-iphone-zoom{
+    position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:2;
+    display:flex;gap:6px;background:rgba(0,0,0,.44);padding:2px 8px;border-radius:99px;font-size:8.5px;font-weight:700;color:rgba(255,255,255,.78);
+  }
+  .tp-iphone-zoom .sel{color:#ffd60a}
+  .tp-iphone-modes{
+    position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;
+    display:flex;gap:9px;font-size:8.5px;font-weight:800;letter-spacing:.03em;color:rgba(255,255,255,.72);text-shadow:0 1px 4px #000;
+  }
+  .tp-iphone-modes .sel{color:#ffd60a}
+  .tp-cursor-dot{
+    position:absolute;left:54%;bottom:44px;width:16px;height:16px;border-radius:50%;z-index:3;
+    border:2px solid #fff;background:rgba(255,255,255,.22);box-shadow:0 0 10px rgba(46,229,140,.7);pointer-events:none;
+  }
+
+  /* Curved Settings scene */
+  .st-list{position:relative;z-index:3;width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:4px}
+  .st-row{
+    display:flex;align-items:center;justify-content:space-between;gap:6px;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+    border-radius:16px;padding:5px 10px;font-size:10px;font-weight:700;color:#eef4fa;cursor:pointer;
+  }
+  .st-row.on{border-color:rgba(46,229,140,.35)}
+  .st-badge{font-size:8.5px;font-weight:800;padding:2px 7px;border-radius:99px;background:rgba(255,255,255,.12);color:#9aa8b8}
+  .st-badge.on{background:var(--accent);color:#041a0e}
+  .st-badge.amber{background:var(--warn);color:#120d00}
 
   .wo-scene{
     position:absolute;inset:0;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:18px;
   }
+  .wo-scene.active{display:flex}
   .wo-arc{position:absolute;inset:6px;border-radius:50%;border:6px solid transparent;border-top-color:#ffb433;border-left-color:#2ee58c;border-right-color:#ff5d6c;opacity:.9;pointer-events:none}
   .wo-bpm{font-size:34px;font-weight:900;line-height:1}
   .wo-sub{font-size:10px;color:#9db0c4;margin-bottom:4px}
   .wo-time{font-size:24px;font-weight:800;letter-spacing:.03em}
   .wo-bubble{
     position:absolute;top:24px;right:40px;width:44px;height:44px;border-radius:50%;
-    background:rgba(14,20,28,.9);border:2.5px solid var(--accent);
-    display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:17px;
-    box-shadow:0 4px 16px rgba(46,229,140,.35);transition:transform .12s;
+    background:rgba(10,15,24,.92);border:2.5px solid var(--accent);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    box-shadow:0 4px 16px rgba(46,229,140,.35),inset 0 0 0 2px rgba(255,255,255,.16);transition:transform .12s;
   }
   .wo-bubble:hover{transform:scale(1.06)}
   .wo-mini-card{
-    position:absolute;inset:32px;border-radius:20px;background:rgba(10,14,20,.96);
-    border:1.5px solid var(--line2);display:none;flex-direction:column;overflow:hidden;z-index:6;
+    position:absolute;inset:30px;border-radius:22px;background:rgba(8,12,18,.96);
+    border:1.5px solid rgba(255,255,255,.2);display:none;flex-direction:column;overflow:hidden;z-index:6;
   }
   .wo-mini-card.open{display:flex}
   .wo-mini-vid{flex:1;position:relative;background:radial-gradient(circle at 60% 35%, rgba(255,196,110,.4), transparent 40%),linear-gradient(180deg,#16304c,#152b2a)}
-  .wo-mini-bar{height:38px;background:#0e141c;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px}
-  .wo-mini-btn{height:28px;min-width:34px;border-radius:14px;background:#253142;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0 6px}
-  .wo-mini-btn.go{background:var(--accent);color:#042112;min-width:44px}
+  .wo-mini-bar{height:40px;background:rgba(10,15,24,.92);display:flex;align-items:center;justify-content:center;gap:6px;padding:4px}
+  .wo-mini-btn{height:28px;min-width:30px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0 6px}
+  .wo-mini-btn.go{width:32px;height:32px;min-width:32px;border-radius:50%;background:rgba(0,0,0,.4);border:2.5px solid #fff;padding:3px}
+  .wo-mini-btn.go i{width:100%;height:100%;border-radius:50%;background:#fff;display:block}
 
   .mode-tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
   .mode-tab{
@@ -352,7 +424,7 @@
   <nav class="nav">
     <a class="brand" href="#">
       <img class="brand-icon" src="icon.png" alt="A-Camera"/>
-      <span>A-Camera <small style="color:var(--muted);font-weight:600">v1.0</small></span>
+      <span>A-Camera <small style="color:var(--muted);font-weight:600">v2.0</small></span>
     </a>
     <div class="nav-right">
       <div class="nav-links">
@@ -383,7 +455,7 @@
       </div>
       <div class="cta-row">
         <a class="btn primary" href="#install" data-i="cta_install">1-Line Install</a>
-        <a class="btn secondary" href="https://github.com/ortailss/a-camera/releases/latest" target="_blank" rel="noopener" data-i="cta_apk">Download APK (v1.0.1)</a>
+        <a class="btn secondary" href="https://github.com/ortailss/a-camera/releases/latest" target="_blank" rel="noopener" data-i="cta_apk">Download APK (v2.0.0)</a>
       </div>
       <div class="trust">
         <span data-ih="trust1"><b>✓</b>Open-source (GPLv3)</span>
@@ -398,23 +470,49 @@
         <div class="watch-btn-low"></div>
         <div class="watch-screen">
           <div class="wf-flash" id="wfFlash"></div>
+          <svg class="wf-bezel-svg" viewBox="0 0 240 240">
+            <circle id="cdRingTrack" cx="120" cy="120" r="116" fill="none" stroke="rgba(255,180,51,.22)" stroke-width="4.5" style="display:none"/>
+            <circle id="cdRingFill" cx="120" cy="120" r="116" fill="none" stroke="#ffb433" stroke-width="5" stroke-linecap="round" stroke-dasharray="729" stroke-dashoffset="0" transform="rotate(-90 120 120)" style="display:none;transition:stroke-dashoffset .25s linear"/>
+          </svg>
 
-          <div class="wf-scene" id="sceneViewfinder">
-            <div class="wf-photo" id="wfPhoto"></div>
-            <div class="wf-focus"></div>
-            <div class="wf-cd" id="wfCd">3</div>
-            <div class="wf-top">
-              <div class="wf-x" id="simRot" style="background:rgba(22,30,42,.88);color:#fff;cursor:pointer" title="Rotate 0/90/180/270°">↻</div>
-              <div class="wf-pill">●BT·●LIVE</div>
-              <div class="wf-x">✕</div>
-            </div>
-            <div class="wf-bar">
-              <div class="wf-mini" id="simTimer">0s</div>
-              <div class="wf-shutter" id="simShutter"><span></span></div>
-              <div class="wf-mini">☰</div>
+          <!-- 1. STANDBY (First & Default: Giant Blind Tactile Shutter + Radial Aura) -->
+          <div class="w-scene w-aura active" id="sceneStandby" style="padding:20px 14px 16px">
+            <div class="wf-pill" id="sbTopPill"><i class="wf-dot"></i><span data-i="sb_top">BT · Mirroring → A-Camera</span></div>
+            <div class="sb-shutter" id="sbShutter"><span data-i="sb_shoot">SHOOT</span></div>
+            <div class="sb-dock">
+              <button id="sbTimer">0s</button>
+              <span class="sep"></span>
+              <button id="sbMenu" title="Settings">☰</button>
+              <span class="sep"></span>
+              <button style="color:#ff7a85" title="Close">✕</button>
             </div>
           </div>
 
+          <!-- 2. LIVE VIEWFINDER (Optical Halo: Frosted Curved Dock + 3x3 Grid + Tick Zoom) -->
+          <div class="w-scene" id="sceneViewfinder">
+            <div class="wf-photo" id="wfPhoto"></div>
+            <div class="w-scrim-t"></div>
+            <div class="w-scrim-b"></div>
+            <svg class="wf-grid-svg" id="wfGridSvg" viewBox="0 0 240 240">
+              <line x1="88" y1="44" x2="88" y2="188" stroke="rgba(255,255,255,.18)" stroke-width="0.9"/>
+              <line x1="152" y1="44" x2="152" y2="188" stroke="rgba(255,255,255,.18)" stroke-width="0.9"/>
+              <line x1="42" y1="92" x2="198" y2="92" stroke="rgba(255,255,255,.18)" stroke-width="0.9"/>
+              <line x1="42" y1="140" x2="198" y2="140" stroke="rgba(255,255,255,.18)" stroke-width="0.9"/>
+              <path d="M46 58 L46 46 L58 46 M194 58 L194 46 L182 46 M46 174 L46 186 L58 186 M194 174 L194 186 L182 186" stroke="rgba(255,255,255,.55)" stroke-width="1.4" fill="none"/>
+            </svg>
+            <div class="wf-top">
+              <div class="wf-circ" id="simRot" title="Rotate 0/90/180/270°">↻</div>
+              <div class="wf-pill" id="wfTopPill"><i class="wf-dot"></i>BT · <i class="wf-dot"></i>LIVE</div>
+              <div class="wf-circ danger">✕</div>
+            </div>
+            <div class="wf-dock">
+              <div class="wf-mini" id="simTimer">0s</div>
+              <div class="wf-shutter" id="simShutter"><span></span></div>
+              <div class="wf-mini" id="simMenuBtn">☰</div>
+            </div>
+          </div>
+
+          <!-- 3. FLOATING OVERLAY (Optical Lens Puck + Glass Mini-Viewfinder) -->
           <div class="wo-scene" id="sceneWorkout">
             <div class="wo-arc"></div>
             <div style="font-size:10px;background:#103824;color:#2ee58c;padding:2px 8px;border-radius:99px;font-weight:700" data-i="wo_tag">Outdoor Run</div>
@@ -422,27 +520,65 @@
             <div class="wo-sub" data-i="wo_hr">Heart Rate (bpm)</div>
             <div style="font-size:13px;font-weight:700;color:#dce8f5" data-i="wo_pace">5'12" &nbsp;|&nbsp; 4.20 km</div>
             <div class="wo-time">00:21:48</div>
-            <div class="wo-bubble" id="woBubble">📷</div>
+            <div class="wo-bubble" id="woBubble">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="8" stroke="#fff" stroke-width="2"/>
+                <circle cx="12" cy="12" r="3.4" fill="#2ee58c"/>
+                <circle cx="10.7" cy="10.7" r="1" fill="#fff"/>
+              </svg>
+            </div>
             <div class="wo-mini-card" id="woMini">
-              <div class="wo-mini-vid">
-                <div class="wf-focus" style="width:36px;height:36px"></div>
-              </div>
+              <div class="wo-mini-vid"></div>
               <div class="wo-mini-bar">
                 <div class="wo-mini-btn" id="woMiniTimer">0s</div>
-                <div class="wo-mini-btn go" id="woMiniSnap">●</div>
+                <div class="wo-mini-btn go" id="woMiniSnap"><i></i></div>
                 <div class="wo-mini-btn" id="woMiniFull">⛶</div>
                 <div class="wo-mini-btn" id="woMiniClose">—</div>
               </div>
+            </div>
+          </div>
+
+          <!-- 4. CURSOR / TRACKPAD (Zero bottom clutter! Clean iPhone camera bar) -->
+          <div class="w-scene" id="sceneCursor">
+            <div class="wf-photo" style="transform:translateY(-18px) scale(1.06)"></div>
+            <div class="w-scrim-t"></div>
+            <svg class="wf-bezel-svg" viewBox="0 0 240 240">
+              <circle cx="120" cy="120" r="117" fill="none" stroke="rgba(46,229,140,.78)" stroke-width="3.5"/>
+              <path d="M 222 82 A 108 108 0 0 1 222 158" fill="none" stroke="rgba(255,255,255,.24)" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M 227 140 A 108 108 0 0 1 222 158" fill="none" stroke="#2ee58c" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+            <div class="wf-top">
+              <div class="wf-circ">↻</div>
+              <div class="wf-pill green" id="tpExitPill" data-i="tp_pill">↖ Cursor · ✕</div>
+              <div class="wf-circ danger">✕</div>
+            </div>
+            <div class="tp-cursor-dot"></div>
+            <div class="tp-iphone-zoom"><span>0.5</span><span class="sel">1×</span><span>3</span></div>
+            <div class="tp-iphone-modes"><span>VIDEO</span><span class="sel">PHOTO</span><span>PORTRAIT</span></div>
+          </div>
+
+          <!-- 5. CURVED SETTINGS DRAWER -->
+          <div class="w-scene w-aura" id="sceneSettings" style="justify-content:flex-start;padding:18px 20px 16px">
+            <div style="font-size:11.5px;font-weight:800;margin-bottom:4px" data-i="st_hdr">Settings</div>
+            <div class="st-list">
+              <div class="st-row on" style="width:88%"><span data-i="st_ov">Overlay</span><span class="st-badge on" data-i="st_on">ON</span></div>
+              <div class="st-row on" id="stGridRow" style="width:98%"><span data-i="st_grid">Grid 3×3</span><span class="st-badge on" id="stGridBadge" data-i="st_on">ON</span></div>
+              <div class="st-row" style="width:100%"><span data-i="st_tp">Cursor</span><span class="st-badge" data-i="st_off">OFF</span></div>
+              <div class="st-row" style="width:95%"><span data-i="st_br">Max bright</span><span class="st-badge amber" data-i="st_on">ON</span></div>
+              <div class="st-row" style="width:84%"><span data-i="st_upd">Update</span><span class="st-badge">v2.0</span></div>
             </div>
           </div>
         </div>
       </div>
 
       <div class="mode-tabs">
-        <button class="mode-tab active" data-mode="vf" data-i="tab_vf">📷 Viewfinder</button>
-        <button class="mode-tab" data-mode="wo" data-i="tab_wo">🏃 Floating Overlay</button>
+        <button class="mode-tab active" data-mode="sb" data-i="tab_sb">Standby</button>
+        <button class="mode-tab" data-mode="vf" data-i="tab_vf">Live</button>
+        <button class="mode-tab" data-mode="wo" data-i="tab_wo">Overlay</button>
+        <button class="mode-tab" data-mode="tp" data-i="tab_tp">Cursor</button>
+        <button class="mode-tab" data-mode="st" data-i="tab_st">Settings</button>
       </div>
-      <div class="zoom-row" id="zoomRow">
+      <div class="zoom-row" id="zoomRow" style="visibility:hidden">
         <span data-i="crown_lbl">Crown:</span>
         <input type="range" id="simZoom" min="50" max="116" value="90"/>
         <span id="simZoomVal">0.90×</span>
@@ -569,19 +705,19 @@
 
       <div class="os-panel active" id="panel-iphone">
         <p style="margin:0 0 8px;color:var(--muted);font-size:14px" data-ih="inst_iphone">Install free <a href="https://apps.apple.com/app/a-shell-mini/id1543537943" target="_blank" rel="noopener"><strong>a-Shell mini</strong></a> from the App Store, disable VPN (and allow <strong>Local Network</strong> in iPhone Settings → a-Shell mini), paste this line, and hit Enter:</p>
-        <div class="code-wrap" id="cmd-iphone">python3 -c "import hashlib,urllib.request;d=urllib.request.urlopen('https://github.com/ortailss/a-camera/releases/download/v1.0.1/iphone-install.py').read();assert hashlib.sha256(d).hexdigest()=='1d1b9a534a58a908c0e4cbe3acd15323b49f761762d22f24f1fd4694de6cda3d','SHA-256 mismatch';exec(d.decode())"</div>
+        <div class="code-wrap" id="cmd-iphone">python3 -c "import hashlib,urllib.request;d=urllib.request.urlopen('https://github.com/ortailss/a-camera/releases/download/v2.0.0/iphone-install.py').read();assert hashlib.sha256(d).hexdigest()=='1d1b9a534a58a908c0e4cbe3acd15323b49f761762d22f24f1fd4694de6cda3d','SHA-256 mismatch';exec(d.decode())"</div>
         <button class="copy-btn" data-copy="cmd-iphone" data-i="copy_btn">📋 Copy command</button>
       </div>
 
       <div class="os-panel" id="panel-win">
         <p style="margin:0 0 8px;color:var(--muted);font-size:14px" data-ih="inst_win">Open <strong>PowerShell</strong> (Win + X → Terminal / PowerShell) and paste 1 line (zero pre-installed tools required):</p>
-        <div class="code-wrap" id="cmd-win">[Net.ServicePointManager]::SecurityProtocol=3072;$b=(New-Object Net.WebClient).DownloadData('https://github.com/ortailss/a-camera/releases/download/v1.0.1/install.ps1');if(([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))-replace'-').ToLower()-ne'cc8d95233d73820efcf8b25d2e378895611d30d47c474df75d8a3aa6c27f8292'){throw 'SHA-256 mismatch'};iex([Text.Encoding]::UTF8.GetString($b))</div>
+        <div class="code-wrap" id="cmd-win">[Net.ServicePointManager]::SecurityProtocol=3072;$b=(New-Object Net.WebClient).DownloadData('https://github.com/ortailss/a-camera/releases/download/v2.0.0/install.ps1');if(([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))-replace'-').ToLower()-ne'4870fccabbc112ab933efa0adc5691260e69069174ee5d314400e271ff132e55'){throw 'SHA-256 mismatch'};iex([Text.Encoding]::UTF8.GetString($b))</div>
         <button class="copy-btn" data-copy="cmd-win" data-i="copy_btn">📋 Copy command</button>
       </div>
 
       <div class="os-panel" id="panel-mac">
         <p style="margin:0 0 8px;color:var(--muted);font-size:14px" data-ih="inst_mac">Open <strong>Terminal</strong> on macOS or Linux and paste 1 line:</p>
-        <div class="code-wrap" id="cmd-mac">f=$(mktemp) &amp;&amp; curl -fsSL https://github.com/ortailss/a-camera/releases/download/v1.0.1/install.sh -o "$f" &amp;&amp; [ "$( (sha256sum "$f" 2&gt;/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "1d91ac2a3b01e1744224da68e79eaa566e0b66e5a8ab650dc617b0fc2d4e6cdd" ] &amp;&amp; sh "$f" &lt; /dev/tty; rm -f "$f"</div>
+        <div class="code-wrap" id="cmd-mac">f=$(mktemp) &amp;&amp; curl -fsSL https://github.com/ortailss/a-camera/releases/download/v2.0.0/install.sh -o "$f" &amp;&amp; [ "$( (sha256sum "$f" 2&gt;/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "8e46c060297bfc970d58cf471287284edd57e722b5d2ad7b6c479b0e5bd05e51" ] &amp;&amp; sh "$f" &lt; /dev/tty; rm -f "$f"</div>
         <button class="copy-btn" data-copy="cmd-mac" data-i="copy_btn">📋 Copy command</button>
       </div>
     </div>
@@ -631,7 +767,7 @@
         <div class="step-num" data-i="u4_num">4 · Self-Updates &amp; Clean Exit</div>
         <div class="mini-watch">
           <div class="mw-title" data-i="u4_mw0">A-Camera → ☰ Menu</div>
-          <div class="mw-row hl"><span data-i="u4_mw1">Update v1.0</span><span class="mw-badge">v2/v3</span></div>
+          <div class="mw-row hl"><span data-i="u4_mw1">Update v2.0</span><span class="mw-badge">v2/v3</span></div>
           <div class="mw-row"><span data-i="u4_mw2">APK Signature</span><span class="mw-badge">OK</span></div>
           <div class="mw-row"><span data-i="u4_mw3">Top exit</span><span style="color:#ff7a85;font-weight:800">✕ 0%</span></div>
         </div>
@@ -703,10 +839,13 @@
       hero_h1: "Control the <em>native iPhone Camera</em> right from your watch",
       hero_lead: "Live AirPlay viewfinder, instant Bluetooth photo &amp; video shutter, timer, intervalometer, and a <strong>floating button over any watch screen</strong>.",
       hero_note: "<strong>0 apps on iPhone:</strong> works with Apple's built-in Camera (0.5x / 1x / 3x, 4K60, HDR, ProRAW) and Screen Mirroring — over home Wi-Fi or <strong>outdoors via Personal Hotspot</strong>.",
-      cta_install: "1-Line Install", cta_apk: "Download APK (v1.0.1)",
+      cta_install: "1-Line Install", cta_apk: "Download APK (v2.0.0)",
       trust1: "<b>✓</b>Open-source (GPLv3)", trust2: "<b>✓</b>SHA-256 &amp; APK cert verified", trust3: "<b>✓</b>Zero cloud, zero ads",
       wo_tag: "Outdoor Run", wo_hr: "Heart Rate (bpm)", wo_pace: "5'12\"  |  4.20 km",
-      tab_vf: "📷 Viewfinder", tab_wo: "🏃 Floating Overlay", crown_lbl: "Crown:",
+      tab_sb: "Standby", tab_vf: "Live", tab_wo: "Overlay", tab_tp: "Cursor", tab_st: "Settings",
+      sb_top: "BT · Mirroring → A-Camera", sb_shoot: "SHOOT", tp_pill: "↖ Cursor · ✕",
+      st_hdr: "Settings", st_ov: "Overlay", st_grid: "Grid 3×3", st_tp: "Cursor", st_br: "Max bright", st_upd: "Update", st_on: "ON", st_off: "OFF",
+      crown_lbl: "Crown:",
       zoom_fit: "Full screen", zoom_fill: "Fill circle", sec: "s",
       feat_h2: "Why A-Camera beats generic remotes", feat_sub: "Built for real shoots at the gym, outdoors, and on trips — zero clutter, zero iPhone companion apps.",
       f1_t: "100% Native iPhone Camera", f1_p: "No crippled third-party camera apps: shoot with Apple's native Camera (Ultra-Wide, Telephoto, HDR, ProRAW, 4K60) straight to Photos.",
@@ -747,7 +886,7 @@
       u2_p: "Swipe iPhone Control Center → <strong>Screen Mirroring → A-Camera</strong>. Outdoors without a router: turn on <strong>Personal Hotspot</strong> on iPhone, <strong>connect your watch to that Wi-Fi hotspot</strong>, and then start Screen Mirroring (local stream, 0 MB cellular data).",
       u3_num: "3 · Floating Overlay Mode", u3_mw0: "Over Any Screen", u3_mw1: "Floating 📷", u3_mw2: "Tap", u3_mw3: "Mini Preview", u3_mw4: "Hold", u3_mw5: "Drag", u3_mw6: "Along edge", u3_t: "Floating Button Over Any Screen",
       u3_p: "When A-Camera is minimized (over a workout, watch face, or any app), a draggable <strong>📷</strong> button stays on screen. <strong>Short tap</strong> = instant photo/video shutter, <strong>long press (~0.5s)</strong> = expands a live mini-viewfinder with timer and full-screen button.",
-      u4_num: "4 · Self-Updates & Clean Exit", u4_mw0: "A-Camera → ☰ Menu", u4_mw1: "Update v1.0", u4_mw2: "APK Signature", u4_mw3: "Top exit", u4_t: "Updates Straight From the Watch",
+      u4_num: "4 · Self-Updates & Clean Exit", u4_mw0: "A-Camera → ☰ Menu", u4_mw1: "Update v2.0", u4_mw2: "APK Signature", u4_mw3: "Top exit", u4_t: "Updates Straight From the Watch",
       u4_p: "Check and install new versions without a PC or iPhone via <strong>☰ → Check for update</strong> (APK signature verified; if you disabled Wi-Fi Debugging, enable it for 1 minute first). When done shooting, tap <strong>✕</strong> at the top for 0% idle battery drain.",
       faq_h2: "Frequently Asked Questions",
       q1: "Why don't I need to install any app on iPhone?", a1: "A-Camera uses two built-in iOS standards: <strong>AirPlay (Screen Mirroring)</strong> for live video and <strong>BLE HID (Volume Up)</strong> to trigger the native iPhone Camera. Everything works natively with zero jailbreak and zero companion apps.",
@@ -770,10 +909,13 @@
       hero_h1: "Управляйте <em>родной камерой</em> iPhone прямо с часов",
       hero_lead: "Живой видоискатель AirPlay, мгновенный Bluetooth-спуск фото и видео, таймер, интервалометр и <strong>плавающая кнопка поверх любых экранов часов</strong>.",
       hero_note: "<strong>0 приложений на iPhone:</strong> работает со штатной «Камерой» Apple (0.5x / 1x / 3x, 4K60, HDR, ProRAW) и встроенным «Повтором экрана» — дома по Wi-Fi и <strong>на улице через Режим модема</strong>.",
-      cta_install: "Установить в 1 команду", cta_apk: "Скачать APK (v1.0.1)",
+      cta_install: "Установить в 1 команду", cta_apk: "Скачать APK (v2.0.0)",
       trust1: "<b>✓</b>Открытый код (GPLv3)", trust2: "<b>✓</b>Проверка SHA-256 и подписи", trust3: "<b>✓</b>Без облаков и рекламы",
       wo_tag: "Бег на улице", wo_hr: "Пульс (уд./мин)", wo_pace: "5'12\"  |  4,20 км",
-      tab_vf: "📷 Видоискатель", tab_wo: "🏃 Поверх экрана", crown_lbl: "Коронка:",
+      tab_sb: "Standby", tab_vf: "Видоискатель", tab_wo: "Поверх экрана", tab_tp: "Курсор", tab_st: "Настройки",
+      sb_top: "BT · Повтор → A-Camera", sb_shoot: "СНЯТЬ", tp_pill: "↖ Курсор · ✕",
+      st_hdr: "Настройки", st_ov: "Поверх экрана", st_grid: "Сетка 3×3", st_tp: "Курсор", st_br: "Яркость MAX", st_upd: "Обновление", st_on: "ВКЛ", st_off: "ВЫКЛ",
+      crown_lbl: "Коронка:",
       zoom_fit: "Весь экран", zoom_fill: "Во весь круг", sec: "с",
       feat_h2: "Почему A-Camera удобнее обычных пультов", feat_sub: "Сделано для реальных съёмок в зале, на пробежке и в поездках — без лишних экранов и софта на iPhone.",
       f1_t: "100% родная «Камера» iPhone", f1_p: "Никаких сторонних камер с обрезанным качеством: снимаете в родном приложении Apple (ширик, телевик, HDR, ProRAW, 4K60) — фото и видео сразу в «Фото».",
@@ -814,7 +956,7 @@
       u2_p: "Смахните Пункт управления на iPhone → <strong>Повтор экрана → A-Camera</strong>. На улице без роутера включите <strong>Режим модема</strong> на iPhone, <strong>подключите часы по Wi-Fi к этой точке доступа</strong> и затем включите Повтор экрана (трафик идёт локально, 0 МБ мобильных данных).",
       u3_num: "3 · Режим поверх экрана", u3_mw0: "Поверх любого экрана", u3_mw1: "Плавающая 📷", u3_mw2: "Тап", u3_mw3: "Мини-превью", u3_mw4: "Удерж.", u3_mw5: "Перетащить", u3_mw6: "По краю", u3_t: "Плавающая кнопка поверх экрана",
       u3_p: "Когда A-Camera свёрнута (например, поверх тренировки или циферблата), на экране остаётся перетаскиваемая кнопка <strong>📷</strong>. <strong>Короткий тап</strong> — мгновенный спуск фото/видео, <strong>долгий тап (~0.5с)</strong> — разворачивает живой мини-видоискатель с таймером и кнопкой полного экрана.",
-      u4_num: "4 · Обновления и быстрый выход", u4_mw0: "A-Camera → ☰ Меню", u4_mw1: "Обновить v1.0", u4_mw2: "Подпись APK", u4_mw3: "Выход сверху", u4_t: "Обновления прямо с часов",
+      u4_num: "4 · Обновления и быстрый выход", u4_mw0: "A-Camera → ☰ Меню", u4_mw1: "Обновить v2.0", u4_mw2: "Подпись APK", u4_mw3: "Выход сверху", u4_t: "Обновления прямо с часов",
       u4_p: "Новые версии проверяются и ставятся без ПК и iPhone через <strong>☰ → Проверить обновление</strong> (с проверкой подписи APK; если выключали отладку по Wi-Fi, включите её на 1 минуту). По окончании съёмки нажмите <strong>✕</strong> сверху — приложение полностью остановится с 0% расхода заряда.",
       faq_h2: "Частые вопросы",
       q1: "Почему на iPhone ничего не нужно устанавливать?", a1: "A-Camera использует два встроенных стандарта iOS: <strong>AirPlay (Повтор экрана)</strong> для передачи картинки и <strong>BLE HID (Volume Up)</strong> для спуска родной Камеры iPhone. Всё работает штатно, без джейлбрейка и сторонних приложений.",
@@ -837,10 +979,13 @@
       hero_h1: "在手表上直接控制 <em>iPhone 原生相机</em>",
       hero_lead: "AirPlay 实时取景、蓝牙零延迟拍照录像、倒计时、间隔连拍，以及<strong>任意界面悬浮拍照按钮</strong>。",
       hero_note: "<strong>iPhone 零安装：</strong>直接搭配苹果原生「相机」(0.5x / 1x / 3x、4K60、HDR、ProRAW) 和「屏幕镜像」使用，支持家庭 Wi-Fi 与<strong>户外个人热点</strong>。",
-      cta_install: "一行命令安装", cta_apk: "下载 APK (v1.0.1)",
+      cta_install: "一行命令安装", cta_apk: "下载 APK (v2.0.0)",
       trust1: "<b>✓</b>完全开源 (GPLv3)", trust2: "<b>✓</b>SHA-256 与签名校验", trust3: "<b>✓</b>无云端无广告",
       wo_tag: "户外跑步", wo_hr: "心率 (次/分)", wo_pace: "5'12\"  |  4.20 公里",
-      tab_vf: "📷 实时取景", tab_wo: "🏃 悬浮模式", crown_lbl: "表冠缩放:",
+      tab_sb: "待机快门", tab_vf: "实时取景", tab_wo: "悬浮模式", tab_tp: "光标", tab_st: "设置",
+      sb_top: "蓝牙就绪 · 镜像 → A-Camera", sb_shoot: "拍摄", tp_pill: "↖ 光标 · ✕",
+      st_hdr: "设置", st_ov: "悬浮按钮", st_grid: "九宫格", st_tp: "光标触控", st_br: "最高亮度", st_upd: "更新", st_on: "开", st_off: "关",
+      crown_lbl: "表冠缩放:",
       zoom_fit: "完整画面", zoom_fill: "铺满屏幕", sec: "秒",
       feat_h2: "为什么 A-Camera 比普通遥控更好用", feat_sub: "为健身、跑步与旅行实拍打造，iPhone 无需安装任何第三方 App。",
       f1_t: "100% 原生 iPhone 相机", f1_p: "不压缩画质：直接调用苹果原生相机（超广角、长焦、HDR、ProRAW、4K60），照片视频直存相册。",
@@ -881,7 +1026,7 @@
       u2_p: "下拉 iPhone 控制中心 → <strong>屏幕镜像 → A-Camera</strong>。户外无路由器时：先打开 iPhone <strong>个人热点</strong>，<strong>让手表连上该 Wi-Fi 热点</strong>，再开启屏幕镜像（纯局域网传输，消耗 0 MB 流量）。",
       u3_num: "3 · 悬浮覆盖模式", u3_mw0: "任意界面悬浮", u3_mw1: "悬浮 📷", u3_mw2: "短按", u3_mw3: "迷你取景", u3_mw4: "长按", u3_mw5: "拖动", u3_mw6: "贴边停靠", u3_t: "任意界面悬浮拍照按钮",
       u3_p: "最小化 A-Camera 后（例如切回运动界面或表盘），屏幕上会保留可拖动的 <strong>📷</strong> 悬浮按钮。<strong>短按</strong>瞬间拍照/录像，<strong>长按 (~0.5秒)</strong> 展开带倒计时和全屏按钮的实时迷你取景器。",
-      u4_num: "4 · 手表直更与彻底退出", u4_mw0: "A-Camera → ☰ 菜单", u4_mw1: "更新 v1.0", u4_mw2: "APK 签名", u4_mw3: "顶部退出", u4_t: "直接在手表上更新",
+      u4_num: "4 · 手表直更与彻底退出", u4_mw0: "A-Camera → ☰ 菜单", u4_mw1: "更新 v2.0", u4_mw2: "APK 签名", u4_mw3: "顶部退出", u4_t: "直接在手表上更新",
       u4_p: "无需电脑或手机，进入 <strong>☰ → 检查更新</strong> 即可校验证书签名并自动更新（若关闭过 Wi-Fi 调试请临时打开 1 分钟）。拍完点击顶部 <strong>✕</strong> 彻底退出，待机 0% 耗电。",
       faq_h2: "常见问题",
       q1: "为什么 iPhone 上不需要装任何 App？", a1: "A-Camera 完全基于 iOS 原生标准：用 <strong>AirPlay 屏幕镜像</strong>传画面，用 <strong>BLE HID 音量+</strong> 触发原生相机快门，无需越狱、无需第三方 App。",
@@ -904,10 +1049,13 @@
       hero_h1: "Controla la <em>Cámara nativa del iPhone</em> desde tu reloj",
       hero_lead: "Visor AirPlay en vivo, disparador Bluetooth instantáneo para foto y vídeo, temporizador, intervalómetro y <strong>botón flotante sobre cualquier pantalla</strong>.",
       hero_note: "<strong>0 apps en iPhone:</strong> funciona con la Cámara nativa de Apple (0.5x / 1x / 3x, 4K60, HDR, ProRAW) y Duplicar pantalla — en casa por Wi-Fi o <strong>en exteriores con Punto de acceso</strong>.",
-      cta_install: "Instalar en 1 línea", cta_apk: "Descargar APK (v1.0.1)",
+      cta_install: "Instalar en 1 línea", cta_apk: "Descargar APK (v2.0.0)",
       trust1: "<b>✓</b>Código abierto (GPLv3)", trust2: "<b>✓</b>SHA-256 y firma APK", trust3: "<b>✓</b>Sin nube ni anuncios",
       wo_tag: "Carrera exterior", wo_hr: "Pulso (lpm)", wo_pace: "5'12\"  |  4,20 km",
-      tab_vf: "📷 Visor", tab_wo: "🏃 Botón flotante", crown_lbl: "Corona:",
+      tab_sb: "Standby", tab_vf: "Visor", tab_wo: "Flotante", tab_tp: "Cursor", tab_st: "Ajustes",
+      sb_top: "BT · Duplicar → A-Camera", sb_shoot: "FOTO", tp_pill: "↖ Cursor · ✕",
+      st_hdr: "Ajustes", st_ov: "Flotante", st_grid: "Cuadrícula", st_tp: "Cursor", st_br: "Brillo MAX", st_upd: "Actualizar", st_on: "SÍ", st_off: "NO",
+      crown_lbl: "Corona:",
       zoom_fit: "Pantalla", zoom_fill: "Llenar", sec: "s",
       feat_h2: "Por qué A-Camera supera a otros disparadores", feat_sub: "Diseñado para fotos reales en el gimnasio, exteriores y viajes — sin instalar nada en tu iPhone.",
       f1_t: "100% Cámara nativa de iPhone", f1_p: "Sin apps recortadas: dispara con la Cámara de Apple (gran angular, teleobjetivo, HDR, ProRAW, 4K60) directo a Fotos.",
@@ -948,7 +1096,7 @@
       u2_p: "Abre el Centro de control del iPhone → <strong>Duplicar pantalla → A-Camera</strong>. En exteriores sin router: activa <strong>Punto de acceso</strong> en iPhone, <strong>conecta el reloj a ese Wi-Fi</strong> y luego activa Duplicar pantalla (tráfico local, 0 MB de datos móviles).",
       u3_num: "3 · Modo sobre pantalla", u3_mw0: "Sobre cualquier app", u3_mw1: "Botón 📷", u3_mw2: "Toque", u3_mw3: "Mini visor", u3_mw4: "Mant.", u3_mw5: "Arrastrar", u3_mw6: "Al borde", u3_t: "Botón flotante sobre cualquier pantalla",
       u3_p: "Al minimizar A-Camera (sobre un entrenamiento o esfera), queda un botón <strong>📷</strong> arrastrable. <strong>Toque corto</strong> = disparo instantáneo, <strong>pulsación larga (~0.5s)</strong> = abre el mini-visor en vivo con temporizador y pantalla completa.",
-      u4_num: "4 · Actualizaciones y salida limpia", u4_mw0: "A-Camera → ☰ Menú", u4_mw1: "Actualizar v1.0", u4_mw2: "Firma APK", u4_mw3: "Salir arriba", u4_t: "Actualiza directo desde el reloj",
+      u4_num: "4 · Actualizaciones y salida limpia", u4_mw0: "A-Camera → ☰ Menú", u4_mw1: "Actualizar v2.0", u4_mw2: "Firma APK", u4_mw3: "Salir arriba", u4_t: "Actualiza directo desde el reloj",
       u4_p: "Comprueba e instala nuevas versiones sin PC desde <strong>☰ → Buscar actualización</strong> (con firma APK verificada; activa Depuración Wi-Fi 1 minuto si la apagaste). Al terminar, pulsa <strong>✕</strong> arriba para 0% de consumo.",
       faq_h2: "Preguntas frecuentes",
       q1: "¿Por qué no hace falta instalar ninguna app en el iPhone?", a1: "A-Camera usa dos estándares nativos de iOS: <strong>AirPlay (Duplicar pantalla)</strong> para el vídeo y <strong>BLE HID (Subir volumen)</strong> para disparar la Cámara nativa, sin jailbreak ni apps extra.",
@@ -971,10 +1119,13 @@
       hero_h1: "Steuere die <em>native iPhone-Kamera</em> direkt von deiner Uhr",
       hero_lead: "Live-AirPlay-Sucher, sofortiger Bluetooth-Auslöser für Foto &amp; Video, Timer, Intervall und <strong>schwebender Button über jedem Bildschirm</strong>.",
       hero_note: "<strong>0 Apps auf dem iPhone:</strong> läuft mit Apples nativer Kamera (0.5x / 1x / 3x, 4K60, HDR, ProRAW) und Bildschirmsynchronisierung — im Heim-WLAN oder <strong>unterwegs per Persönlichem Hotspot</strong>.",
-      cta_install: "1-Zeilen-Installation", cta_apk: "APK laden (v1.0.1)",
+      cta_install: "1-Zeilen-Installation", cta_apk: "APK laden (v2.0.0)",
       trust1: "<b>✓</b>Open-Source (GPLv3)", trust2: "<b>✓</b>SHA-256 &amp; APK-Signatur", trust3: "<b>✓</b>Keine Cloud, keine Werbung",
       wo_tag: "Laufen draußen", wo_hr: "Puls (S/min)", wo_pace: "5'12\"  |  4,20 km",
-      tab_vf: "📷 Sucher", tab_wo: "🏃 Overlay-Button", crown_lbl: "Krone:",
+      tab_sb: "Standby", tab_vf: "Live", tab_wo: "Overlay", tab_tp: "Cursor", tab_st: "Menü",
+      sb_top: "BT · Sync → A-Camera", sb_shoot: "FOTO", tp_pill: "↖ Cursor · ✕",
+      st_hdr: "Einstellungen", st_ov: "Overlay", st_grid: "Raster 3×3", st_tp: "Cursor", st_br: "Helligkeit MAX", st_upd: "Update", st_on: "AN", st_off: "AUS",
+      crown_lbl: "Krone:",
       zoom_fit: "Vollbild", zoom_fill: "Ausfüllen", sec: "s",
       feat_h2: "Warum A-Camera besser ist als einfache Auslöser", feat_sub: "Gebaut für echte Aufnahmen im Studio, beim Sport und unterwegs — ganz ohne iPhone-App.",
       f1_t: "100% native iPhone-Kamera", f1_p: "Keine eingeschränkte Drittanbieter-Kamera: nutze Apples native Kamera (Ultraweitwinkel, Tele, HDR, ProRAW, 4K60) direkt in Fotos.",
@@ -1015,7 +1166,7 @@
       u2_p: "Öffne am iPhone das Kontrollzentrum → <strong>Bildschirmsynchronisierung → A-Camera</strong>. Draußen ohne Router: <strong>Persönlichen Hotspot</strong> am iPhone einschalten, <strong>Uhr per WLAN mit dem Hotspot verbinden</strong> und dann Bildschirmsync starten (lokal, 0 MB Datenvolumen).",
       u3_num: "3 · Overlay-Modus", u3_mw0: "Über jeder App", u3_mw1: "Button 📷", u3_mw2: "Tippen", u3_mw3: "Mini-Sucher", u3_mw4: "Halten", u3_mw5: "Ziehen", u3_mw6: "Am Rand", u3_t: "Schwebender Button über jedem Bildschirm",
       u3_p: "Wenn A-Camera minimiert ist (z. B. über einem Workout oder Zifferblatt), bleibt der verschiebbare <strong>📷</strong>-Button sichtbar. <strong>Kurz tippen</strong> = sofort auslösen, <strong>lang drücken (~0,5s)</strong> = Live-Mini-Sucher mit Timer und Vollbild-Button.",
-      u4_num: "4 · Direkt-Updates & Beenden", u4_mw0: "A-Camera → ☰ Menü", u4_mw1: "Update v1.0", u4_mw2: "APK-Signatur", u4_mw3: "Beenden oben", u4_t: "Updates direkt auf der Uhr",
+      u4_num: "4 · Direkt-Updates & Beenden", u4_mw0: "A-Camera → ☰ Menü", u4_mw1: "Update v2.0", u4_mw2: "APK-Signatur", u4_mw3: "Beenden oben", u4_t: "Updates direkt auf der Uhr",
       u4_p: "Neue Versionen ohne PC über <strong>☰ → Update prüfen</strong> laden und installieren (mit APK-Signaturprüfung; WLAN-Debugging ggf. kurz für 1 Minute aktivieren). Zum Beenden oben <strong>✕</strong> tippen — 0% Ruheverbrauch.",
       faq_h2: "Häufige Fragen",
       q1: "Warum muss auf dem iPhone keine App installiert werden?", a1: "A-Camera nutzt zwei eingebaute iOS-Standards: <strong>AirPlay (Bildschirmsynchronisierung)</strong> für das Bild und <strong>BLE HID (Lauter)</strong> als Auslöser der nativen Kamera — ganz ohne Jailbreak oder Begleit-App.",
@@ -1039,20 +1190,33 @@
   const timerNums = [0, 3, 5, 10, -5];
   let tIdx = 0;
 
-  const sceneVf = document.getElementById('sceneViewfinder');
-  const sceneWo = document.getElementById('sceneWorkout');
+  const scenes = {
+    sb: document.getElementById('sceneStandby'),
+    vf: document.getElementById('sceneViewfinder'),
+    wo: document.getElementById('sceneWorkout'),
+    tp: document.getElementById('sceneCursor'),
+    st: document.getElementById('sceneSettings')
+  };
   const zoomRow = document.getElementById('zoomRow');
   const wfPhoto = document.getElementById('wfPhoto');
+  const wfGridSvg = document.getElementById('wfGridSvg');
   const wfFlash = document.getElementById('wfFlash');
-  const wfCd = document.getElementById('wfCd');
+  const wfTopPill = document.getElementById('wfTopPill');
+  const sbTopPill = document.getElementById('sbTopPill');
+  const cdRingTrack = document.getElementById('cdRingTrack');
+  const cdRingFill = document.getElementById('cdRingFill');
   const simZoom = document.getElementById('simZoom');
   const simZoomVal = document.getElementById('simZoomVal');
   const simTimer = document.getElementById('simTimer');
+  const sbTimer = document.getElementById('sbTimer');
   const simShutter = document.getElementById('simShutter');
+  const sbShutter = document.getElementById('sbShutter');
   const woBubble = document.getElementById('woBubble');
   const woMini = document.getElementById('woMini');
   const woMiniTimer = document.getElementById('woMiniTimer');
   const compatRes = document.getElementById('compatResult');
+  let cdIv = null;
+  let simGridOn = true;
 
   function fmtTimer(v){
     const u = (I18N[curLang] && I18N[curLang].sec) || 's';
@@ -1060,12 +1224,63 @@
   }
   function renderTimer(){
     const lbl = fmtTimer(timerNums[tIdx]);
+    const isSet = timerNums[tIdx] !== 0;
     simTimer.textContent = lbl;
+    sbTimer.textContent = lbl;
     woMiniTimer.textContent = lbl;
+    simTimer.style.color = isSet ? '#ffb433' : '#fff';
+    sbTimer.style.color = isSet ? '#ffb433' : '#fff';
   }
   function flash(){
     wfFlash.classList.add('on');
     setTimeout(()=>wfFlash.classList.remove('on'), 130);
+  }
+  function stopCountdown(){
+    if (cdIv) { clearInterval(cdIv); cdIv = null; }
+    cdRingTrack.style.display = 'none';
+    cdRingFill.style.display = 'none';
+    simShutter.classList.remove('counting');
+    sbShutter.classList.remove('counting');
+    wfTopPill.classList.remove('amber');
+    sbTopPill.classList.remove('amber');
+    wfTopPill.innerHTML = '<i class="wf-dot"></i>BT · <i class="wf-dot"></i>LIVE';
+    const d = I18N[curLang] || I18N.en;
+    sbTopPill.innerHTML = '<i class="wf-dot"></i><span>' + d.sb_top + '</span>';
+  }
+  function triggerSimShutter(){
+    if (cdIv) { stopCountdown(); return; }
+    const tVal = timerNums[tIdx];
+    if (tVal === 0) { flash(); return; }
+    const total = Math.abs(tVal);
+    let left = total;
+    const u = (I18N[curLang] && I18N[curLang].sec) || 's';
+    cdRingTrack.style.display = 'block';
+    cdRingFill.style.display = 'block';
+    cdRingFill.setAttribute('stroke-dashoffset', '0');
+    simShutter.classList.add('counting');
+    sbShutter.classList.add('counting');
+    wfTopPill.classList.add('amber');
+    sbTopPill.classList.add('amber');
+    wfTopPill.textContent = '⏱ ' + left + u;
+    sbTopPill.textContent = '⏱ ' + left + u;
+    cdIv = setInterval(()=>{
+      left--;
+      if (left <= 0) {
+        stopCountdown();
+        flash();
+      } else {
+        wfTopPill.textContent = '⏱ ' + left + u;
+        sbTopPill.textContent = '⏱ ' + left + u;
+        cdRingFill.setAttribute('stroke-dashoffset', String(Math.round(729 * (1 - left / total))));
+      }
+    }, total > 5 ? 320 : 520);
+  }
+  function switchWatchMode(mode){
+    stopCountdown();
+    document.querySelectorAll('.mode-tab').forEach(b=>b.classList.toggle('active', b.dataset.mode === mode));
+    Object.keys(scenes).forEach(k=>{ if (scenes[k]) scenes[k].classList.toggle('active', k === mode); });
+    zoomRow.style.visibility = mode === 'vf' ? 'visible' : 'hidden';
+    woMini.classList.remove('open');
   }
   function updateZoom(){
     const d = I18N[curLang] || I18N.en;
@@ -1078,7 +1293,7 @@
     simRot.addEventListener('click', ()=>{
       simRotDeg = (simRotDeg + 90) % 360;
       simRot.textContent = simRotDeg === 0 ? '↻' : (simRotDeg + '°');
-      simRot.style.background = simRotDeg === 0 ? 'rgba(22,30,42,.88)' : '#2ee58c';
+      simRot.style.background = simRotDeg === 0 ? 'rgba(11,16,24,.78)' : '#2ee58c';
       simRot.style.color = simRotDeg === 0 ? '#fff' : '#042112';
       simRot.style.fontSize = simRotDeg === 0 ? '11px' : '8px';
       updateZoom();
@@ -1117,39 +1332,33 @@
   simZoom.addEventListener('input', updateZoom);
 
   simTimer.addEventListener('click', ()=>{ tIdx = (tIdx + 1) % timerNums.length; renderTimer(); });
+  sbTimer.addEventListener('click', ()=>{ tIdx = (tIdx + 1) % timerNums.length; renderTimer(); });
   woMiniTimer.addEventListener('click', ()=>{ tIdx = (tIdx + 1) % timerNums.length; renderTimer(); });
 
-  simShutter.addEventListener('click', ()=>{
-    const tVal = timerNums[tIdx];
-    if (tVal === 0) { flash(); return; }
-    let left = Math.abs(tVal);
-    wfCd.textContent = left;
-    wfCd.style.display = 'flex';
-    const iv = setInterval(()=>{
-      left--;
-      if (left <= 0) { clearInterval(iv); wfCd.style.display = 'none'; flash(); }
-      else wfCd.textContent = left;
-    }, left > 5 ? 280 : 480);
+  simShutter.addEventListener('click', triggerSimShutter);
+  sbShutter.addEventListener('click', triggerSimShutter);
+  document.getElementById('sbMenu').addEventListener('click', ()=>switchWatchMode('st'));
+  document.getElementById('simMenuBtn').addEventListener('click', ()=>switchWatchMode('st'));
+  document.getElementById('tpExitPill').addEventListener('click', ()=>switchWatchMode('vf'));
+  wfTopPill.addEventListener('click', ()=>{ if (!cdIv) switchWatchMode('tp'); });
+  document.getElementById('stGridRow').addEventListener('click', ()=>{
+    simGridOn = !simGridOn;
+    const d = I18N[curLang] || I18N.en;
+    wfGridSvg.style.display = simGridOn ? 'block' : 'none';
+    const b = document.getElementById('stGridBadge');
+    b.textContent = simGridOn ? d.st_on : d.st_off;
+    b.classList.toggle('on', simGridOn);
+    document.getElementById('stGridRow').classList.toggle('on', simGridOn);
   });
 
   document.querySelectorAll('.mode-tab').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      document.querySelectorAll('.mode-tab').forEach(b=>b.classList.remove('active'));
-      btn.classList.add('active');
-      const isWo = btn.dataset.mode === 'wo';
-      sceneVf.style.display = isWo ? 'none' : 'flex';
-      sceneWo.style.display = isWo ? 'flex' : 'none';
-      zoomRow.style.visibility = isWo ? 'hidden' : 'visible';
-      woMini.classList.remove('open');
-    });
+    btn.addEventListener('click', ()=>switchWatchMode(btn.dataset.mode));
   });
 
   woBubble.addEventListener('click', ()=>{ woMini.classList.toggle('open'); });
   document.getElementById('woMiniSnap').addEventListener('click', flash);
   document.getElementById('woMiniClose').addEventListener('click', ()=>woMini.classList.remove('open'));
-  document.getElementById('woMiniFull').addEventListener('click', ()=>{
-    document.querySelector('.mode-tab[data-mode="vf"]').click();
-  });
+  document.getElementById('woMiniFull').addEventListener('click', ()=>switchWatchMode('vf'));
 
   document.querySelectorAll('#compatChips .chip').forEach(ch=>{
     ch.addEventListener('click', ()=>{

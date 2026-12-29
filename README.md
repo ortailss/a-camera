@@ -16,23 +16,24 @@ Live viewfinder and remote shutter for the **native iPhone Camera app** straight
 
 ---
 
-## Features (v1.0.1)
+## Features (v2.0.0 — Optical Halo)
 
+- ✨ **Optical Halo Round-OLED UI (`CameraUi.java`)** — unified design system with M-Wallet v3 & W-Music v2: pure `#000` AMOLED + subtle radial aura, custom zero-alloc vector glyphs, giant blind tactile shutter in Standby, unified frosted curved bottom dock, full-bezel 360° countdown ring, and a `CurvedScrollView` Settings drawer.
 - 🌐 **5 Built-in Languages** with instant in-app switching (`☰ → Language`): **English, Русский, 简体中文, Español, Deutsch** (+ Auto system locale).
-- 📸 **100% Native iPhone Camera Live Viewfinder (AirPlay)** — embedded hardware-accelerated H.264 AirPlay receiver (`A-Camera`, `384×682 @ 15 fps`). Shoot with Apple's native Camera app (`0.5x / 1x / 3x`, HDR, ProRAW, 4K60 — saved straight to Photos).
+- 📸 **100% Native iPhone Camera Live Viewfinder (AirPlay)** — embedded hardware-accelerated H.264 AirPlay receiver (`A-Camera`, `384×682 @ 15 fps`), optional **3×3 Rule-of-Thirds grid + viewfinder corner reticles**, and **Max Brightness boost** for bright sunlight shoots. Shoot with Apple's native Camera app (`0.5x / 1x / 3x`, HDR, ProRAW, 4K60 — saved straight to Photos).
 - 🌳 **Works Indoors & Outdoors (No Router Needed)** — at home over shared Wi-Fi, or outdoors by enabling **Personal Hotspot** on iPhone and connecting the watch to that hotspot via Wi-Fi (local stream, 0 MB cellular data). Need shutter only? Pure Bluetooth works with Wi-Fi off!
-- 🏃 **Floating Button & Mini-Viewfinder Over Any Screen** — draggable **`📷`** overlay floats above workouts, watch faces, or other apps:
+- 🏃 **Floating Optical Lens & Mini-Viewfinder Over Any Screen** — draggable frosted lens puck floats above workouts, watch faces, or other apps:
   - **Short tap** — instant photo shutter or video start/stop with haptic feedback;
-  - **Long press (~0.5s)** — expands a **live mini-viewfinder** right over your current screen with timer, shutter `●`, full-screen `⛶`, and minimize `—`.
+  - **Long press (~0.5s)** — expands a **frosted live mini-viewfinder** right over your current screen with timer, ring shutter, full-screen, and minimize vector buttons.
   - Persistent OpenGL ES 2.0 `VideoPipeline` keeps the H.264 decoder alive so the preview never freezes when switching screens.
 - 🔘 **Photo, Video, Burst, Timer & Intervalometer** — powered by **BLE HID (`0x1812`)** over the existing Bluetooth link:
-  - Tap — photo or video start/stop;
+  - Tap — photo or video start/stop (works even in Standby via the giant blind shutter);
   - Hold — Burst photos or QuickTake video recording;
-  - Timer **`0s → 3s → 5s → 10s → ∞5s`** (5-second intervalometer).
-- 🎛 **Rotary Crown Smooth Zoom & 1-Tap Rotation (`↻`)** — starts at **`0.90×`**, zooms from **Full screen** to **Fill circle**, and rotates **`0° / 90° / 180° / 270°`** for sideways or upside-down tripod mounts.
-- 🖱 **BLE HID Cursor / Trackpad Mode (Optional)** — enable **`☰ → Cursor / Trackpad`** (requires AssistiveTouch ON on iPhone) and tap the top status pill to enter `↖ Cursor`: hides the watch shutter bar, auto-pans directly to iPhone's bottom Camera controls (`0.5x / 1x / 3x`, `Photo / Video`, flip camera), moves the iOS cursor with rotation-aware touch (tap = click/focus, hold = AE/AF Lock), and lets the rotary crown pan the zoomed viewport up/down along the mirrored iPhone frame!
-- 🔄 **In-App Self-Updates** — via **`☰ → Check for update`**: fetches GitHub Releases over strict HTTPS allowlist, verifies APK v2/v3 signing cert SHA-256 + SPKI & anti-downgrade, installs via local ADB (`127.0.0.1:5555`), refreshes watch Bluetooth, and preserves all permissions.
-- 🔋 **Battery & Earbuds Friendly** — AirPlay audio stays muted (music in AirPods/FreeBuds keeps playing), configurable **Idle Auto-Off** (`OFF / 15m / 30m / 60m`), and the top **`✕`** button stops the service completely (**0% idle drain**).
+  - Timer **`0s → 3s → 5s → 10s → ∞5s`** with a smooth 360° amber ring around the watch bezel (never covers your face in the frame!).
+- 🎛 **Optical Tick-Mark Crown Zoom & 1-Tap Rotation (`↻`)** — starts at **`0.90×`**, zooms smoothly from **FIT** to **FILL** with optical lens ticks along the right bezel, and rotates **`0° / 90° / 180° / 270°`** for sideways or upside-down tripod mounts.
+- 🖱 **BLE HID Cursor / Trackpad Mode (Optional)** — enable **`☰ → Cursor`** (requires AssistiveTouch ON on iPhone) and tap the top status pill: hides the entire bottom dock (zero bottom overlays blocking iPhone's Camera controls!), draws a crisp emerald perimeter rim, auto-pans directly to iPhone's bottom Camera buttons (`0.5x / 1x / 3x`, `Photo / Video`, flip camera), moves the iOS cursor with rotation-aware touch (tap = click/focus, hold = AE/AF Lock), and lets the crown pan up/down along the screen.
+- 🔄 **In-App Self-Updates** — via **`☰ → Check update`**: fetches GitHub Releases over strict HTTPS allowlist, verifies APK v2/v3 signing cert SHA-256 + SPKI & anti-downgrade, installs via local ADB (`127.0.0.1:5555`), refreshes watch Bluetooth, and preserves all permissions.
+- 🔋 **Battery & Earbuds Friendly** — AirPlay audio stays muted (music in AirPods/FreeBuds keeps playing), configurable **Auto-off** (`OFF / 15m / 30m / 60m`), and the **`✕`** button stops the service completely (**0% idle drain**).
 
 ---
 
@@ -54,15 +55,15 @@ Enable **Wi-Fi** and **Settings → Developer options → Debug over Wi-Fi** (an
 
 - **iPhone (free `a-Shell` / `a-Shell mini` from App Store):**
   ```sh
-  python3 -c "import hashlib,urllib.request;d=urllib.request.urlopen('https://github.com/ortailss/a-camera/releases/download/v1.0.1/iphone-install.py').read();assert hashlib.sha256(d).hexdigest()=='1d1b9a534a58a908c0e4cbe3acd15323b49f761762d22f24f1fd4694de6cda3d','SHA-256 mismatch';exec(d.decode())"
+  python3 -c "import hashlib,urllib.request;d=urllib.request.urlopen('https://github.com/ortailss/a-camera/releases/download/v2.0.0/iphone-install.py').read();assert hashlib.sha256(d).hexdigest()=='1d1b9a534a58a908c0e4cbe3acd15323b49f761762d22f24f1fd4694de6cda3d','SHA-256 mismatch';exec(d.decode())"
   ```
 - **Windows (PowerShell 5.1 / 7+):**
   ```powershell
-  [Net.ServicePointManager]::SecurityProtocol=3072;$b=(New-Object Net.WebClient).DownloadData('https://github.com/ortailss/a-camera/releases/download/v1.0.1/install.ps1');if(([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))-replace'-').ToLower()-ne'cc8d95233d73820efcf8b25d2e378895611d30d47c474df75d8a3aa6c27f8292'){throw 'SHA-256 mismatch'};iex([Text.Encoding]::UTF8.GetString($b))
+  [Net.ServicePointManager]::SecurityProtocol=3072;$b=(New-Object Net.WebClient).DownloadData('https://github.com/ortailss/a-camera/releases/download/v2.0.0/install.ps1');if(([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))-replace'-').ToLower()-ne'4870fccabbc112ab933efa0adc5691260e69069174ee5d314400e271ff132e55'){throw 'SHA-256 mismatch'};iex([Text.Encoding]::UTF8.GetString($b))
   ```
 - **macOS / Linux (Terminal):**
   ```sh
-  f=$(mktemp) && curl -fsSL https://github.com/ortailss/a-camera/releases/download/v1.0.1/install.sh -o "$f" && [ "$( (sha256sum "$f" 2>/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "1d91ac2a3b01e1744224da68e79eaa566e0b66e5a8ab650dc617b0fc2d4e6cdd" ] && sh "$f" < /dev/tty; rm -f "$f"
+  f=$(mktemp) && curl -fsSL https://github.com/ortailss/a-camera/releases/download/v2.0.0/install.sh -o "$f" && [ "$( (sha256sum "$f" 2>/dev/null || shasum -a 256 "$f") | awk '{print $1}')" = "8e46c060297bfc970d58cf471287284edd57e722b5d2ad7b6c479b0e5bd05e51" ] && sh "$f" < /dev/tty; rm -f "$f"
   ```
 
 ---
